@@ -3604,14 +3604,14 @@ header h1 span:not(#nbaAdminSecretTrigger).p23-brand-mark{background:rgba(19,27,
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Promedio de puntos de la liga (por equipo)</label>
                         <div class="relative">
-                            <input type="number" step="0.1" id="leagueAvg" value="111.8" placeholder="Ej. 114.5" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-orange-500 focus:outline-none font-semibold">
+                            <input type="number" step="0.1" id="leagueAvg" value="112.8" placeholder="Ej. 114.5" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:ring-2 focus:ring-orange-500 focus:outline-none font-semibold">
                             <span class="absolute right-3 top-2.5 text-xs text-gray-500">PTS</span>
                         </div>
                         <p class="mt-1 text-[10px] text-gray-500">Promedio de puntos anotados por equipo. Actualízalo con el promedio de la temporada.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-400 mb-1">Ritmo promedio de la liga (Pace)</label>
-                        <input type="number" step="0.1" id="leaguePace" value="97.2" placeholder="Ej. 100" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white font-semibold">
+                        <input type="number" step="0.1" id="leaguePace" value="98.2" placeholder="Ej. 100" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white font-semibold">
                         <p class="mt-1 text-[10px] text-gray-500">Posesiones por equipo por partido; usa el dato de la misma temporada.</p>
                     </div>
 
@@ -4263,22 +4263,28 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                     document.getElementById('validationMessage').classList.add('hidden');
 
                                     // Ventaja de local fija e interna: no requiere intervención del usuario.
-                                    const homeAdv = 2.5;
+                                  // Ventaja de local fija e interna: no requiere intervención del usuario.
+const homeAdv = 2.5;
 
+// 1. Puntaje base usando fuerza de ataque y debilidad defensiva (en PTS/J)
+const homeAttackStrength = homeOff / leagueAvg;
+const awayDefenseWeakness = awayDef / leagueAvg;
+const baseLambda = homeAttackStrength * awayDefenseWeakness * leagueAvg;
 
-                                    // 1. Calculate Expected Lambda (Home) & Mu (Away)
-                                    const homeAttackStrength = homeOff / leagueAvg;
-                                    const awayDefenseWeakness = awayDef / leagueAvg;
-                                    const lambda = homeAttackStrength * awayDefenseWeakness * leagueAvg + (homeAdv / 2);
+const awayAttackStrength = awayOff / leagueAvg;
+const homeDefenseWeakness = homeDef / leagueAvg;
+const baseMu = awayAttackStrength * homeDefenseWeakness * leagueAvg;
 
-                                    const awayAttackStrength = awayOff / leagueAvg;
-                                    const homeDefenseWeakness = homeDef / leagueAvg;
-                                    const mu = awayAttackStrength * homeDefenseWeakness * leagueAvg - (homeAdv / 2);
+// 2. Ajuste de ritmo amortiguado (evita duplicar el efecto del Pace al usar PTS/J)
+// peso = 0.5 aplica solo la mitad del desvío de ritmo respecto a la media de la liga
+const paceWeight = 0.5;
+const rawPaceFactor = ((homePace + awayPace) / 2) / leaguePace;
+const effectivePaceFactor = 1 + (rawPaceFactor - 1) * paceWeight;
 
-                                    // Ajuste de ritmo: adapta la proyección al Pace combinado de ambos equipos.
-                                    const paceFactor = ((homePace + awayPace) / 2) / leaguePace;
-                                    const adjustedLambda = lambda * paceFactor;
-                                    const adjustedMu = mu * paceFactor;
+// 3. Proyección final sumando la ventaja de local al final
+const adjustedLambda = (baseLambda * effectivePaceFactor) + (homeAdv / 2);
+const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
+
 
                                     // Update Header Display
                                     document.getElementById('expHomeScore').textContent = adjustedLambda.toFixed(1);
