@@ -4496,7 +4496,20 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                         });
                                         if (error) throw error;
                                         if (!data || data.error) throw new Error(data?.error || 'No se recibieron resultados VIP.');
+                                      
                                         // Quantum Value: copia de solo lectura; no toca ni reinicia la sesión VIP.
+                                      const expH = Number(data.expectedHome);
+                                      const expA = Number(data.expectedAway);
+                                    if (Number.isFinite(expH) && Number.isFinite(expA)) {
+                                   const margin = expH - expA;
+                                   document.getElementById('expHomeScore').textContent = expH.toFixed(1);
+                                   document.getElementById('expAwayScore').textContent = expA.toFixed(1);
+                                  document.getElementById('expTotalScore').textContent = (expH + expA).toFixed(1);
+                                  document.getElementById('expMarginText').textContent = `Margen: ${margin >= 0 ? '+' : ''}${margin.toFixed(1)} pts (${margin >= 0 ? homeName : awayName})`;
+                                  renderDistributionChart(homeName, awayName, expH, expA);
+                                 renderMatrixTable(expH, expA);
+}
+
                                         try {
                                             window.P23QuantumModelSnapshot = {
                                                 homeName, awayName,
