@@ -1,0 +1,61 @@
+
+name: Quantum 7 Publisher
+
+on:
+  schedule:
+    - cron: '0 14 * * *'
+    - cron: '30 15 * * *'
+    - cron: '0 17 * * *'
+    - cron: '30 18 * * *'
+    - cron: '0 20 * * *'
+    - cron: '30 21 * * *'
+    - cron: '0 23 * * *'
+    - cron: '30 0 * * *'
+    - cron: '30 2 * * *'
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Publicación a probar (0-9)'
+        required: true
+        default: '0'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Select publication
+        id: select
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_CRON: ${{ github.event.schedule }}
+          INPUT_SLOT: ${{ inputs.slot }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            SLOT="$INPUT_SLOT"
+          else
+            case "$EVENT_CRON" in
+              "0 14 * * *") SLOT=0 ;;
+              "30 15 * * *") SLOT=1 ;;
+              "0 17 * * *") SLOT=2 ;;
+              "30 18 * * *") SLOT=3 ;;
+              "0 20 * * *") SLOT=4 ;;
+              "30 21 * * *") SLOT=5 ;;
+              "0 23 * * *") SLOT=6 ;;
+              "30 0 * * *") SLOT=7 ;;
+              "30 2 * * *") SLOT=8 ;;
+              "30 4 * * *") SLOT=9 ;;
+              *) echo "Horario no reconocido"; exit 1 ;;
+            esac
+          fi
+          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Telegram
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SLOT: ${{ steps.select.outputs.slot }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://nba-eight-mu.vercel.app/api/publish?slot=${SLOT}"
