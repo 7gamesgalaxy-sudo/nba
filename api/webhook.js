@@ -67,9 +67,14 @@ if (msg.text?.startsWith("/start")) {
 }
 
 
-      if (String(chatId) === String(ADMIN_ID)) {
-        return res.status(200).send("ok");
-      }
+    if (String(chatId) === String(ADMIN_ID)) {
+  await telegram("sendMessage", {
+    chat_id: chatId,
+    text: "🛠 ADMINISTRADOR QUANTUM 7\n\n¡Bot activo! Puedes usar /start para ver el mensaje de bienvenida."
+  });
+
+  return res.status(200).send("ok");
+}
 
       if (msg.photo || msg.document) {
         await telegram("copyMessage", {
