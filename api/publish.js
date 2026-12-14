@@ -246,10 +246,11 @@ Volvemos al análisis. 📊`;
       message: "Publicación enviada a Quantum 7"
     });
 
-} catch (error) {
-  console.error("ERROR INTERNO:", error);
-  return res.status(500).json({
-    ok: false,
-    error: error.message
-  });
+  } catch (error) {
+    console.error("ERROR INTERNO:", error);
+    return res.status(500).json({
+      ok: false,
+      error: error.message
+    });
+  }
 }
