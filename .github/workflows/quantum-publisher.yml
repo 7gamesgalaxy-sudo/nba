@@ -56,6 +56,6 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           SLOT: ${{ steps.select.outputs.slot }}
         run: |
-          curl --fail --silent --show-error \
+          curl --silent --show-error --fail-with-body \
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "https://nba-eight-mu.vercel.app/api/publish?slot=${SLOT}"
