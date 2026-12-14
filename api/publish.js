@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).send("Method not allowed");
@@ -6,6 +5,7 @@ export default async function handler(req, res) {
 
   const token = process.env.BOT_TOKEN;
   const secret = process.env.CRON_SECRET;
+  const apiKey = process.env.BALLDONTLIE_API_KEY;
 
   if (!token || !secret) {
     return res.status(500).send("Faltan variables de entorno");
@@ -21,210 +21,284 @@ export default async function handler(req, res) {
     return res.status(400).send("Horario no válido");
   }
 
-  const dia = Math.floor(Date.now() / 86400000);
+  const zona = "America/Monterrey";
 
-  const publicaciones = [
+  const fechaLocal = (fecha = new Date()) =>
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: zona,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(fecha);
+
+  const hoy = fechaLocal();
+  const ayer = fechaLocal(new Date(Date.now() - 86400000));
+
+  async function consultarPartidos(fecha) {
+    if (!apiKey) return [];
+
+    const url = new URL("https://api.balldontlie.io/v1/games");
+    url.searchParams.append("dates[]", fecha);
+    url.searchParams.set("per_page", "100");
+
+    const respuesta = await fetch(url, {
+      headers: { Authorization: apiKey }
+    });
+
+    if (!respuesta.ok) {
+      throw new Error(`BALLDONTLIE respondió ${respuesta.status}`);
+    }
+
+    const datos = await respuesta.json();
+    return datos.data || [];
+  }
+
+  const nombre = equipo =>
+    equipo?.full_name || equipo?.name || "Equipo";
+
+  const enfrentamiento = partido =>
+    `${nombre(partido.visitor_team)} vs ${nombre(partido.home_team)}`;
+
+  const horaPartido = partido => {
+    if (partido.status_state === "final") return "Finalizado";
+    if (partido.status_state === "in_progress") return "EN JUEGO";
+    return partido.status || "Horario por confirmar";
+  };
+
+  const contenidoBase = [
     {
       type: "message",
-      text: `🏀 QUANTUM 7 | RADAR DE LA DUELA
+      text: `🏀🔥 ¡BUEN DÍA, FAMILIA QUANTUM!
 
-La lectura de un partido comienza mucho antes del salto inicial.
+La duela nunca descansa y nosotros tampoco.
 
-Hoy nuestra atención está en cuatro factores:
+Hoy tenemos NBA, conversación, curiosidades y mucho básquet.
 
-• Ritmo de posesiones.
-• Eficiencia ofensiva.
-• Solidez defensiva.
-• Descanso y rotaciones.
+Aquí se viene a disfrutar el deporte, aprender algo nuevo y compartir la pasión por el juego.
 
-Un buen análisis no depende de un solo indicador. Depende de cómo se relacionan todos ellos.
+💬 ¿Qué equipo te tiene más emocionado esta temporada?
 
-📊 Los números cuentan una historia. Hay que saber interpretarla.`
+QUANTUM 7 | NBA COMMUNITY`
     },
     {
       type: "message",
-      text: `📊 QUANTUM LAB | PACE
+      text: `🧠🏀 TRIVIA QUANTUM
 
-¿Un equipo que juega más rápido necesariamente anota más?
+¿Quién es el único jugador que ha conseguido un partido de 100 puntos en la historia de la NBA?
 
-No.
+A) Michael Jordan
+B) Kobe Bryant
+C) Wilt Chamberlain
+D) LeBron James
 
-El Pace estima el número de posesiones de un equipo durante un partido. Un ritmo elevado genera más oportunidades, pero también puede provocar más pérdidas y decisiones apresuradas.
+🤔 Piensa bien antes de responder. ¡Nada de buscar en Google, que aquí nos conocemos! 😂
 
-La clave está en combinar ritmo y eficiencia.
-
-🧠 Más posesiones no siempre significan mejor producción.`
+La respuesta la compartimos más adelante.`
     },
     {
       type: "message",
-      text: `🔬 QUANTUM LAB | EFICIENCIA OFENSIVA
+      text: `🔥🏀 DUELO DE LA DUELA
 
-No basta con saber cuántos puntos anota un equipo.
+En la NBA no todo es talento individual.
 
-El Offensive Rating permite estimar cuántos puntos produce por cada 100 posesiones.
+La química, la defensa, el ritmo y la profundidad del banquillo pueden cambiar una serie completa.
 
-¿Por qué importa?
+Un equipo puede tener dos superestrellas y aun así sufrir si no tiene piezas alrededor.
 
-Porque ayuda a comparar equipos con ritmos de juego diferentes.
+📊 El baloncesto es un juego de cinco, no de nombres en una camiseta.
 
-Un equipo puede anotar menos puntos por partido y, aun así, ser más eficiente ofensivamente.
-
-📈 El contexto cambia la lectura.`
-    },
-    {
-      type: "message",
-      text: `🛡️ QUANTUM LAB | DEFENSA
-
-Hay una diferencia importante entre recibir pocos puntos y defender eficientemente.
-
-El Defensive Rating estima cuántos puntos concede un equipo por cada 100 posesiones.
-
-Para estudiar un enfrentamiento conviene observar:
-
-• Eficiencia defensiva.
-• Protección del aro.
-• Rebote defensivo.
-• Pérdidas provocadas.
-• Calidad del rival.
-
-La defensa también tiene números.`
-    },
-    {
-      type: "message",
-      text: `📉 QUANTUM INSIGHT | REGRESIÓN
-
-Una racha extraordinaria no siempre representa el verdadero nivel de un equipo.
-
-Cuando analizamos resultados recientes debemos preguntarnos:
-
-¿Está mejorando realmente o está atravesando una racha estadística?
-
-La regresión hacia la media nos recuerda que los resultados extremos pueden moderarse con el tiempo.
-
-No confundamos una tendencia con una garantía.`
-    },
-    {
-      type: "message",
-      text: `🎯 QUANTUM LAB | REBOTES Y SEGUNDAS OPORTUNIDADES
-
-El rebote ofensivo puede cambiar por completo la dinámica de un encuentro.
-
-Un equipo que recupera sus propios fallos consigue nuevas posesiones y oportunidades de anotación.
-
-Pero también debemos observar:
-
-• Porcentaje de rebote ofensivo.
-• Rebote defensivo del rival.
-• Estatura y rotaciones disponibles.
-• Ritmo y volumen de lanzamientos.
-
-Un detalle que muchas veces pasa desapercibido.`
+¿Estás de acuerdo?`
     },
     {
       type: "poll",
-      question: "🏀 COMUNIDAD QUANTUM | ¿Qué indicador consideras más importante para estudiar un partido?",
+      question: "🏀 QUANTUM VOTE | ¿Qué disfrutas más de un partido NBA?",
       options: [
-        "Offensive Rating",
-        "Defensive Rating",
-        "Pace",
-        "Rebotes y pérdidas"
+        "Un duelo de estrellas ⭐",
+        "Una remontada épica 🔥",
+        "Un final cerrado 😱",
+        "Una exhibición defensiva 🛡️"
       ]
     },
     {
       type: "message",
-      text: `🔐 QUANTUM 7 | MÁS ALLÁ DEL DATO
+      text: `📚 DATO DE LA DUELA
 
-Una cosa es conocer las estadísticas y otra es relacionarlas para construir una lectura completa del partido.
+Un triple vale más que dos puntos, pero no siempre es la mejor decisión.
 
-En nuestra comunidad privada profundizamos en comparaciones, modelos, probabilidades y evaluación de mercados.
+El contexto importa: reloj de posesión, marcador, defensa rival y calidad del lanzamiento.
 
-El canal público es nuestra ventana de análisis. El espacio VIP lleva ese trabajo un paso más allá.
+Por eso los buenos equipos no solo lanzan mucho: seleccionan cuándo hacerlo.
 
-🏀 Conoce el proceso de acceso aquí:`,
-      vip: true
+🎯 En básquet, elegir bien también es una habilidad.`
     },
     {
       type: "message",
-      text: `📚 QUANTUM INSIGHT | UNA PREGUNTA IMPORTANTE
+      text: `😂🏀 HUMOR DE LA DUELA
 
-Cuando un equipo tiene una gran ofensiva, pero enfrenta a una de las mejores defensas de la liga, ¿qué debemos esperar?
+Hay jugadores que tienen una mano tan caliente que parece que el balón viene precalentado.
 
-No basta con enfrentar dos promedios.
+Y hay noches en las que el aro parece tener una orden de restricción contra el equipo. 😭
 
-Hay que estudiar el ritmo, los emparejamientos, la disponibilidad de jugadores y la eficiencia de ambos equipos.
+Así es la NBA: una noche eres leyenda y a la siguiente estás peleado con la canasta.
 
-El enfrentamiento importa tanto como el promedio.
-
-¿Tú qué factor revisarías primero?`
+🔥 ¡Que nunca falte el espectáculo!`
+    },
+    {
+      type: "poll",
+      question: "🔥 QUANTUM COMMUNITY | ¿Qué conferencia está más fuerte?",
+      options: [
+        "Este 🏀",
+        "Oeste 🌵",
+        "Está muy pareja ⚖️",
+        "Depende de los playoffs 👀"
+      ]
     },
     {
       type: "message",
-      text: `🌙 CIERRE QUANTUM 7
+      text: `🔐🏀 ¿QUIERES ENTRAR AL ESPACIO VIP?
 
-El análisis deportivo exige paciencia, criterio y disciplina.
+En Quantum 7 el canal público es el punto de encuentro.
 
-Una probabilidad no es una certeza. Una tendencia no es una promesa. Y una buena decisión no siempre produce un resultado inmediato.
+En nuestro espacio privado compartimos los pronósticos y análisis preparados personalmente para la comunidad.
 
-Seguimos estudiando la NBA desde los datos, no desde las corazonadas.
+¿Cómo obtener acceso?
 
-Gracias por acompañarnos.
+1️⃣ Conoce las casas patrocinadoras desde nuestra página.
+2️⃣ Regístrate en una de ellas.
+3️⃣ Envía tu comprobante a nuestro bot.
+4️⃣ El administrador revisará tu solicitud.
 
-QUANTUM 7 | INTELIGENCIA NBA 🏀`
+👇 Aquí puedes conocer el proceso:
+
+https://t.me/Quantum7AccesoBot
+
+QUANTUM 7 | INTELIGENCIA NBA
+
+🔞 Solo mayores de 18 años. Las apuestas implican riesgo.`
+    },
+    {
+      type: "message",
+      text: `🏀🤔 PREGUNTA DE LA DUELA
+
+¿Qué prefieres para construir un equipo campeón?
+
+⭐ Una superestrella dominante.
+🤝 Un equipo equilibrado con varias figuras.
+🛡️ Una defensa que asfixie al rival.
+🔥 Un ataque explosivo.
+
+No hay respuesta sencilla. ¡Queremos leer sus argumentos!
+
+QUANTUM 7`
+    },
+    {
+      type: "message",
+      text: `🌙🏀 CIERRE QUANTUM 7
+
+La NBA siempre tiene algo que contar: una jugada imposible, una rivalidad, una sorpresa o una historia que merece la pena seguir.
+
+Gracias por estar aquí y darle vida a esta comunidad.
+
+Mañana volvemos a la duela.
+
+🔥 QUANTUM 7 | NBA COMMUNITY`
     }
   ];
 
-  const contenido = publicaciones[slot];
+  let texto = contenidoBase[slot].text;
+  let tipo = contenidoBase[slot].type;
+  let pregunta = contenidoBase[slot].question;
+  let opciones = contenidoBase[slot].options;
 
-  // Humor deportivo ocasional: una vez por semana.
-  if (slot === 8 && dia % 7 === 3) {
-    contenido.text = `😂 PAUSA EN EL LABORATORIO
+  let notaApi = "";
 
-Hay noches en la NBA en las que el aro parece tener un contrato exclusivo con el equipo rival.
+  // Consultamos la API solamente en los espacios de actualidad.
+  if ([0, 2, 5].includes(slot) && apiKey) {
+    try {
+      const partidos = await consultarPartidos(
+        slot === 5 ? ayer : hoy
+      );
 
-Tres triples, cuatro intentos y el balón sigue sin encontrar domicilio. 🏀
+      if (slot === 0 && partidos.length > 0) {
+        texto = `🏀📅 NBA | AGENDA DE LA DUELA
 
-Pero tranquilos: hasta las mejores ofensivas tienen noches complicadas.
+¡Estos son los encuentros registrados para hoy!
 
-Volvemos al análisis. 📊`;
+${partidos.slice(0, 12).map((p, i) =>
+  `${i + 1}. ${enfrentamiento(p)}\n🕒 ${horaPartido(p)}`
+).join("\n\n")}
+
+🔥 ¿Cuál partido tienes marcado en el calendario?
+
+QUANTUM 7 | NBA COMMUNITY`;
+      }
+
+      if (slot === 2 && partidos.length > 0) {
+        texto = `🔥🏀 NBA | ENFRENTAMIENTOS DEL DÍA
+
+La duela tiene movimiento.
+
+${partidos.slice(0, 8).map(p =>
+  `🏀 ${enfrentamiento(p)}\n📍 ${horaPartido(p)}`
+).join("\n\n")}
+
+👀 ¿Cuál de estos encuentros te llama más la atención?
+
+QUANTUM 7`;
+      }
+
+      if (slot === 5 && partidos.length > 0) {
+        const finalizados = partidos.filter(
+          p => p.status_state === "final"
+        );
+
+        if (finalizados.length > 0) {
+          texto = `📊🏀 NBA | RESULTADOS DE LA DUELA
+
+Así terminaron algunos encuentros:
+
+${finalizados.slice(0, 10).map(p =>
+  `🔥 ${nombre(p.visitor_team)} ${p.visitor_team_score} - ${p.home_team_score} ${nombre(p.home_team)}`
+).join("\n\n")}
+
+💬 ¿Qué resultado te sorprendió más?
+
+QUANTUM 7 | NBA COMMUNITY`;
+        }
+      }
+
+    } catch (error) {
+      console.error("BALLDONTLIE:", error.message);
+      notaApi = error.message;
+    }
   }
 
-  const keyboard = contenido.vip
-    ? {
-        inline_keyboard: [[
-          {
-            text: "🔐 CONOCER ACCESO VIP",
-            url: "https://t.me/Quantum7AccesoBot"
-          }
-        ]]
-      }
-    : undefined;
+  // Si no hay información disponible, se utiliza contenido alternativo.
+  if ([0, 2, 5].includes(slot) && !texto) {
+    texto = contenidoBase[slot].text;
+  }
 
-  const method = contenido.type === "poll"
-    ? "sendPoll"
-    : "sendMessage";
-
-  const body = contenido.type === "poll"
+  const body = tipo === "poll"
     ? {
         chat_id: "@NBA_Quantum7",
-        question: contenido.question,
-        options: contenido.options.map(text => ({ text })),
+        question: pregunta,
+        options: opciones,
         is_anonymous: true
       }
     : {
         chat_id: "@NBA_Quantum7",
-        text: contenido.text,
-        ...(keyboard ? { reply_markup: keyboard } : {}),
+        text: texto,
         disable_web_page_preview: true
       };
+
+  const method = tipo === "poll" ? "sendPoll" : "sendMessage";
 
   try {
     const respuesta = await fetch(
       `https://api.telegram.org/bot${token}/${method}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       }
     );
@@ -232,17 +306,18 @@ Volvemos al análisis. 📊`;
     const resultado = await respuesta.json();
 
     if (!resultado.ok) {
-  console.error("ERROR TELEGRAM:", resultado);
-  return res.status(502).json({
-    ok: false,
-    error: resultado.description,
-    telegram_error_code: resultado.error_code
-  });
-}
+      console.error("ERROR TELEGRAM:", resultado);
+      return res.status(502).json({
+        ok: false,
+        error: resultado.description,
+        telegram_error_code: resultado.error_code
+      });
+    }
 
     return res.status(200).json({
       ok: true,
       slot,
+      api: notaApi ? "Contenido alternativo" : "Consulta disponible",
       message: "Publicación enviada a Quantum 7"
     });
 
