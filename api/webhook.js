@@ -40,19 +40,32 @@ export default async function handler(req, res) {
       const msg = update.message;
       const chatId = msg.chat.id;
 
-      if (msg.text?.startsWith("/start")) {
-        await telegram("sendMessage", {
-          chat_id: chatId,
-          text:
-            "🏀 ¡Bienvenido a Quantum 7 VIP!\n\n" +
-            "Para entrar al VIP:\n" +
-            "1. Regístrate y cumple el requisito en nuestro enlace de afiliado.\n" +
-            "2. Envía aquí mismo tu captura de comprobación.\n\n" +
-            "En cuanto revisemos tu captura, te mandamos tu acceso directo.\n\n" +
-            "⚠️ Oculta contraseñas, saldos y datos bancarios."
-        });
-        return res.status(200).send("ok");
-      }
+      
+if (msg.text?.startsWith("/start")) {
+  await telegram("sendMessage", {
+    chat_id: chatId,
+    text:
+      "🏀 ¡BIENVENIDO A QUANTUM 7 VIP!\n\n" +
+      "La inteligencia deportiva comienza con buenas decisiones.\n\n" +
+      "🏆 Explora nuestras casas patrocinadoras en Pory Fut, conoce sus plataformas, compara sus condiciones y elige dónde deseas registrarte.\n\n" +
+      "🔐 Después podrás enviar tu comprobante aquí mismo para solicitar la revisión de tu acceso VIP.\n\n" +
+      "⚠️ Oculta contraseñas, saldos y datos bancarios.\n" +
+      "🔞 Exclusivo para mayores de 18 años. Las apuestas implican riesgos y no garantizan ganancias.",
+    reply_markup: {
+      inline_keyboard: [
+        [
+          {
+            text: "🌐 EXPLORAR CASAS PATROCINADORAS",
+            url: "https://poryfut.com"
+          }
+        ]
+      ]
+    }
+  });
+
+  return res.status(200).send("ok");
+}
+
 
       if (String(chatId) === String(ADMIN_ID)) {
         return res.status(200).send("ok");
