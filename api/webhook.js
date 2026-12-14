@@ -40,21 +40,21 @@ export default async function handler(req, res) {
       const msg = update.message;
       const chatId = msg.chat.id;
 
-      // Ignora mensajes propios del admin en su chat privado
-      if (String(chatId) === String(ADMIN_ID)) {
-        return res.status(200).send("ok");
-      }
-
       if (msg.text?.startsWith("/start")) {
         await telegram("sendMessage", {
           chat_id: chatId,
           text:
             "🏀 ¡Bienvenido a Quantum 7 VIP!\n\n" +
-            "Para solicitar acceso, consulta primero los requisitos y enlaces oficiales en nuestro canal público:\n" +
-            "https://t.me/NBA_Quantum7\n\n" +
-            "Cuando cumplas los requisitos, envía aquí tu captura de comprobación.\n\n" +
-            "⚠️ Oculta contraseñas, documentos, saldos y datos financieros. Nunca envíes datos bancarios."
+            "Para entrar al VIP:\n" +
+            "1. Regístrate y cumple el requisito en nuestro enlace de afiliado.\n" +
+            "2. Envía aquí mismo tu captura de comprobación.\n\n" +
+            "En cuanto revisemos tu captura, te mandamos tu acceso directo.\n\n" +
+            "⚠️ Oculta contraseñas, saldos y datos bancarios."
         });
+        return res.status(200).send("ok");
+      }
+
+      if (String(chatId) === String(ADMIN_ID)) {
         return res.status(200).send("ok");
       }
 
@@ -81,14 +81,14 @@ export default async function handler(req, res) {
 
         await telegram("sendMessage", {
           chat_id: chatId,
-          text: "✅ Recibimos tu comprobante. Está pendiente de revisión."
+          text: "✅ Captura recibida. Te avisamos aquí mismo en cuanto quede aprobada."
         });
         return res.status(200).send("ok");
       }
 
       await telegram("sendMessage", {
         chat_id: chatId,
-        text: "Para solicitar acceso, envía tu captura de comprobación (imagen o archivo)."
+        text: "Envía aquí tu captura de comprobación para revisar tu acceso al VIP."
       });
       return res.status(200).send("ok");
     }
@@ -125,9 +125,9 @@ export default async function handler(req, res) {
           await telegram("sendMessage", {
             chat_id: userId,
             text:
-              "🎉 ¡Solicitud aprobada!\n\n" +
-              `Aquí tienes tu invitación personal al canal VIP:\n${invite.result.invite_link}\n\n` +
-              "El enlace vence en 24 horas y es de un solo uso."
+              "🎉 ¡Acceso VIP aprobado!\n\n" +
+              `Entra aquí:\n${invite.result.invite_link}\n\n` +
+              "Es de un solo uso y vence en 24 horas."
           });
 
           if (q.message) {
@@ -140,7 +140,7 @@ export default async function handler(req, res) {
 
           await telegram("answerCallbackQuery", {
             callback_query_id: q.id,
-            text: "Acceso aprobado"
+            text: "Acceso enviado"
           });
         } else {
           await telegram("answerCallbackQuery", {
@@ -155,7 +155,7 @@ export default async function handler(req, res) {
       if (action === "reject") {
         await telegram("sendMessage", {
           chat_id: userId,
-          text: "Tu solicitud no fue aprobada. Si crees que hubo un error, comunícate con la administración de Quantum 7."
+          text: "Tu captura no cumplió con los requisitos para el VIP. Si gustas, envía una nueva comprobación aquí."
         });
 
         if (q.message) {
@@ -168,7 +168,7 @@ export default async function handler(req, res) {
 
         await telegram("answerCallbackQuery", {
           callback_query_id: q.id,
-          text: "Solicitud rechazada"
+          text: "Rechazada"
         });
         return res.status(200).send("ok");
       }
