@@ -232,11 +232,13 @@ Volvemos al análisis. 📊`;
     const resultado = await respuesta.json();
 
     if (!resultado.ok) {
-      return res.status(500).json({
-        ok: false,
-        error: resultado.description
-      });
-    }
+  console.error("ERROR TELEGRAM:", resultado);
+  return res.status(502).json({
+    ok: false,
+    error: resultado.description,
+    telegram_error_code: resultado.error_code
+  });
+}
 
     return res.status(200).json({
       ok: true,
@@ -244,7 +246,10 @@ Volvemos al análisis. 📊`;
       message: "Publicación enviada a Quantum 7"
     });
 
-  } catch (error) {
-    return res.status(500).send("Error al publicar");
-  }
+} catch (error) {
+  console.error("ERROR INTERNO:", error);
+  return res.status(500).json({
+    ok: false,
+    error: error.message
+  });
 }
