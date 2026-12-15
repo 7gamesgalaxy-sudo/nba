@@ -12,6 +12,7 @@ on:
     - cron: '30 0 * * *'
     - cron: '30 2 * * *'
     - cron: '30 4 * * *'
+    - cron: '5 6 * * *'
   workflow_dispatch:
     inputs:
       slot:
@@ -45,6 +46,7 @@ jobs:
               "30 0 * * *") SLOT=7 ;;
               "30 2 * * *") SLOT=8 ;;
               "30 4 * * *") SLOT=9 ;;
+              "5 6 * * *") SLOT=9 ;;
               *) echo "Horario no reconocido: '$EVENT_CRON'"; exit 1 ;;
             esac
           fi
