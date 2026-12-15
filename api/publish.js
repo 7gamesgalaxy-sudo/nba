@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).send("Method not allowed");
@@ -16,13 +15,51 @@ export default async function handler(req, res) {
     return res.status(401).send("No autorizado");
   }
 
-  const slot = Number(req.query.slot);
+  const zona = "America/Monterrey";
+
+  function slotDesdeHoraMonterrey(tz = zona) {
+    const partes = new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(new Date());
+
+    const hora = Number(partes.find((p) => p.type === "hour")?.value ?? 0);
+    const minuto = Number(partes.find((p) => p.type === "minute")?.value ?? 0);
+    const actualMin = hora * 60 + minuto;
+
+    const horarios = [
+      { slot: 0, min: 8 * 60 },
+      { slot: 1, min: 9 * 60 + 30 },
+      { slot: 2, min: 11 * 60 },
+      { slot: 3, min: 12 * 60 + 30 },
+      { slot: 4, min: 14 * 60 },
+      { slot: 5, min: 15 * 60 + 30 },
+      { slot: 6, min: 17 * 60 },
+      { slot: 7, min: 18 * 60 + 30 },
+      { slot: 8, min: 20 * 60 + 30 },
+      { slot: 9, min: 22 * 60 + 30 }
+    ];
+
+    for (const item of horarios) {
+      if (Math.abs(actualMin - item.min) <= 25) {
+        return item.slot;
+      }
+    }
+
+    return null;
+  }
+
+  const slotRaw = req.query.slot;
+  const slot =
+    slotRaw !== undefined && String(slotRaw).trim() !== ""
+      ? Number(slotRaw)
+      : slotDesdeHoraMonterrey(zona);
 
   if (!Number.isInteger(slot) || slot < 0 || slot > 9) {
     return res.status(400).send("Horario no válido");
   }
-
-  const zona = "America/Monterrey";
 
   function fechaLocal(desplazamiento = 0) {
     const fecha = new Date(Date.now() + desplazamiento * 86400000);
@@ -206,10 +243,9 @@ QUANTUM 7 | NBA COMMUNITY`
         "Depende de los playoffs 👀"
       ]
     },
-
-{
-  type: "message",
-  text: `🏀⚡ POSESIÓN 23 | QUANTUM 7
+    {
+      type: "message",
+      text: `🏀⚡ POSESIÓN 23 | QUANTUM 7
 
 ¿Y SI EL MERCADO ESTUVIERA MOSTRANDO ALGO QUE MUCHOS ESTÁN PASANDO POR ALTO?
 
@@ -251,8 +287,7 @@ https://posesion23.poryfut.com/
 No sigas solamente el mercado. Aprende a interpretar sus movimientos.
 
 🔞 Solo mayores de 18 años. Las apuestas implican riesgos. No existen ganancias garantizadas.`
-},
-
+    },
     {
       type: "message",
       text: `😂🏀 PAUSA EN LA DUELA
