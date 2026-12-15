@@ -1,4 +1,3 @@
-
 name: Quantum 7 Publisher
 
 on:
@@ -46,9 +45,10 @@ jobs:
               "30 0 * * *") SLOT=7 ;;
               "30 2 * * *") SLOT=8 ;;
               "30 4 * * *") SLOT=9 ;;
-              *) echo "Horario no reconocido"; exit 1 ;;
+              *) echo "Horario no reconocido: '$EVENT_CRON'"; exit 1 ;;
             esac
           fi
+          echo "Slot seleccionado: $SLOT"
           echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
 
       - name: Publish to Telegram
