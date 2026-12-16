@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> NBA POSESION 23 🏀</title>
+    <title>POSESIÓN 23 | NBA Analytics</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
@@ -342,7 +342,64 @@
                 border-radius: 18px !important;
             }
         }
-    </style>
+    
+/* ===== POSESIÓN 23 · PREMIUM COURTSIDE ===== */
+:root{color-scheme:dark;--p23-bg:#080c11;--p23-panel:#101720;--p23-panel2:#151f2a;--p23-line:rgba(190,204,218,.14);--p23-text:#f3f6fa;--p23-muted:#aab6c3;--p23-silver:#dce3eb;--p23-orange:#e18b4d}
+html{background:var(--p23-bg)!important;color-scheme:dark!important}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(91,112,135,.22),transparent 42rem),linear-gradient(145deg,#080c11 0%,#0b1118 52%,#090e14 100%)!important;color:#e8edf3!important;font-family:Inter,Arial,sans-serif!important;letter-spacing:0!important}
+body:before{opacity:.10!important;background-image:linear-gradient(rgba(190,204,218,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(190,204,218,.10) 1px,transparent 1px)!important;mask-image:linear-gradient(to bottom,black,transparent 72%)!important}
+header{background:rgba(8,12,17,.92)!important;border-color:var(--p23-line)!important;box-shadow:0 12px 35px rgba(0,0,0,.28)!important;backdrop-filter:blur(18px)!important}
+header .max-w-7xl{min-height:82px}
+.p23-header-brand{display:flex;align-items:center;gap:18px;min-width:0}
+.p23-nba-mark{width:43px;height:58px;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(0,0,0,.4))}
+.p23-brand-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.p23-brand-kicker{font-size:9px;line-height:1.3;font-weight:700;letter-spacing:.24em;color:#9aa8b7}
+header .p23-brand-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:12px;margin:0;color:#f4f6f8!important;font-size:clamp(21px,3vw,29px)!important;line-height:1.15;font-weight:800!important;letter-spacing:.035em!important}
+.p23-brand-23{color:#f0f3f6!important;text-shadow:0 1px 0 #fff,0 5px 18px rgba(0,0,0,.55);white-space:nowrap}
+.p23-brand-23 b{color:#d8e0e8;font-weight:900}
+header .p23-brand-mark{font-size:9px!important;letter-spacing:.18em;color:#c3ccd6!important;background:rgba(190,204,218,.08)!important;border:1px solid rgba(190,204,218,.20)!important;border-radius:4px!important;padding:5px 8px!important;white-space:nowrap}
+header .p23-brand-tagline{margin:0;color:#9aa8b7!important;font-size:10px!important;letter-spacing:.12em}
+h1,h2,h3{color:#f0f3f7!important;letter-spacing:-.02em!important}
+main{color:#e6ebf1!important}
+main section,main>div{min-width:0}
+.bg-gray-900,[class*="bg-gray-900/"]{background:linear-gradient(145deg,rgba(21,31,42,.96),rgba(13,20,28,.97))!important}
+.bg-gray-800,[class*="bg-gray-800/"]{background:rgba(26,37,49,.88)!important}
+.bg-gray-700,[class*="bg-gray-700/"]{background:rgba(42,55,69,.72)!important}
+[class*="border-gray-800"],[class*="border-gray-700"],[class*="border-orange-"],[class*="border-blue-"],[class*="border-purple-"]{border-color:var(--p23-line)!important}
+[class*="text-gray-200"],[class*="text-gray-300"],[class*="text-gray-400"]{color:#b7c2ce!important}
+[class*="text-gray-500"],[class*="text-gray-600"]{color:#98a6b5!important}
+[class*="text-white"]{color:#f2f5f8!important}
+[class*="text-orange-"]{color:#f0a36b!important}
+[class*="text-blue-"]{color:#9fc4e8!important}
+[class*="text-purple-"]{color:#c0b4e8!important}
+[class*="text-amber-"]{color:#e9c17e!important}
+.rounded-2xl,.rounded-xl{border-color:var(--p23-line)!important;box-shadow:0 14px 34px rgba(0,0,0,.20)!important}
+input,select,textarea{background:#0b121a!important;color:#f0f4f8!important;border:1px solid rgba(180,198,216,.24)!important;min-height:42px;font-size:13px!important}
+input::placeholder,textarea::placeholder{color:#8997a6!important;opacity:1}
+select option{background:#101720!important;color:#f2f5f8!important}
+button{transition:transform .18s ease,border-color .18s ease,background .18s ease}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d99560!important;outline-offset:2px}
+#nbaFeaturedSection{margin-top:22px}
+#nbaFeaturedSection .rounded-2xl{background:linear-gradient(145deg,rgba(19,29,40,.98),rgba(12,18,26,.98))!important}
+/* team crest + native select remain connected to the original model */
+.p23-team-select-wrap{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:5px 8px;background:rgba(5,10,16,.72);border:1px solid rgba(180,198,216,.20);border-radius:11px}
+.p23-team-select-wrap img{width:34px;height:34px;flex:0 0 34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+.p23-team-select-wrap select{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 5px!important;text-align:left!important;color:#f1f5f9!important;font-weight:650!important}
+.p23-team-select-wrap select:disabled{opacity:1}
+@media(max-width:640px){header .max-w-7xl{padding-top:13px!important;padding-bottom:13px!important}.p23-nba-mark{width:35px;height:49px}.p23-header-brand{gap:12px}.p23-brand-kicker{font-size:8px}.p23-brand-title{gap:8px!important}.p23-brand-mark{font-size:8px!important}.p23-team-select-wrap img{width:30px;height:30px;flex-basis:30px}}
+
+
+
+/* P23 FIX: dropdowns de equipos siempre por encima de las tarjetas vecinas */
+#nbaMainDashboard>div:first-child{position:relative!important;z-index:80!important;overflow:visible!important}
+#nbaMainDashboard>div:first-child>.grid:first-child{position:relative!important;z-index:120!important;overflow:visible!important}
+#nbaMainDashboard>div:first-child>.grid:first-child>div{position:relative!important;z-index:121!important;overflow:visible!important}
+#nbaMainDashboard .p23-team-select-wrap{position:relative!important;z-index:122!important;overflow:visible!important}
+#nbaMainDashboard .p23-custom-picker{position:relative!important;z-index:130!important}
+#nbaMainDashboard .p23-picker-menu{position:absolute!important;z-index:99999!important;isolation:isolate!important}
+#nbaMainDashboard>div:first-child>.grid:nth-child(2){position:relative!important;z-index:1!important}
+
+</style>
 
     <style id="nba-dark-matte-redesign">
         :root {
@@ -3473,21 +3530,68 @@ header h1 span:not(#nbaAdminSecretTrigger).p23-brand-mark{background:rgba(19,27,
 @media(max-width:430px){#p23QuantumValue .qva-resource-links{grid-template-columns:1fr}}
 
 </style>
+
+<style id="p23-final-matte-black-theme">
+:root{color-scheme:dark;--p23-line:rgba(198,207,216,.16)}
+html,body{background:#090b0e!important;color:#f1f3f5!important}
+body{background:radial-gradient(ellipse at 50% -18%,rgba(125,139,153,.15),transparent 42rem),linear-gradient(145deg,#090b0e,#0d1116 54%,#090c10)!important;font-family:Inter,Arial,sans-serif!important;letter-spacing:0!important}
+body:before{opacity:.055!important;background-image:linear-gradient(rgba(220,226,232,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(220,226,232,.13) 1px,transparent 1px)!important}
+header{background:rgba(8,11,15,.97)!important;border-color:var(--p23-line)!important;box-shadow:0 14px 38px rgba(0,0,0,.42)!important}
+header .max-w-7xl{min-height:94px}.p23-nba-mark{width:56px!important;height:74px!important;object-fit:contain!important}
+.p23-brand-kicker{color:#b4bdc6!important;letter-spacing:.22em!important}
+header .p23-brand-title{font-size:clamp(28px,3.4vw,38px)!important;line-height:1.05!important;letter-spacing:.055em!important}
+.p23-brand-23{color:#f0f2f4!important}.p23-brand-23 b{color:#d2d9df!important}
+header .p23-brand-mark{background:rgba(201,130,76,.12)!important;border:1px solid rgba(201,130,76,.35)!important;color:#e2a477!important}
+header .p23-brand-tagline{color:#b4bdc6!important}
+h1,h2,h3,h4{color:#f0f3f6!important}main{color:#e8edf1!important}
+.bg-gray-900,[class*="bg-gray-900/"]{background:linear-gradient(145deg,#171d24,#10151b)!important}
+.bg-gray-800,[class*="bg-gray-800/"]{background:#1a2027!important}.bg-gray-700,[class*="bg-gray-700/"]{background:#222a32!important}
+[class*="border-gray-800"],[class*="border-gray-700"],[class*="border-orange-"],[class*="border-blue-"],[class*="border-purple-"]{border-color:var(--p23-line)!important}
+[class*="text-gray-200"],[class*="text-gray-300"],[class*="text-gray-400"]{color:#c0c8d0!important}
+[class*="text-gray-500"],[class*="text-gray-600"]{color:#9da8b3!important}
+[class*="text-white"]{color:#f3f5f7!important}
+[class*="text-orange-"],[class*="text-amber-"]{color:#e0a16d!important}
+[class*="text-blue-"]{color:#b6c8d8!important}
+.bg-white,[class*="bg-white/"],.bg-gray-50,.bg-slate-50,.bg-stone-50{background:#171d23!important}
+.bg-gray-100,.bg-slate-100,.bg-stone-100{background:#20272e!important}
+.text-gray-900,.text-slate-900,.text-stone-900,.text-black{color:#edf1f4!important}
+.text-gray-800,.text-slate-800,.text-stone-800{color:#dce2e7!important}.text-gray-700,.text-slate-700,.text-stone-700{color:#c3ccd4!important}
+input,select,textarea{background:#0c1116!important;color:#f0f3f6!important;border:1px solid rgba(190,202,214,.24)!important;border-radius:10px!important;min-height:43px;font-size:13px!important}
+input::placeholder,textarea::placeholder{color:#929eaa!important;opacity:1}select option{background:#11171e!important;color:#f1f4f6!important}
+button,#btnCalculate{background:linear-gradient(135deg,#bd7847,#965a35)!important;color:#fff!important;border:1px solid rgba(239,185,139,.25)!important;box-shadow:0 7px 18px rgba(0,0,0,.28)!important}
+button:hover,#btnCalculate:hover{filter:brightness(1.09)!important}
+.rounded-2xl,.rounded-xl{border-color:var(--p23-line)!important;box-shadow:0 13px 30px rgba(0,0,0,.23)!important}
+table thead{background:#1b2229!important;color:#c7d0d8!important}#matrixTableBody td{color:#d0d7de!important;border-color:rgba(198,207,216,.12)!important}
+hr{border-color:rgba(198,207,216,.14)!important}#expTotalScore{color:#e0a16d!important}
+.p23-team-select-wrap{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;padding:7px 10px!important;background:linear-gradient(145deg,#0b1015,#141a21)!important;border:1px solid rgba(198,207,216,.24)!important;border-radius:13px!important;min-height:66px!important}
+.p23-team-select-wrap>img{width:48px!important;height:48px!important;flex:0 0 48px!important;object-fit:contain!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))!important}
+.p23-team-select-wrap select{flex:1!important;min-width:0!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 5px!important;text-align:left!important;font-size:14px!important;font-weight:750!important;color:#f1f3f5!important}
+.p23-custom-picker{position:relative;flex:1;min-width:0}
+.p23-picker-trigger{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:6px 9px;background:transparent!important;border:0!important;box-shadow:none!important;color:#f1f3f5!important;text-align:left;border-radius:8px!important}
+.p23-picker-trigger img{width:42px;height:42px;object-fit:contain;flex:0 0 42px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.p23-picker-trigger .p23-picker-name{font-size:14px;font-weight:750;color:#f1f3f5;white-space:normal;line-height:1.25}
+.p23-picker-trigger .p23-picker-placeholder{color:#b3bdc7;font-weight:600}.p23-picker-trigger .p23-picker-chevron{margin-left:auto;color:#d99a68}
+.p23-picker-menu{position:absolute;z-index:1000;top:calc(100% + 8px);left:0;right:0;max-height:310px;overflow:auto;padding:6px;background:#10161d;border:1px solid rgba(198,207,216,.24);border-radius:13px;box-shadow:0 18px 45px rgba(0,0,0,.65)}
+.p23-picker-option{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px!important;margin:2px 0;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:9px!important;text-align:left!important;color:#edf1f4!important}
+.p23-picker-option:hover,.p23-picker-option[aria-selected="true"]{background:#242b33!important;border-color:rgba(201,130,76,.35)!important}
+.p23-picker-option img{width:40px;height:40px;object-fit:contain;flex:0 0 40px}.p23-picker-option span{font-size:13px;font-weight:650;color:#edf1f4}
+.p23-picker-search{width:100%;margin-bottom:6px;padding:10px 11px!important;background:#090e13!important;border:1px solid rgba(198,207,216,.18)!important;color:#f3f5f7!important}
+.p23-native-select-accessible{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)!important}
+@media(max-width:640px){.p23-nba-mark{width:46px!important;height:62px!important}.p23-team-select-wrap{min-height:60px!important}.p23-team-select-wrap>img{width:44px!important;height:44px!important;flex-basis:44px!important}.p23-picker-trigger img,.p23-picker-option img{width:36px;height:36px;flex-basis:36px}.p23-picker-trigger .p23-picker-name{font-size:13px}}
+</style>
+
 </head>
 <body class="min-h-screen pb-12">
 
     <!-- Header -->
     <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-tr from-orange-600 to-amber-500 p-2.5 rounded-xl text-white shadow-lg shadow-orange-500/20">
-                    <i class="fa-solid fa-basketball text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="p23-brand-title text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                        <span class="p23-brand-23">POSESIÓN 23</span><span class="p23-brand-word">   86% Efectividad</span><span class="text-xs bg-emerald-500/15 text-emerald-300 font-semibold px-2 py-0.5 rounded border border-emerald-400/20 p23-brand-mark">෴</span>
-                    </h1>
-                    <p class="p23-brand-tagline text-xs text-gray-400">MY VE<span id="nbaAdminSecretTrigger" role="button" tabindex="0" aria-label="Acceso de administración" title="" class="p23-secret-r cursor-pointer select-none">R</span>Y BEST...</p>
+            <div class="p23-header-brand">
+                <img class="p23-nba-mark" src="./assets/nba/nba-logo-footylogos.png" alt="NBA" onerror="this.style.display='none'">
+                <div class="p23-brand-copy">
+                    <div class="p23-brand-kicker">BASKETBALL INTELLIGENCE</div>
+                    <h1 class="p23-brand-title"><span class="p23-brand-23">POSESIÓN <b>23</b></span><span class="p23-brand-mark">NBA ANALYTICS</span></h1>
+                    <p class="p23-brand-tagline">MY VE<span id="nbaAdminSecretTrigger" role="button" tabindex="0" aria-label="Acceso de administración" title="" class="p23-secret-r cursor-pointer select-none">R</span>Y BEST...</p>
                 </div>
             </div>
         </div>
@@ -5304,6 +5408,90 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
 })();
 
 </script>
+
+<script id="p23-team-crest-ui">
+(function(){
+ const root='./assets/nba/';
+ const files={
+ 'Atlanta Hawks':'atlanta-hawks-logo-footylogos.png','Boston Celtics':'boston-celtics-logo-footylogos.png','Brooklyn Nets':'brooklyn-nets-logo-footylogos.png','Charlotte Hornets':'charlotte-hornets-logo-footylogos.png','Chicago Bulls':'chicago-bulls-logo-footylogos.png','Cleveland Cavaliers':'cleveland-cavaliers-logo-footylogos.png','Dallas Mavericks':'dallas-mavericks-logo-footylogos.png','Denver Nuggets':'denver-nuggets-logo-footylogos.png','Detroit Pistons':'detroit-pistons-logo-footylogos.png','Golden State Warriors':'golden-state-warriors-logo-footylogos.png','Houston Rockets':'houston-rockets-logo-footylogos.png','Indiana Pacers':'indiana-pacers-logo-footylogos.png','Los Angeles Clippers':'los-angeles-clippers-logo-footylogos.png','Los Angeles Lakers':'los-angeles-lakers-logo-footylogos.png','Memphis Grizzlies':'memphis-grizzlies-logo-footylogos.png','Miami Heat':'miami-heat-logo-footylogos.png','Milwaukee Bucks':'milwaukee-bucks-logo-footylogos.png','Minnesota Timberwolves':'minnesota-timberwolves-logo-footylogos.png','New Orleans Pelicans':'new-orleans-pelicans-logo-footylogos.png','New York Knicks':'new-york-knicks-logo-footylogos.png','Oklahoma City Thunder':'oklahoma-city-thunder-logo-footylogos.png','Orlando Magic':'orlando-magic-logo-footylogos.png','Philadelphia 76ers':'philadelphia-76ers-logo-footylogos.png','Phoenix Suns':'phoenix-suns-logo-footylogos.png','Portland Trail Blazers':'portland-trail-blazers-logo-footylogos.png','Sacramento Kings':'sacramento-kings-logo-footylogos.png','Toronto Raptors':'toronto-raptors-logo-footylogos.png','Utah Jazz':'utah-jazz-logo-footylogos.png','Washington Wizards':'washington-wizards-logo-footylogos.png'};
+ function attach(select){if(!select||select.dataset.p23Crest==='1')return;select.dataset.p23Crest='1';
+  const wrap=document.createElement('div');wrap.className='p23-team-select-wrap';
+  const img=document.createElement('img');img.alt='Escudo del equipo';img.src='';img.style.visibility='hidden';
+  select.parentNode.insertBefore(wrap,select);wrap.append(img,select);
+  const update=()=>{const file=files[select.value];if(file){img.src=root+file;img.style.visibility='visible';img.alt='Escudo '+select.value;}else{img.removeAttribute('src');img.style.visibility='hidden';img.alt='Selecciona un equipo';}};
+  select.addEventListener('change',update);update();
+ }
+ function init(){attach(document.getElementById('selectHomeTeam'));attach(document.getElementById('selectAwayTeam'));}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{init();setTimeout(init,500);},{once:true});else{init();setTimeout(init,500);}
+})();
+</script>
+
+
+<script id="p23-team-crest-dropdowns">
+(function(){
+ const root='./assets/nba/';
+ const logos={
+ 'Atlanta Hawks':'atlanta-hawks-logo-footylogos.png','Boston Celtics':'boston-celtics-logo-footylogos.png','Brooklyn Nets':'brooklyn-nets-logo-footylogos.png','Charlotte Hornets':'charlotte-hornets-logo-footylogos.png','Chicago Bulls':'chicago-bulls-logo-footylogos.png','Cleveland Cavaliers':'cleveland-cavaliers-logo-footylogos.png','Dallas Mavericks':'dallas-mavericks-logo-footylogos.png','Denver Nuggets':'denver-nuggets-logo-footylogos.png','Detroit Pistons':'detroit-pistons-logo-footylogos.png','Golden State Warriors':'golden-state-warriors-logo-footylogos.png','Houston Rockets':'houston-rockets-logo-footylogos.png','Indiana Pacers':'indiana-pacers-logo-footylogos.png','Los Angeles Clippers':'los-angeles-clippers-logo-footylogos.png','Los Angeles Lakers':'los-angeles-lakers-logo-footylogos.png','Memphis Grizzlies':'memphis-grizzlies-logo-footylogos.png','Miami Heat':'miami-heat-logo-footylogos.png','Milwaukee Bucks':'milwaukee-bucks-logo-footylogos.png','Minnesota Timberwolves':'minnesota-timberwolves-logo-footylogos.png','New Orleans Pelicans':'new-orleans-pelicans-logo-footylogos.png','New York Knicks':'new-york-knicks-logo-footylogos.png','Oklahoma City Thunder':'oklahoma-city-thunder-logo-footylogos.png','Orlando Magic':'orlando-magic-logo-footylogos.png','Philadelphia 76ers':'philadelphia-76ers-logo-footylogos.png','Phoenix Suns':'phoenix-suns-logo-footylogos.png','Portland Trail Blazers':'portland-trail-blazers-logo-footylogos.png','Sacramento Kings':'sacramento-kings-logo-footylogos.png','San Antonio Spurs':'san-antonio-spurs-logo-footylogos.png','Toronto Raptors':'toronto-raptors-logo-footylogos.png','Utah Jazz':'utah-jazz-logo-footylogos.png','Washington Wizards':'washington-wizards-logo-footylogos.png'};
+ function crest(name){return root+(logos[name]||'nba-badge-lettered-logo-footylogos.png')}
+ function mount(select){
+  if(!select||select.dataset.p23RichPicker==='1')return;
+  const wrap=select.closest('.p23-team-select-wrap')||select.parentElement;
+  const oldPreview=wrap.querySelector(':scope > img'); if(oldPreview)oldPreview.remove();
+  select.classList.add('p23-native-select-accessible'); select.tabIndex=-1;
+  const picker=document.createElement('div');picker.className='p23-custom-picker';
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='p23-picker-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+  const menu=document.createElement('div');menu.className='p23-picker-menu';menu.hidden=true;
+  const search=document.createElement('input');search.type='search';search.className='p23-picker-search';search.placeholder='Buscar equipo…';search.setAttribute('aria-label','Buscar equipo');
+  const list=document.createElement('div');list.setAttribute('role','listbox');menu.append(search,list);picker.append(trigger,menu);wrap.appendChild(picker);
+  function selected(){
+   const name=select.value; trigger.replaceChildren();
+   if(name){const im=document.createElement('img');im.src=crest(name);im.alt='';trigger.append(im)}
+   const label=document.createElement('span');label.className=name?'p23-picker-name':'p23-picker-placeholder';label.textContent=name||'Selecciona un equipo';trigger.append(label);
+   const chev=document.createElement('span');chev.className='p23-picker-chevron';chev.textContent='▾';trigger.append(chev);
+   list.querySelectorAll('[role=option]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.value===name)));
+  }
+  function positionMenu(){
+   const r=trigger.getBoundingClientRect();
+   menu.style.position='fixed';menu.style.zIndex='2147483000';
+   menu.style.left=Math.max(8,r.left)+'px';menu.style.width=Math.min(r.width,window.innerWidth-16)+'px';
+   const spaceBelow=window.innerHeight-r.bottom-12, spaceAbove=r.top-12;
+   const maxH=Math.max(150,Math.min(310,Math.max(spaceBelow,spaceAbove)));
+   menu.style.maxHeight=maxH+'px';menu.style.top=(spaceBelow>=180||spaceBelow>=spaceAbove?r.bottom+6:Math.max(8,r.top-maxH-6))+'px';
+   menu.style.overflowY='auto';menu.style.boxSizing='border-box';
+  }
+  function close(){
+   menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+   if(menu.parentNode!==picker){menu.remove();picker.appendChild(menu)}
+   menu.style.cssText='';
+  }
+  function open(){
+   if(menu.parentNode!==document.body)document.body.appendChild(menu);
+   menu.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';filter('');
+   positionMenu();search.focus();
+  }
+  function filter(q){const term=q.trim().toLocaleLowerCase('es');list.querySelectorAll('.p23-picker-option').forEach(b=>b.hidden=!b.dataset.label.toLocaleLowerCase('es').includes(term))}
+  Array.from(select.options).forEach(opt=>{
+   if(!opt.value)return;
+   const b=document.createElement('button');b.type='button';b.className='p23-picker-option';b.dataset.value=opt.value;b.dataset.label=opt.textContent;b.setAttribute('role','option');
+   const im=document.createElement('img');im.src=crest(opt.value);im.alt='';im.loading='lazy';im.onerror=()=>{im.style.visibility='hidden'};
+   const label=document.createElement('span');label.textContent=opt.textContent;b.append(im,label);
+   b.addEventListener('click',()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}));selected();close();trigger.focus()});
+   list.appendChild(b);
+  });
+  trigger.addEventListener('click',()=>menu.hidden?open():close());
+  search.addEventListener('input',()=>filter(search.value));
+  document.addEventListener('click',e=>{if(!picker.contains(e.target)&&!menu.contains(e.target))close()});
+  trigger.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='ArrowDown'){e.preventDefault();open()}});
+  window.addEventListener('resize',()=>{if(!menu.hidden)positionMenu()});
+  window.addEventListener('scroll',()=>{if(!menu.hidden)positionMenu()},true);
+  select.addEventListener('change',selected);select.dataset.p23RichPicker='1';selected();
+ }
+ function init(){['selectHomeTeam','selectAwayTeam'].forEach(id=>mount(document.getElementById(id)))}
+ function boot(){let tries=0;const timer=setInterval(()=>{init();tries++;if(document.querySelectorAll('.p23-custom-picker').length===2||tries>60)clearInterval(timer)},100)}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
+
 </body>
 
 
