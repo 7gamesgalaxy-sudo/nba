@@ -2,21 +2,26 @@ name: Quantum 7 Publisher
 
 on:
   schedule:
-    - cron: '0 14 * * *'
-    - cron: '30 15 * * *'
-    - cron: '0 17 * * *'
-    - cron: '30 18 * * *'
-    - cron: '0 20 * * *'
-    - cron: '30 21 * * *'
-    - cron: '0 23 * * *'
-    - cron: '30 0 * * *'
-    - cron: '30 2 * * *'
-    - cron: '30 4 * * *'
-    - cron: '5 6 * * *'
+    - cron: '0 14 * * *' # 08:00 AM
+    - cron: '0 15 * * *' # 09:00 AM
+    - cron: '0 16 * * *' # 10:00 AM
+    - cron: '0 17 * * *' # 11:00 AM
+    - cron: '0 18 * * *' # 12:00 PM
+    - cron: '0 19 * * *' # 01:00 PM
+    - cron: '0 20 * * *' # 02:00 PM
+    - cron: '0 21 * * *' # 03:00 PM
+    - cron: '0 22 * * *' # 04:00 PM
+    - cron: '0 23 * * *' # 05:00 PM
+    - cron: '0 0 * * *'  # 06:00 PM
+    - cron: '0 1 * * *'  # 07:00 PM
+    - cron: '0 2 * * *'  # 08:00 PM
+    - cron: '0 3 * * *'  # 09:00 PM
+    - cron: '0 4 * * *'  # 10:00 PM
+    - cron: '0 5 * * *'  # 11:00 PM
   workflow_dispatch:
     inputs:
       slot:
-        description: 'Publicación a probar (0-9)'
+        description: 'Publicación a probar (0-15)'
         required: true
         default: '0'
 
@@ -37,16 +42,21 @@ jobs:
           else
             case "$EVENT_CRON" in
               "0 14 * * *") SLOT=0 ;;
-              "30 15 * * *") SLOT=1 ;;
-              "0 17 * * *") SLOT=2 ;;
-              "30 18 * * *") SLOT=3 ;;
-              "0 20 * * *") SLOT=4 ;;
-              "30 21 * * *") SLOT=5 ;;
-              "0 23 * * *") SLOT=6 ;;
-              "30 0 * * *") SLOT=7 ;;
-              "30 2 * * *") SLOT=8 ;;
-              "30 4 * * *") SLOT=9 ;;
-              "5 6 * * *") SLOT=9 ;;
+              "0 15 * * *") SLOT=1 ;;
+              "0 16 * * *") SLOT=2 ;;
+              "0 17 * * *") SLOT=3 ;;
+              "0 18 * * *") SLOT=4 ;;
+              "0 19 * * *") SLOT=5 ;;
+              "0 20 * * *") SLOT=6 ;;
+              "0 21 * * *") SLOT=7 ;;
+              "0 22 * * *") SLOT=8 ;;
+              "0 23 * * *") SLOT=9 ;;
+              "0 0 * * *")  SLOT=10 ;;
+              "0 1 * * *")  SLOT=11 ;;
+              "0 2 * * *")  SLOT=12 ;;
+              "0 3 * * *")  SLOT=13 ;;
+              "0 4 * * *")  SLOT=14 ;;
+              "0 5 * * *")  SLOT=15 ;;
               *) echo "Horario no reconocido: '$EVENT_CRON'"; exit 1 ;;
             esac
           fi
@@ -60,4 +70,4 @@ jobs:
         run: |
           curl --silent --show-error --fail-with-body \
             -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://nba-eight-mu.vercel.app/api/publish?slot=${SLOT}"
+            "https://vercel.app{SLOT}"
