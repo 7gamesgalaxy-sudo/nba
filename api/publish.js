@@ -198,10 +198,11 @@ export default async function handler(req, res) {
       type: "message",
       text: `🚨🏀 <b>CUENTA REGRESIVA PARA EL SALTO INICIAL</b>\n\nSe acerca la hora de la verdad en las duelas de la NBA.`
     },
-    {
+       {
       type: "message",
-      text: `🔐🏀 <b>QUANTUM 7 VIP | ACCESO EXCLUSIVO</b>\n\n¿Quieres llevar tu lectura de partidos al siguiente nivel con nuestros análisis y pronósticos diarios?\n\n👇 <b>Solicita tu acceso aquí:</b>\n👉 https://t.me/Quantum7AccesoBot\n\n🔞 <i>Solo mayores de 18 años. Juega con responsabilidad.</i>`
+      text: `🔓🏀 <b>QUANTUM 7 VIP | MEMBRESÍA 100% GRATUITA (SIN MENSUALIDADES)</b>\n\nAquí no te cobramos suscripciones ni pagos semanales por entrar al grupo privado.\n\n💡 <b>¿Cómo funciona?</b>\nTe registras en cualquiera de nuestras casas patrocinadoras en <b>Pory Fut</b> usando nuestro enlace. El saldo que depositas es <b>100% tuyo para tus propias jugadas</b>, y con eso desbloqueas acceso completo a nuestro canal VIP.\n\n📊 <b>¿Qué encuentras dentro de Quantum 7 VIP?</b>\n• Jugadas filtradas con el modelo matemático de <b>Posesión 23</b>\n• Lectura de divergencias entre apertura y cierre de líneas\n• Gestión de riesgo y unidades claras en cada pick\n\n👇 <b>Activa tu acceso gratis en menos de 2 minutos aquí:</b>\n👉 @Quantum7AccesoBot\n\n🔞 <i>Solo mayores de 18 años. Las apuestas implican riesgos. Juega con responsabilidad.</i>`
     },
+
     {
       type: "message",
       text: `⚡🏀 <b>NOCHE DE NBA EN VIVO</b>\n\nLa duela está ardiendo en este momento. ¿Cómo va tu equipo hoy?`
