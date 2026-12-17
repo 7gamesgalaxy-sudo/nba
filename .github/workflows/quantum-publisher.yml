@@ -70,4 +70,5 @@ jobs:
         run: |
           curl --silent --show-error --fail-with-body \
             -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://vercel.app{SLOT}"
+            "https://nba-eight-mu.vercel.app/api/publish?slot=${SLOT}"
+
