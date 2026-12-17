@@ -1,0 +1,26 @@
+{
+  "12-17": {
+    "anio": 1991,
+    "titulo": "La mayor paliza en la historia de la NBA",
+    "texto": "Los Cleveland Cavaliers aplastaron 148-80 al Miami Heat, estableciendo un margen histórico de 68 puntos de diferencia.",
+    "imagen": "cleveland_1991.jpg"
+  },
+  "12-18": {
+    "anio": 2017,
+    "titulo": "Doble inmortalidad para Kobe Bryant",
+    "texto": "Los Lakers retiraron simultáneamente los dorsales #8 y #24 de Kobe Bryant en el descanso de un duelo ante Golden State.",
+    "imagen": "kobe_8_24.jpg"
+  },
+  "12-19": {
+    "anio": 1984,
+    "titulo": "La exhibición de 53 puntos de Larry Bird",
+    "texto": "Larry Bird anotó 53 puntos ante Indiana Pacers, imponiendo en ese momento el récord de anotación de su carrera con Boston.",
+    "imagen": "larry_bird_53.jpg"
+  },
+  "12-25": {
+    "anio": 1984,
+    "titulo": "Los 60 puntos de Bernard King en Navidad",
+    "texto": "Bernard King firmó 60 puntos en el Madison Square Garden frente a los New Jersey Nets, la mayor anotación en un día de Navidad.",
+    "imagen": "bernard_king_xmas.jpg"
+  }
+}
