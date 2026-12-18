@@ -21,6 +21,18 @@ export default async function handler(req, res) {
 
   const zona = "America/Monterrey";
 
+  function escapeHtml(valor = "") {
+    return String(valor)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtRecord(rec = "0-0") {
+    return `<code>${escapeHtml(rec)}</code>`;
+  }
+
   function slotDesdeHoraMonterrey(tz = zona) {
     const partes = new Intl.DateTimeFormat("en-GB", {
       timeZone: tz,
@@ -141,80 +153,79 @@ export default async function handler(req, res) {
   const publicaciones = [
     {
       type: "message",
-      text: `🌅🏀 <b>QUANTUM 7 | DESAYUNO EN LA DUELA</b>\n\nArrancamos el día repasando lo que dejó la NBA.\n\n🔥 <b>QUANTUM 7 | NBA COMMUNITY</b>`
+      text: `<b>QUANTUM 7</b> ◈ <i>Morning briefing</i>\n\n<blockquote>▸ Estado: <code>Warm-up</code>\n▸ Foco: <code>Box scores &amp; ritmo</code></blockquote>\n\nArrancamos el día repasando lo que dejó la NBA.`
     },
     {
       type: "message",
-      text: `📅🏀 <b>QUANTUM 7 | AGENDA DE HOY</b>\n\nPreparando los motores para la jornada de hoy en la NBA.`
+      text: `<b>QUANTUM 7</b> ◈ <i>Agenda del día</i>\n\n<blockquote>▸ Zona: <code>America/Monterrey</code>\n▸ Motor: <code>ESPN + Posesión 23</code></blockquote>\n\nPreparando los motores para la jornada.`
     },
     {
       type: "poll",
-      question: "🏀 QUANTUM VOTE | ¿Qué partido esperas más hoy?",
+      question: "Q7 VOTE · ¿Qué partido esperas más hoy?",
       options: [
-        "El duelo de líderes ⭐",
-        "Un choque de conferencia 🔥",
-        "El juego estelar de la noche 🌙",
-        "Todos, hoy hay maratón 📺"
+        "Duelo de líderes",
+        "Choque de conferencia",
+        "Juego estelar nocturno",
+        "Maratón completa"
       ]
     },
     {
       type: "message",
-      text: `📜🏀 <b>HISTORIA DE LA NBA</b>\n\nLa liga está llena de noches legendarias que cambiaron el juego para siempre.\n\n🏀 <b>QUANTUM 7</b>`
+      text: `<b>QUANTUM 7</b> ◈ <i>Archivo</i>\n\n<blockquote>Noches que cambiaron el ritmo y la historia de la liga.</blockquote>`
     },
     {
       type: "message",
-      text: `⚔️🏀 <b>DUELOS Y EMPAREJAMIENTOS</b>\n\nAnalizamos el choque de estilos y figuras en la duela.`
+      text: `<b>QUANTUM 7</b> ◈ <i>Matchups</i>\n\n<blockquote>▸ Variables: <code>Pace · Splits · Rotación</code></blockquote>\n\nChoque de estilos y figuras en la duela.`
     },
     {
       type: "message",
-      text: `🧠🏀 <b>TRIVIA QUANTUM</b>\n\n¿Qué jugador tiene el récord histórico de más triples anotados en temporada regular de la NBA?\n\nA) Ray Allen\nB) James Harden\nC) Stephen Curry\nD) Reggie Miller\n\n🤔 ¡Responde abajo!`
+      text: `<b>Q7 LAB</b> ◈ <i>Trivia</i>\n\n<blockquote>¿Quién lidera el récord histórico de triples en temporada regular NBA?</blockquote>\n\n<code>A</code> Ray Allen · <code>B</code> Harden · <code>C</code> Curry · <code>D</code> Miller`
     },
     {
       type: "message",
-      text: `🏀⚡ <b>POSESIÓN 23 | INTELIGENCIA ESTADÍSTICA</b>\n\n¿Ya revisaste las proyecciones de puntos y ritmo para hoy?\n\nEn <b>Posesión 23</b> modelamos cada partido usando distribución estadística y ritmo real (Pace) para detectar dónde el mercado se desvía.\n\n🌐 <b>Explora la herramienta gratis:</b>\n👉 https://posesion23.poryfut.com/`
+      text: `<b>POSESIÓN 23</b> ◈ <i>Modelo estadístico</i>\n\n<blockquote>▸ Base: <code>Ritmo real (Pace)</code>\n▸ Curva: <code>Distribución &amp; varianza</code></blockquote>\n\nDetecta dónde el mercado se desvía antes del salto.\n<a href="${escapeHtml(siteUrl)}/">Abrir Posesión 23</a>`
     },
     {
       type: "message",
-      text: `🔥🏀 <b>FACTOR RITMO (PACE)</b>\n\nNo es lo mismo un equipo que juega a 103 posesiones por noche que uno que frena el reloj a 95.\n\n📊 En la NBA, el ritmo define los totales.`
+      text: `<b>Q7 LAB</b> ◈ <i>Factor pace</i>\n\n<blockquote><code>103 POS</code> ≠ <code>95 POS</code></blockquote>\n\nEl ritmo define el techo real de los totales.`
     },
     {
       type: "message",
-      text: `📈🏀 <b>RADAR DE TENDENCIAS</b>\n\nRevisamos cómo llegan los equipos en racha para la cartelera de hoy.`
+      text: `<b>QUANTUM 7</b> ◈ <i>Radar</i>\n\n<blockquote>▸ Señal: <code>Rachas &amp; splits</code></blockquote>\n\nRevisamos cómo llegan los equipos a la cartelera.`
     },
     {
       type: "poll",
-      question: "📊 QUANTUM ANALYTICS | ¿Qué pesa más al analizar un juego NBA?",
+      question: "Q7 ANALYTICS · ¿Qué pesa más en un juego NBA?",
       options: [
-        "Ritmo y ofensiva (Pace) ⚡",
-        "Eficiencia defensiva 🛡️",
-        "Localía y descanso 🏠",
-        "Estado de las estrellas ⭐"
+        "Ritmo y ofensiva (Pace)",
+        "Eficiencia defensiva",
+        "Localía y descanso",
+        "Estado de estrellas"
       ]
     },
     {
       type: "message",
-      text: `🕰️🏀 <b>NOSTALGIA NBA</b>\n\nLas camisetas holgadas, las rivalidades físicas de los 90 y los duelos inolvidables que nos enamoraron del básquet.\n\n💬 ¿Cuál es tu época favorita de la NBA?`
+      text: `<b>QUANTUM 7</b> ◈ <i>Nostalgia</i>\n\n<blockquote>Camisetas amplias, defensa física y series que marcaron época.</blockquote>\n\n<i>¿Cuál es tu era favorita?</i>`
     },
     {
       type: "message",
-      text: `🚨🏀 <b>CUENTA REGRESIVA PARA EL SALTO INICIAL</b>\n\nSe acerca la hora de la verdad en las duelas de la NBA.`
-    },
-       {
-      type: "message",
-      text: `🔓🏀 <b>QUANTUM 7 VIP | MEMBRESÍA 100% GRATUITA (SIN MENSUALIDADES)</b>\n\nAquí no te cobramos suscripciones ni pagos semanales por entrar al grupo privado.\n\n💡 <b>¿Cómo funciona?</b>\nTe registras en cualquiera de nuestras casas patrocinadoras en <b>Pory Fut</b> usando nuestro enlace. El saldo que depositas es <b>100% tuyo para tus propias jugadas</b>, y con eso desbloqueas acceso completo a nuestro canal VIP.\n\n📊 <b>¿Qué encuentras dentro de Quantum 7 VIP?</b>\n• Jugadas filtradas con el modelo matemático de <b>Posesión 23</b>\n• Lectura de divergencias entre apertura y cierre de líneas\n• Gestión de riesgo y unidades claras en cada pick\n\n👇 <b>Activa tu acceso gratis en menos de 2 minutos aquí:</b>\n👉 @Quantum7AccesoBot\n\n🔞 <i>Solo mayores de 18 años. Las apuestas implican riesgos. Juega con responsabilidad.</i>`
-    },
-
-    {
-      type: "message",
-      text: `⚡🏀 <b>NOCHE DE NBA EN VIVO</b>\n\nLa duela está ardiendo en este momento. ¿Cómo va tu equipo hoy?`
+      text: `<b>QUANTUM 7</b> ◈ <i>Countdown</i>\n\n<blockquote>▸ Estado: <code>Pre-tipoff</code></blockquote>\n\nSe acerca la hora de la verdad en las duelas.`
     },
     {
       type: "message",
-      text: `😂🏀 <b>PAUSA EN LA DUELA</b>\n\nCuando vas por el Over y fallan 4 tiros libres seguidos en el último minuto... 😭🏀\n\n¡Cosas que solo pasan en la NBA!`
+      text: `<b>QUANTUM 7</b> ◈ <i>Acceso VIP</i>\n\n<blockquote>▸ Cuota: <code>$0 / Sin mensualidad</code>\n▸ Banca: <code>100% tuya en el operador</code>\n▸ Acceso: <code>@Quantum7AccesoBot</code></blockquote>\n\nRegistro en casas patrocinadoras de <b>Pory Fut</b> + lectura de líneas y unidades.\n\n<i>+18 · Juega con responsabilidad.</i>`
     },
     {
       type: "message",
-      text: `🌙🏀 <b>CIERRE DE JORNADA | QUANTUM 7</b>\n\nGracias por acompañarnos todo el día en la comunidad. Mañana volvemos desde las 8:00 AM con más análisis, historia y datos.\n\n🔥 <b>QUANTUM 7 | NBA COMMUNITY</b>`
+      text: `<b>QUANTUM 7</b> ◈ <i>Live court</i>\n\n<blockquote>▸ Estado: <code>En juego</code></blockquote>\n\nLa duela está ardiendo. ¿Cómo va tu lectura?`
+    },
+    {
+      type: "message",
+      text: `<b>Q7 LAB</b> ◈ <i>Pausa</i>\n\n<blockquote>4 tiros libres fallados en el cierre cuando vas al <code>OVER</code>.</blockquote>\n\n<i>Solo pasa en la NBA.</i>`
+    },
+    {
+      type: "message",
+      text: `<b>QUANTUM 7</b> ◈ <i>Cierre</i>\n\n<blockquote>▸ Próximo bloque: <code>08:00 AM</code></blockquote>\n\nGracias por acompañarnos. Volvemos con datos y análisis.`
     }
   ];
 
@@ -230,10 +241,12 @@ export default async function handler(req, res) {
       const finalizados = juegosAyer.filter((j) => j.estado === "post");
       if (finalizados.length > 0) {
         const lista = finalizados.map((j) => {
-          const mvp = j.lideres.length > 0 ? `\n   🔥 <i>${j.lideres.join(" • ")}</i>` : "";
-          return `🏁 <b>${j.visitaSiglas} ${j.visitaPuntos}</b> - <b>${j.localPuntos} ${j.localSiglas}</b>${mvp}`;
-        }).join("\n\n");
-        texto = `🌅🏀 <b>QUANTUM 7 | RESULTADOS Y FIGURAS DE ANOCHE</b>\n\nAsí cerró la actividad nocturna en la NBA:\n\n${lista}\n\n💬 ¿Cuál fue la actuación de la noche?`;
+          const lider = j.lideres.length > 0
+            ? `\n  <i>${escapeHtml(j.lideres.join(" · "))}</i>`
+            : "";
+          return `▸ <b>${escapeHtml(j.visitaSiglas)}</b> <code>${escapeHtml(j.visitaPuntos)}</code> — <code>${escapeHtml(j.localPuntos)}</code> <b>${escapeHtml(j.localSiglas)}</b>${lider}`;
+        }).join("\n");
+        texto = `<b>QUANTUM 7</b> ◈ <i>Cierre de anoche</i>\n\n<blockquote>${lista}</blockquote>\n\n<i>¿Cuál fue la actuación con mayor impacto?</i>`;
         fuente = "ESPN Resultados";
       }
     }
@@ -242,9 +255,9 @@ export default async function handler(req, res) {
       const juegos = await consultarESPN(fechaESPN(0));
       if (juegos.length > 0) {
         const lista = juegos.map((j, i) =>
-          `${i + 1}. <b>${j.visitaNombre}</b> (${j.visitaRecord}) @ <b>${j.localNombre}</b> (${j.localRecord})\n   🕒 ${j.hora} | 📍 ${j.sede}`
+          `<code>${String(i + 1).padStart(2, "0")}</code> <b>${escapeHtml(j.visitaSiglas)}</b> ${fmtRecord(j.visitaRecord)} @ <b>${escapeHtml(j.localSiglas)}</b> ${fmtRecord(j.localRecord)}\n      <i>${escapeHtml(j.hora)} · ${escapeHtml(j.sede)}</i>`
         ).join("\n\n");
-        texto = `📅🏀 <b>QUANTUM 7 | CARTELERA Y RÉCORDS DE HOY</b>\n\nLos enfrentamientos programados para hoy (hora centro de México):\n\n${lista}\n\n💬 <b>¿Cuál es el juego imperdible de hoy?</b>`;
+        texto = `<b>QUANTUM 7</b> ◈ <i>Agenda NBA · America/Monterrey</i>\n\n${lista}\n\n<a href="${escapeHtml(siteUrl)}/">Abrir Posesión 23</a>`;
         fuente = "ESPN Cartelera";
       }
     }
@@ -252,7 +265,7 @@ export default async function handler(req, res) {
     if (slot === 3) {
       const efemeride = obtenerEfemeride();
       if (efemeride) {
-        texto = `📜🏀 <b>UN DÍA COMO HOY EN LA NBA (${efemeride.anio})</b>\n\n<b>${efemeride.titulo}</b>\n\n${efemeride.texto}\n\n🕰️ <i>Archivo Nostalgia Quantum 7</i>`;
+        texto = `<b>ARCHIVO QUANTUM</b> ◈ <code>${escapeHtml(efemeride.anio)}</code>\n\n<b>${escapeHtml(efemeride.titulo)}</b>\n\n<blockquote>${escapeHtml(efemeride.texto)}</blockquote>`;
         if (efemeride.imagen) {
           fotoUrl = efemeride.imagen.startsWith("http")
             ? efemeride.imagen
@@ -266,10 +279,12 @@ export default async function handler(req, res) {
       const juegos = await consultarESPN(fechaESPN(0));
       if (juegos.length > 0) {
         const destacados = juegos.slice(0, 6).map((j) => {
-          const infoLideres = j.lideres.length > 0 ? `\n   ⭐ <i>${j.lideres.join(" • ")}</i>` : "";
-          return `⚔️ <b>${j.visitaSiglas} vs ${j.localSiglas}</b> (${j.hora})${infoLideres}`;
-        }).join("\n\n");
-        texto = `⚔️🏀 <b>QUANTUM 7 | EMPAREJAMIENTOS Y ESTRELLAS DE HOY</b>\n\nLos líderes estadísticos a seguir en la jornada:\n\n${destacados}\n\n📊 Modela tus proyecciones en: https://posesion23.poryfut.com/`;
+          const lideres = j.lideres.length > 0
+            ? `\n  <i>${escapeHtml(j.lideres.join(" · "))}</i>`
+            : "";
+          return `▸ <b>${escapeHtml(j.visitaSiglas)} vs ${escapeHtml(j.localSiglas)}</b> · <code>${escapeHtml(j.hora)}</code>${lideres}`;
+        }).join("\n");
+        texto = `<b>MATCHUPS</b> ◈ <i>Líderes y ritmo</i>\n\n${destacados}\n\n<a href="${escapeHtml(siteUrl)}/">Simular en Posesión 23</a>`;
         fuente = "ESPN Matchups";
       }
     }
@@ -278,9 +293,9 @@ export default async function handler(req, res) {
       const juegos = await consultarESPN(fechaESPN(0));
       if (juegos.length > 0) {
         const balances = juegos.map((j) =>
-          `• <b>${j.visitaSiglas}</b> (${j.visitaRecord}) en casa de <b>${j.localSiglas}</b> (${j.localRecord})`
+          `▸ <b>${escapeHtml(j.visitaSiglas)}</b> ${fmtRecord(j.visitaRecord)} @ <b>${escapeHtml(j.localSiglas)}</b> ${fmtRecord(j.localRecord)}`
         ).join("\n");
-        texto = `📈🏀 <b>QUANTUM 7 | BALANCE DE LOS EQUIPOS DE HOY</b>\n\nAsí llegan las franquicias en la tabla antes del salto inicial:\n\n${balances}\n\n🎯 Contrasta apertura vs. cierre en <b>Posesión 23</b>.`;
+        texto = `<b>RADAR DE RENDIMIENTO</b> ◈ <i>Splits de temporada</i>\n\n<blockquote>${balances}</blockquote>\n\n<i>Contrasta apertura vs. cierre antes del salto.</i>`;
         fuente = "ESPN Récords";
       }
     }
@@ -290,9 +305,9 @@ export default async function handler(req, res) {
       const pendientes = juegos.filter((j) => j.estado === "pre");
       if (pendientes.length > 0) {
         const lista = pendientes.map((j) =>
-          `⏰ <b>${j.hora}</b> — ${j.visitaNombre} @ ${j.localNombre}`
+          `<code>${escapeHtml(j.hora)}</code> · <b>${escapeHtml(j.visitaSiglas)}</b> @ <b>${escapeHtml(j.localSiglas)}</b>`
         ).join("\n");
-        texto = `🚨🏀 <b>¡ESTAMOS POR COMENZAR LA JORNADA NOCTURNA!</b>\n\nPróximos saltos iniciales:\n\n${lista}\n\n🔥 ¿Ya tienes tus favoritos listos?`;
+        texto = `<b>PREVIA</b> ◈ <i>Próximos saltos iniciales</i>\n\n${lista}`;
         fuente = "ESPN Previa";
       }
     }
@@ -302,10 +317,10 @@ export default async function handler(req, res) {
       const activos = juegos.filter((j) => j.estado === "in" || j.estado === "post");
       if (activos.length > 0) {
         const lista = activos.map((j) => {
-          const icono = j.estado === "in" ? "🔴" : "🏁";
-          return `${icono} <b>${j.visitaSiglas} ${j.visitaPuntos}</b> - <b>${j.localPuntos} ${j.localSiglas}</b> <i>(${j.detalleEstado})</i>`;
+          const estado = j.estado === "in" ? "LIVE" : "FINAL";
+          return `<code>${estado}</code> <b>${escapeHtml(j.visitaSiglas)}</b> <code>${escapeHtml(j.visitaPuntos)}</code>—<code>${escapeHtml(j.localPuntos)}</code> <b>${escapeHtml(j.localSiglas)}</b> <i>(${escapeHtml(j.detalleEstado)})</i>`;
         }).join("\n");
-        texto = `⚡🏀 <b>QUANTUM 7 | MARCADORES AL MOMENTO</b>\n\nAsí marcha la acción en la duela esta noche:\n\n${lista}\n\n💬 ¿Qué partido está más cardiaco?`;
+        texto = `<b>PIZARRA</b> ◈ <i>Seguimiento en curso</i>\n\n${lista}`;
         fuente = "ESPN En Vivo";
       }
     }
@@ -315,9 +330,9 @@ export default async function handler(req, res) {
       const terminados = juegos.filter((j) => j.estado === "post");
       if (terminados.length > 0) {
         const lista = terminados.map((j) =>
-          `🏁 <b>${j.visitaSiglas} ${j.visitaPuntos}</b> - <b>${j.localPuntos} ${j.localSiglas}</b>`
+          `▸ <b>${escapeHtml(j.visitaSiglas)}</b> <code>${escapeHtml(j.visitaPuntos)}</code> — <code>${escapeHtml(j.localPuntos)}</code> <b>${escapeHtml(j.localSiglas)}</b>`
         ).join("\n");
-        texto = `🌙🏀 <b>CIERRE QUANTUM 7 | PRIMEROS FINALES DE LA NOCHE</b>\n\n${lista}\n\nMañana a las 8:00 AM tendremos el reporte completo con los juegos de la costa oeste. ¡Descansen! 🔥`;
+        texto = `<b>CIERRE DE JORNADA</b> ◈ <i>Primeros finales</i>\n\n<blockquote>${lista}</blockquote>\n\n<i>Retomamos a las 08:00 AM con el reporte completo.</i>`;
         fuente = "ESPN Cierre";
       }
     }
@@ -369,14 +384,22 @@ export default async function handler(req, res) {
         telegram_error_code: resultado.error_code
       });
     }
-let vipEnviado = false;
+
+    let vipEnviado = false;
     if (vipChatId) {
       let textoVipUnico = null;
 
       if (slot === 1) {
-        textoVipUnico = `💎 <b>QUANTUM VIP | AGENDA EXCLUSIVA</b>\n\nYa está lista la cartelera del día. En breve subimos el análisis de líneas y ritmo.`;
+        textoVipUnico =
+          `<b>QUANTUM 7 VIP</b> ◈ <i>Apertura de jornada</i>\n\n` +
+          `Líneas cargadas en <b>Posesión 23</b>. Hoy monitoreamos ritmo (<i>pace</i>), splits local/visita y divergencias de mercado.\n\n` +
+          `<blockquote>▸ Enfoque: <code>Pre-match</code>\n▸ Riesgo: <code>Unidades fijas</code>\n▸ Filtro: <code>Solo EV+</code></blockquote>\n\n` +
+          `<i>Sin valor matemático no se fuerza entrada.</i>`;
       } else if (slot === 12) {
-        textoVipUnico = `💎 <b>QUANTUM VIP | CORTE DE JORNADA</b>\n\nRevisa las divergencias de apertura vs. cierre antes del salto inicial.`;
+        textoVipUnico =
+          `<b>QUANTUM 7 VIP</b> ◈ <i>Corte pre-salto</i>\n\n` +
+          `Revisa apertura vs. cierre en el <a href="${escapeHtml(siteUrl)}/">analizador de valor</a> antes de comprometer <code>stake</code>.\n\n` +
+          `<blockquote>▸ Cuota mín.: respetar línea de corte\n▸ Ejecución: previa al tip-off</blockquote>`;
       }
 
       if (textoVipUnico) {
@@ -399,7 +422,6 @@ let vipEnviado = false;
       }
     }
 
-  
     return res.status(200).json({
       ok: true,
       slot,
