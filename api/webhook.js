@@ -22,6 +22,7 @@ export default async function handler(req, res) {
     return r.json();
   }
 
+  
   let update = req.body;
   if (typeof update === "string") {
     try {
@@ -40,7 +41,48 @@ export default async function handler(req, res) {
       const msg = update.message;
       const chatId = msg.chat.id;
 
-      
+      const fromId = msg.from?.id;
+    const text = (msg.text || "").trim();
+
+    if (String(fromId) === String(ADMIN_ID) && text === "/fijar") {
+      const bienvenida =
+        `<b>QUANTUM 7</b> ◈ <i>Bienvenido</i>\n\n` +
+        `<blockquote>▸ Motor: <code>Posesión 23</code> · <code>ESPN</code>\n` +
+        `▸ Enfoque: <code>Ritmo (pace) · EV pre-match</code>\n` +
+        `▸ Acceso VIP: <code>@Quantum7AccesoBot</code></blockquote>\n\n` +
+        `Análisis estadístico y lectura de líneas sin humo. Revisa <code>posesion23.poryfut.com</code> antes del salto.`;
+
+      const sent = await telegram("sendMessage", {
+        chat_id: "@NBA_Quantum7",
+        text: bienvenida,
+        parse_mode: "HTML",
+        disable_web_page_preview: true
+      });
+
+      if (sent?.ok && sent.result?.message_id) {
+        const pinned = await telegram("pinChatMessage", {
+          chat_id: "@NBA_Quantum7",
+          message_id: sent.result.message_id,
+          disable_notification: true
+        });
+
+        await telegram("sendMessage", {
+          chat_id: chatId,
+          text: pinned?.ok
+            ? `Fijado actualizado (<code>${sent.result.message_id}</code>) en <code>@NBA_Quantum7</code>.`
+            : `Se envió el mensaje (<code>${sent.result.message_id}</code>), pero falló el pin: <code>${pinned?.description || "sin detalle"}</code>`,
+          parse_mode: "HTML"
+        });
+      } else {
+        await telegram("sendMessage", {
+          chat_id: chatId,
+          text: `Error al publicar el fijado: <code>${sent?.description || "sin detalle"}</code>`,
+          parse_mode: "HTML"
+        });
+      }
+
+      return res.status(200).json({ ok: true });
+    }
 if (msg.text?.startsWith("/start")) {
   await telegram("sendMessage", {
     chat_id: chatId,
