@@ -21,7 +21,13 @@ export default async function handler(req, res) {
     });
     return r.json();
   }
-
+function escapeHtml(str = "") {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
   
   let update = req.body;
   if (typeof update === "string") {
@@ -80,6 +86,50 @@ export default async function handler(req, res) {
           parse_mode: "HTML"
         });
       }
+
+      return res.status(200).json({ ok: true });
+    }
+
+      if (String(fromId) === String(ADMIN_ID) && /^\/nota(_vip)?(\s|$)/i.test(text)) {
+      const isVip = /^\/nota_vip/i.test(text);
+      const rawBody = text.replace(/^\/nota(_vip)?\s*/i, "").trim();
+
+      if (!rawBody) {
+        await telegram("sendMessage", {
+          chat_id: chatId,
+          text: "Uso: <code>/nota tu aviso aquí</code> o <code>/nota_vip tu aviso</code>",
+          parse_mode: "HTML"
+        });
+        return res.status(200).json({ ok: true });
+      }
+
+      const [tituloRaw, ...resto] = rawBody.split("|");
+      const titulo = escapeHtml((resto.length ? tituloRaw : "Aviso").trim() || "Aviso");
+      const cuerpo = escapeHtml((resto.length ? resto.join("|") : rawBody).trim());
+
+      const destino = isVip ? VIP_CHAT_ID : "@NBA_Quantum7";
+      const etiqueta = isVip ? "VIP" : "Radar";
+
+      const mensaje =
+        `<b>QUANTUM 7</b> ◈ <i>${etiqueta}</i>\n\n` +
+        `<blockquote>▸ <code>${titulo}</code>\n` +
+        `${cuerpo}</blockquote>\n\n` +
+        `Lectura pre-match en <code>posesion23.poryfut.com</code>.`;
+
+      const sent = await telegram("sendMessage", {
+        chat_id: destino,
+        text: mensaje,
+        parse_mode: "HTML",
+        disable_web_page_preview: true
+      });
+
+      await telegram("sendMessage", {
+        chat_id: chatId,
+        text: sent?.ok
+          ? `Nota publicada (<code>${sent.result.message_id}</code>) en <code>${destino}</code>.`
+          : `Error al publicar nota: <code>${sent?.description || "sin detalle"}</code>`,
+        parse_mode: "HTML"
+      });
 
       return res.status(200).json({ ok: true });
     }
