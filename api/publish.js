@@ -8,6 +8,7 @@ export default async function handler(req, res) {
 
   const token = process.env.BOT_TOKEN;
   const secret = process.env.CRON_SECRET;
+  const vipChatId = process.env.VIP_CHAT_ID_2; // -1005888542211
   const siteUrl = (process.env.SITE_URL || "https://posesion23.poryfut.com").replace(/\/$/, "");
 
   if (!token || !secret) {
@@ -368,12 +369,43 @@ export default async function handler(req, res) {
         telegram_error_code: resultado.error_code
       });
     }
+let vipEnviado = false;
+    if (vipChatId) {
+      let textoVipUnico = null;
 
+      if (slot === 1) {
+        textoVipUnico = `💎 <b>QUANTUM VIP | AGENDA EXCLUSIVA</b>\n\nYa está lista la cartelera del día. En breve subimos el análisis de líneas y ritmo.`;
+      } else if (slot === 12) {
+        textoVipUnico = `💎 <b>QUANTUM VIP | CORTE DE JORNADA</b>\n\nRevisa las divergencias de apertura vs. cierre antes del salto inicial.`;
+      }
+
+      if (textoVipUnico) {
+        const resVip = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: vipChatId,
+            text: textoVipUnico,
+            parse_mode: "HTML",
+            disable_web_page_preview: true
+          })
+        });
+        const dataVip = await resVip.json();
+        if (!dataVip.ok) {
+          console.error("ERROR TELEGRAM VIP:", dataVip);
+        } else {
+          vipEnviado = true;
+        }
+      }
+    }
+
+  
     return res.status(200).json({
       ok: true,
       slot,
       method,
       fuente,
+      vipEnviado,
       message: "Publicación enviada a Quantum 7"
     });
   } catch (error) {
