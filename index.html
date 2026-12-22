@@ -3748,6 +3748,15 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
 #p23ManualHistoryForm button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){#p23ManualHistoryForm .p23-mh-grid{grid-template-columns:1fr}#p23ManualHistoryForm .p23-mh-teams{grid-template-columns:1fr 24px 1fr;gap:6px}}
 </style>
+<style id="p23-admin-history-in-admin-style">
+  /* El registro histórico comparte el mismo contenedor y control de acceso que el resto del admin. */
+  #nbaAdminForms > #p23ManualHistoryForm{
+    grid-column:1 / -1;
+    width:100%;
+    box-sizing:border-box;
+    margin:4px 0 0;
+  }
+</style>
 <style id="p23-admin-history-visibility">
   #p23ManualHistoryForm{display:none!important}
   #p23ManualHistoryForm.p23-admin-history-authorized{display:block!important}
@@ -5263,6 +5272,10 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
     selectors.forEach(sel=>{const el=document.querySelector(sel);if(!el)return;el.classList.toggle('nba-vip-locked',locked);let content=el.querySelector(':scope > .nba-vip-content');let overlay=el.querySelector(':scope > .nba-vip-lock-overlay');if(locked){if(!content){content=document.createElement('div');content.className='nba-vip-content';while(el.firstChild && !el.firstChild.classList?.contains('nba-vip-lock-overlay'))content.appendChild(el.firstChild);el.appendChild(content);}if(!overlay){overlay=document.createElement('div');overlay.className='nba-vip-lock-overlay';overlay.innerHTML='<div><div style="font-size:22px;margin-bottom:5px">🔒</div><strong style="display:block;color:#f3d69b;font-size:12px;letter-spacing:.08em">MERCADO VIP</strong><span style="display:block;color:#d1d5db;font-size:10px;margin-top:5px">Inicia sesión con una membresía activa para desbloquearlo.</span></div>';el.appendChild(overlay);}}else{if(content){while(content.firstChild)el.insertBefore(content.firstChild,content);content.remove();}overlay?.remove();}});
   }
   async function refresh(session){
+    // Publica la sesión que ya valida el módulo de acceso NBA para que
+    // el formulario administrativo use exactamente la misma autenticación.
+    window.P23AuthSession = session || null;
+    window.dispatchEvent(new CustomEvent('p23-auth-session', {detail: window.P23AuthSession}));
     const signed=!!session; $('nbaVipSignedOut').classList.toggle('hidden',signed);$('nbaVipSignedIn').classList.toggle('hidden',!signed);
     if(!session){vipActive=false;$('nbaVipStatus').textContent='No has iniciado sesión';$('nbaVipStatus').className='text-[10px] font-bold px-3 py-2 rounded-full border border-white/10 bg-black/20 text-gray-300';lockVipSections(true);return;}
     $('nbaVipUserEmail').textContent=session.user.email||'Cuenta NBA';$('nbaVipStatus').textContent='Cuenta conectada';
@@ -5804,6 +5817,14 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
      </section>
      <div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div>
    <button id="p23HistoryMore" class="p23h-more" hidden>Ver todo el historial⌄</button><button id="p23HistoryRefresh" class="p23h-more" type="button">ACTUALIZAR HISTORIAL</button>`;calc.after(hist);
+  // Unificar la carga manual del historial dentro del panel administrativo existente.
+  // Así no queda una sección administrativa separada dentro de la vista pública de HISTORIAL.
+  const manualHistoryForm=$('p23ManualHistoryForm');
+  const adminForms=$('nbaAdminForms');
+  if(manualHistoryForm && adminForms){
+    manualHistoryForm.classList.add('p23-admin-history-in-admin');
+    adminForms.append(manualHistoryForm);
+  }
   const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>ANÁLISIS</button><button data-screen="history"><span>◷</span>HISTORIAL</button><button data-screen="login"><span>♙</span>ENTRAR</button>';document.body.append(bottom);
   const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
   document.querySelectorAll('#p23Bottom button,#p23TopNav button,[data-screen="calc"].p23-about-cta').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
@@ -6257,35 +6278,41 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const form=document.getElementById('p23ManualHistoryForm');
   if(!form)return;
   const setVisible=allowed=>form.classList.toggle('p23-admin-history-authorized',!!allowed);
+  const apply=session=>{
+    const email=(session?.user?.email||'').trim().toLowerCase();
+    setVisible(email===ADMIN_EMAIL);
+  };
   setVisible(false);
-  let attachedClient=null;
+
+  // Fuente principal: la misma sesión que usa el módulo de inicio de sesión NBA.
+  window.addEventListener('p23-auth-session',event=>apply(event.detail||null));
+  if(window.P23AuthSession)apply(window.P23AuthSession);
+
+  // Respaldo: consulta el cliente global de Supabase y escucha cambios de sesión.
   const attach=client=>{
-    if(!client?.auth || attachedClient===client)return false;
-    attachedClient=client;
-    const apply=session=>{
-      const email=(session?.user?.email||'').trim().toLowerCase();
-      setVisible(email===ADMIN_EMAIL);
-    };
-    // Subscribe first so a login/logout during the initial lookup is not missed.
+    if(!client?.auth || client.__p23HistoryGuardAttached)return false;
+    client.__p23HistoryGuardAttached=true;
     client.auth.onAuthStateChange((_event,session)=>apply(session));
     client.auth.getSession().then(({data,error})=>{
       if(!error)apply(data?.session||null);
-    }).catch(()=>setVisible(false));
+    }).catch(()=>{});
     return true;
   };
-  const findClient=()=>window.supabaseClient||null;
-  const waitForClient=(attempt=0)=>{
-    const client=findClient();
-    if(attach(client))return;
-    if(attempt<40)setTimeout(()=>waitForClient(attempt+1),250);
+  let attempts=0;
+  const wait=()=>{
+    if(attach(window.supabaseClient))return;
+    if(++attempts<40)setTimeout(wait,250);
   };
-  waitForClient();
-  // Recheck after app initialization and after the user opens the login area.
-  window.addEventListener('load',()=>waitForClient());
+  wait();
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden && attachedClient)attachedClient.auth.getSession().then(({data,error})=>{
-      if(!error){const email=(data?.session?.user?.email||'').trim().toLowerCase();setVisible(email===ADMIN_EMAIL);}
-    }).catch(()=>{});
+    if(!document.hidden){
+      if(window.P23AuthSession)apply(window.P23AuthSession);
+      if(window.supabaseClient?.auth){
+        window.supabaseClient.auth.getSession().then(({data,error})=>{
+          if(!error)apply(data?.session||null);
+        }).catch(()=>{});
+      }
+    }
   });
 })();
 </script>
