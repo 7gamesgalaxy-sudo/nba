@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>DIAGNÓSTICO V16 · Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">  
     <!-- Tailwind CSS -->
@@ -6081,7 +6081,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23aStatus{line-height:1.5}
 @media(max-width:480px){#p23SlateTools{font-size:10px}#p23RefreshSlate{padding:8px 9px}}
 </style>
-<script type="text/javascript" data-original-id="p23-v7-batch-enhancements">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v7-batch-enhancements">
 (()=>{
  const $=id=>document.getElementById(id);
  const teamCache=new Map();
@@ -6129,13 +6129,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    day.after(tools);$('p23RefreshSlate').addEventListener('click',refresh);
   }
   const oldStatus=$('p23SlateStatus');if(oldStatus)oldStatus.textContent='Cartelera ESPN · estadísticas completas precargadas desde Supabase';
-  preloadTeamStats().then(result=>{
-   decorateSlate();
-   const status=$('p23SlateStatus');
-   if(status) status.textContent=result.available
-    ? `Cartelera ESPN · ${result.loaded} equipos con estadísticas leídas desde Supabase`
-    : 'Cartelera ESPN · no fue posible leer las estadísticas de Supabase; revisa permisos o conexión.';
-  });
+  preloadTeamStats().then(()=>decorateSlate());
   // Recheck after ESPN has populated the slate.
   const host=$('p23GameList');if(host&&!host.dataset.v7Observed){host.dataset.v7Observed='1';new MutationObserver(()=>decorateSlate()).observe(host,{childList:true,subtree:true});}
  }
@@ -6143,7 +6137,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 })();
 </script>
 
-<script type="text/javascript" data-original-id="p23-v8-team-cache">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v8-team-cache">
 (()=>{
  const $=id=>document.getElementById(id);
  const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
