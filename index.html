@@ -6493,8 +6493,13 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const mt=$('p23aMarketTotal'),ms=$('p23aMarketSpread');
   const projectedTotal=Number(window.P23QuantumModelSnapshot?.expectedTotal);const projectedHome=Number(window.P23QuantumModelSnapshot?.expectedHome);const projectedAway=Number(window.P23QuantumModelSnapshot?.expectedAway);const projectedMargin=projectedHome-projectedAway;
   const setVerdict=(id,edge,unit)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='SIN LECTURA';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${unit}`;};
-  if(mt)mt.textContent=totalNow?`Apertura ${totalOpen?.opening_line??'—'} · Actual ${totalNow.current_line??'—'} · Over ${totalNow.current_over_odds??'—'} / Under ${totalNow.current_under_odds??'—'}`:'Sin línea de total registrada';
-  if(ms)ms.textContent=spreadNow?`Apertura ${spreadOpen?.spread_home_line??'—'} · Actual ${spreadNow.spread_home_line??'—'} · Local ${spreadNow.spread_home_odds??'—'} / Visitante ${spreadNow.spread_away_odds??'—'}`:'Sin hándicap registrado';
+  const homeIsUnderdog=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)&&projectedHome<projectedAway;
+  const referenceTeam=homeIsUnderdog?c.home:c.away;
+  const referenceCode=(window.P23TeamCodes&&window.P23TeamCodes[referenceTeam])||String(referenceTeam||'').split(/\\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase();
+  const projectedReferenceHandicap=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)?Math.abs(projectedHome-projectedAway):NaN;
+  const openingReferenceHandicap=spreadOpen?.spread_home_line!=null?(homeIsUnderdog?Number(spreadOpen.spread_home_line):-Number(spreadOpen.spread_home_line)):NaN;
+  if(mt)mt.textContent=totalOpen?`P23 ${Number.isFinite(projectedTotal)?projectedTotal.toFixed(1):'—'}  ·  REAL ${totalOpen.opening_line??'—'}`:'Sin línea de apertura';
+  if(ms)ms.textContent=spreadOpen?`P23 ${referenceCode} +${Number.isFinite(projectedReferenceHandicap)?projectedReferenceHandicap.toFixed(1):'—'}  ·  REAL ${referenceCode} ${Number.isFinite(openingReferenceHandicap)?(openingReferenceHandicap>0?'+':'')+openingReferenceHandicap.toFixed(1):'—'}`:'Sin hándicap de apertura';
   window.P23MarketData={context:c,total:{opening:totalOpen,current:totalNow},spread:{opening:spreadOpen,current:spreadNow},captures:ordered};
   window.P23RefreshMarketVerdicts=refreshVerdicts;
   refreshVerdicts(window.P23QuantumModelSnapshot);
@@ -6531,12 +6536,13 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
     if(!Number.isFinite(pModel)||!Number.isFinite(decimal)||!Number.isFinite(pImplied))return null;
     const pFair=pImplied/1.025;
     const ev=pModel*decimal-1,edge=pModel-pFair;
-    return {ev,edge,hasValue:ev>0.03&&edge>0.02};
+    const level=(ev>0.03&&edge>0.02)?'strong':(ev>0&&edge>0)?'moderate':'none';
+    return {ev,edge,level,hasValue:level==='strong'};
    };
    const show=(id,result)=>{
     const el=$(id);if(!el)return;
-    el.className=result?(result.hasValue?'p23a-value-positive':'p23a-value-negative'):'p23a-neutral';
-    el.textContent=result?(result.hasValue?'✓ SÍ HAY VALOR':'✕ NO HAY VALOR'):'— SIN DATOS';
+    el.className=result?(result.level==='strong'?'p23a-value-positive':result.level==='moderate'?'p23a-value-moderate':'p23a-value-negative'):'p23a-neutral';
+    el.textContent=result?(result.level==='strong'?'✓ SÍ HAY VALOR':result.level==='moderate'?'✓ VENTAJA MODERADA':'✕ NO HAY VALOR'):'— SIN DATOS';
    };
 
    // Total: evaluate Over and Under independently; show a check if at least one side passes both P23 filters.
@@ -6545,7 +6551,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
     const pOver=normalOver(totalMean,totalNow.current_line,sigmaTotal);
     const over=evaluate(pOver,totalNow.current_over_odds);
     const under=evaluate(1-pOver,totalNow.current_under_odds);
-    if(over||under)totalResult=[over,under].filter(Boolean).some(x=>x.hasValue)?{hasValue:true}: {hasValue:false};
+    if(over||under){const levels=[over,under].filter(Boolean).map(x=>x.level);totalResult={level:levels.includes('strong')?'strong':levels.includes('moderate')?'moderate':'none'};}
    }
    show('p23aTotalVerdict',totalResult);
 
@@ -6554,12 +6560,12 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    if(validTeams&&spreadNow?.spread_home_line!=null){
     const homeLine=Number(spreadNow.spread_home_line);
     const projectedHomeMargin=h-a;
-    const homeCoverMargin=projectedHomeMargin+homeLine;
     const homeIsProjectedFavorite=projectedHomeMargin>=0;
-    const selectedCoverMargin=homeIsProjectedFavorite?homeCoverMargin:-homeCoverMargin;
+    const selectedCoverMargin=homeIsProjectedFavorite?projectedHomeMargin-homeLine:(-projectedHomeMargin)-(-homeLine);
     const selectedOdds=homeIsProjectedFavorite?spreadNow.spread_home_odds:spreadNow.spread_away_odds;
     const pCover=normalOver(selectedCoverMargin,0,sigmaSpread);
-    spreadResult=evaluate(pCover,selectedOdds);
+    const candidate=evaluate(pCover,selectedOdds);
+    spreadResult=candidate?{level:candidate.level,hasValue:candidate.hasValue}:null;
    }
    show('p23aSpreadVerdict',spreadResult);
   }}
@@ -6852,4 +6858,10 @@ body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:4vw;
 #p23AnalysisView .p23a-value-positive{color:#35d49a;background:rgba(24,150,102,.16);border:1px solid rgba(53,212,154,.42);border-radius:10px;padding:9px 11px}
 #p23AnalysisView .p23a-value-negative{color:#ff6878;background:rgba(190,55,75,.15);border:1px solid rgba(255,104,120,.38);border-radius:10px;padding:9px 11px}
 #p23AnalysisView .p23a-neutral{color:#d8c17d}
+</style>
+
+<style id="p23-final-ui-v55">
+#p23AnalysisView .p23a-market-copy small{font-size:12px;line-height:1.6;color:#d6dfeb}
+#p23AnalysisView .p23a-value-moderate{color:#ffb347;background:rgba(255,160,45,.13);border:1px solid rgba(255,179,71,.4);border-radius:10px;padding:9px 11px;font-weight:800}
+#p23AnalysisView #p23aReturnTotal{color:#e7c875;font-weight:700;margin-top:7px}
 </style>
