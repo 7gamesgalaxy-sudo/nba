@@ -5756,9 +5756,9 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
  }
  async function loadSlate(){
   const host=$('p23GameList');if(!host)return;
-  const api='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+  const api='/api/espn-nba';
   try{
-   const response=await fetch(api,{cache:'no-store'});if(!response.ok)throw new Error('ESPN respondió '+response.status);
+   const response=await fetch(api,{cache:'no-store',headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Servicio de cartelera respondió '+response.status);
    const data=await response.json(),events=data.events||[];
    $('p23GameCount').textContent=events.length+' partidos';
    if(!events.length){host.innerHTML='<div class="p23-history-note">ESPN no reporta partidos NBA para esta fecha.</div>';return}
@@ -5775,7 +5775,7 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
    host.querySelectorAll('.p23-analyze').forEach(btn=>btn.addEventListener('click',()=>{
     if(typeof window.P23OpenMatchAnalysis==='function') window.P23OpenMatchAnalysis(btn.dataset.home,btn.dataset.away);
    }));
-  }catch(err){host.innerHTML='<div class="p23-history-note">No se pudo consultar la cartelera de ESPN en este momento.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';const r=$('p23Retry');if(r)r.onclick=loadSlate;console.warn('ESPN scoreboard:',err)}
+  }catch(err){host.innerHTML='<div class="p23-history-note">La cartelera no respondió. Estamos intentando recuperar los partidos desde el servidor.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';const r=$('p23Retry');if(r)r.onclick=loadSlate;console.warn('ESPN scoreboard:',err)}
  }
  function init(){try{buildShell();document.body.classList.add("p23-ready");loadSlate()}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
