@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>ɴʙᴀ Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>NBA Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">  
     <!-- Tailwind CSS -->
@@ -6023,6 +6023,12 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
 @media(max-width:560px){#p23Calculator{padding:16px 13px 34px!important}.p23a-match{padding:17px 10px;gap:6px}.p23a-team img{width:46px;height:46px}.p23a-score{gap:6px}.p23a-metric{padding:12px 5px}.p23a-metric small{font-size:7px}}
 /* Hide the old Quantum Sports login, selectors, manual stats and old dashboard from public navigation. */
 #nbaVipAccess,#nbaMainDashboard,#nbaFeaturedSection,.qva-input-panel,#qvaAnalyzeBtn,#qvaClearBtn{display:none!important}
+
+/* V58: real spread repeats the reference team shield and code. */
+#p23AnalysisView .p23a-market-team{display:inline-flex;align-items:center;gap:9px;min-height:30px;color:#edf2f8}
+#p23AnalysisView .p23a-market-team-logo{width:27px;height:27px;object-fit:contain;display:block;filter:drop-shadow(0 2px 4px #0005)}
+#p23AnalysisView .p23a-market-team-code{font-size:13px;font-weight:850;letter-spacing:.04em;color:#f1d28d}
+#p23AnalysisView .p23a-market-handicap{font-size:15px;font-weight:850;color:#f3f6fb;letter-spacing:.02em}
 </style>
 <script id="p23-analysis-v4-script">
 (function(){
@@ -6502,11 +6508,23 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const setVerdict=(id,edge,unit)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='SIN LECTURA';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${unit}`;};
   const homeIsUnderdog=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)&&projectedHome<projectedAway;
   const referenceTeam=homeIsUnderdog?c.home:c.away;
-  const referenceCode=(window.P23TeamCodes&&window.P23TeamCodes[referenceTeam])||String(referenceTeam||'').split(/\\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase();
+  const projectedSpreadLabel=$('p23aSpread')?.textContent||'';
+  const referenceCode=(projectedSpreadLabel.match(/^\s*([A-Z0-9]{2,4})\b/)||[])[1]||((window.P23TeamCodes&&window.P23TeamCodes[referenceTeam])||String(referenceTeam||'').trim().slice(0,3).toUpperCase());
   const projectedReferenceHandicap=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)?Math.abs(projectedHome-projectedAway):NaN;
   const openingReferenceHandicap=spreadOpen?.spread_home_line!=null?(homeIsUnderdog?Number(spreadOpen.spread_home_line):-Number(spreadOpen.spread_home_line)):NaN;
   if(mt)mt.textContent=totalOpen?`PUNTOS ${totalOpen.opening_line??'—'}`:'PUNTOS —';
-  if(ms)ms.textContent=spreadOpen?`${referenceCode} ${Number.isFinite(openingReferenceHandicap)?(openingReferenceHandicap>0?'+':'')+openingReferenceHandicap.toFixed(1):'—'}`:'—';
+  if(ms){
+   ms.textContent='';
+   if(spreadOpen){
+    const marketTeam=document.createElement('span');marketTeam.className='p23a-market-team';
+    const sourceTeam=[...[$('p23aHome'),$('p23aAway')]].find(node=>node&&node.querySelector('img')?.alt===referenceTeam);
+    const sourceLogo=sourceTeam?.querySelector('img');
+    if(sourceLogo){const badge=sourceLogo.cloneNode();badge.removeAttribute('onerror');badge.className='p23a-market-team-logo';marketTeam.appendChild(badge);}
+    const label=document.createElement('b');label.className='p23a-market-team-code';label.textContent=referenceCode;
+    const handicap=document.createElement('strong');handicap.className='p23a-market-handicap';handicap.textContent=Number.isFinite(openingReferenceHandicap)?`${openingReferenceHandicap>0?'+':''}${openingReferenceHandicap.toFixed(1)}`:'—';
+    marketTeam.append(label,handicap);ms.appendChild(marketTeam);
+   }else{ms.textContent='—';}
+  }
   window.P23MarketData={context:c,total:{opening:totalOpen,current:totalNow},spread:{opening:spreadOpen,current:spreadNow},captures:ordered};
   window.P23RefreshMarketVerdicts=refreshVerdicts;
   refreshVerdicts(window.P23QuantumModelSnapshot);
