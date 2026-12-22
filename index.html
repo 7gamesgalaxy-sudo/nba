@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>DIAGNÓSTICO V16 · Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">  
     <!-- Tailwind CSS -->
@@ -5790,7 +5790,7 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
    console.warn('ESPN scoreboard:',err);
   }finally{clearTimeout(timer);window.__p23SlateLoading=false;}
  }
- function init(){try{buildShell();document.body.classList.add("p23-ready");loadSlate()}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
+ function init(){try{buildShell();document.body.classList.add("p23-ready");const host=$("p23GameList");const count=$("p23GameCount");if(count)count.textContent="Modo de diagnóstico · carga automática pausada";if(host)host.innerHTML="<div class=\"p23-history-note\">La interfaz está en modo de diagnóstico. ESPN y la precarga automática están pausados temporalmente para localizar el bloqueo.</div>";}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
@@ -5930,7 +5930,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
 /* Hide the old Quantum Sports login, selectors, manual stats and old dashboard from public navigation. */
 #nbaVipAccess,#nbaMainDashboard,#nbaFeaturedSection,.qva-input-panel,#qvaAnalyzeBtn,#qvaClearBtn{display:none!important}
 </style>
-<script id="p23-analysis-v4-script">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-analysis-v4-script">
 (function(){
  const $=id=>document.getElementById(id);
  const names={"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN","Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Los Angeles Lakers":"LAL","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Oklahoma City Thunder":"OKC","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Toronto Raptors":"TOR","Utah Jazz":"UTA","Washington Wizards":"WAS"};
@@ -5985,7 +5985,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23aStatus{line-height:1.5}
 @media(max-width:480px){#p23SlateTools{font-size:10px}#p23RefreshSlate{padding:8px 9px}}
 </style>
-<script id="p23-v7-batch-enhancements">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v7-batch-enhancements">
 (()=>{
  const $=id=>document.getElementById(id);
  const teamCache=new Map();
@@ -6041,7 +6041,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 })();
 </script>
 
-<script id="p23-v8-team-cache">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v8-team-cache">
 (()=>{
  const $=id=>document.getElementById(id);
  const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -6075,7 +6075,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 </script>
 
 
-<script id="p23-v9-match-cache">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v9-match-cache">
 (()=>{
  const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
  const cache=window.P23MatchProjectionCache=window.P23MatchProjectionCache||new Map();
@@ -6104,7 +6104,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 </script>
 
 
-<script id="p23-v10-persistent-predictions">
+<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-v10-persistent-predictions">
 (()=>{
  const table='nba_p23_predictions';
  const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
