@@ -6339,6 +6339,83 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 })();
 </script>
 
+
+<!-- P23: Captura manual de mercado; permanece dentro del panel admin autenticado. -->
+<style id="p23-manual-market-capture-style">
+#p23ManualMarketCapture{grid-column:1/-1;border:1px solid rgba(213,181,104,.28);border-radius:13px;background:linear-gradient(145deg,#101f38,#081629);padding:15px;color:#edf2fa}
+#p23ManualMarketCapture h4{color:#e8ca83;font-size:14px;font-weight:800}
+#p23ManualMarketCapture p{color:#aab8cb;font-size:11px}
+#p23ManualMarketCapture label{display:grid;gap:5px;color:#b9c6d8;font-size:10px}
+#p23ManualMarketCapture input{width:100%;min-width:0;box-sizing:border-box;background:#061321;border:1px solid #30445d;border-radius:7px;padding:9px;color:#fff;font-size:12px}
+#p23ManualMarketCapture .p23-mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#p23ManualMarketCapture .p23-mm-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}
+#p23ManualMarketCapture button{border-radius:8px;padding:10px 14px;font-size:11px;font-weight:800}
+#p23ManualMarketCapture .p23-mm-save{background:#d5b568;color:#101827}
+#p23ManualMarketCapture a{color:#e8ca83;text-decoration:underline;font-size:11px}
+#p23ManualMarketCapture #p23MarketStatus{min-height:16px}
+@media(max-width:620px){#p23ManualMarketCapture .p23-mm-grid{grid-template-columns:1fr 1fr}}
+</style>
+<script id="p23-manual-market-capture">
+(function(){
+ 'use strict';
+ const ADMIN='7games.galaxy@gmail.com';
+ const TABLE='nba_p23_market_snapshots';
+ const $=id=>document.getElementById(id);
+ function mount(){
+  const host=$('nbaAdminForms');
+  if(!host||$('p23ManualMarketCapture'))return;
+  const card=document.createElement('section');
+  card.id='p23ManualMarketCapture';
+  card.innerHTML=`
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+    <div><h4>Mercado NBA · captura manual</h4><p>Registra apertura y última cuota disponible. Cada guardado conserva una nueva captura con fecha y hora.</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="https://www.covers.com/sport/basketball/nba/odds" target="_blank" rel="noopener noreferrer">Abrir Covers ↗</a><a href="https://www.actionnetwork.com/nba/odds" target="_blank" rel="noopener noreferrer">Action Network ↗</a></div>
+   </div>
+   <div style="margin-top:12px"><label>Partido<input id="p23MarketMatch" type="text" maxlength="100" placeholder="Ej. Lakers vs. Celtics"></label></div>
+   <div class="p23-mm-grid" style="margin-top:10px">
+    <label>Línea apertura<input id="p23MarketOpenLine" type="number" step="0.5" placeholder="224.5"></label>
+    <label>Over apertura<input id="p23MarketOpenOver" type="text" placeholder="-110 o 1.91"></label>
+    <label>Under apertura<input id="p23MarketOpenUnder" type="text" placeholder="-110 o 1.91"></label>
+    <label>Línea actual<input id="p23MarketCurrentLine" type="number" step="0.5" placeholder="226.5"></label>
+    <label>Over actual<input id="p23MarketCurrentOver" type="text" placeholder="-105 o 1.95"></label>
+    <label>Under actual<input id="p23MarketCurrentUnder" type="text" placeholder="-115 o 1.87"></label>
+   </div>
+   <div class="p23-mm-actions"><button type="button" class="p23-mm-save" id="p23MarketSave">GUARDAR CAPTURA</button><button type="button" id="p23MarketClear" style="border:1px solid #46566d;color:#d7e0ed">LIMPIAR</button><span id="p23MarketStatus" role="status">Captura disponible para el administrador.</span></div>
+   <p style="margin-top:8px">Mercado registrado: total de puntos (Over/Under). Usa la misma fuente y formato de cuota en ambas capturas cuando sea posible.</p>`;
+  host.append(card);
+  $('p23MarketClear').addEventListener('click',()=>{['p23MarketMatch','p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder'].forEach(id=>$(id).value='');$('p23MarketStatus').textContent='Campos limpios.';});
+  $('p23MarketSave').addEventListener('click',save);
+ }
+ function status(msg,bad=false){const el=$('p23MarketStatus');if(el){el.textContent=msg;el.style.color=bad?'#fca5a5':'#b8d9c5';}}
+ async function save(){
+  const btn=$('p23MarketSave');btn.disabled=true;
+  try{
+   const client=window.supabaseClient;
+   if(!client?.from)throw new Error('No se detectó la conexión con Supabase.');
+   const {data:{session}}=await client.auth.getSession();
+   if((session?.user?.email||'').toLowerCase()!==ADMIN)throw new Error('Inicia sesión con la cuenta autorizada de administración.');
+   const match=$('p23MarketMatch').value.trim();
+   const fields=['p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder'];
+   const vals=fields.map(id=>$(id).value.trim());
+   if(!match||vals.some(v=>v===''))throw new Error('Completa el partido y los seis datos del mercado.');
+   const [openLine,openOver,openUnder,currentLine,currentOver,currentUnder]=vals;
+   if(![openLine,currentLine].every(v=>Number.isFinite(Number(v))))throw new Error('Las líneas deben ser números válidos.');
+   const payload={match_name:match,market:'total_points',opening_line:Number(openLine),opening_over_odds:openOver,opening_under_odds:openUnder,current_line:Number(currentLine),current_over_odds:currentOver,current_under_odds:currentUnder,source:'Covers',captured_at:new Date().toISOString()};
+   const {error}=await client.from(TABLE).insert(payload);
+   if(error)throw error;
+   status('Captura guardada. Se conservó el registro anterior y se añadió este nuevo corte.');
+  }catch(e){status('No se pudo guardar: '+(e.message||'revisa la tabla y sus permisos en Supabase.'),true);}
+  finally{btn.disabled=false;}
+ }
+ function init(){mount();const panel=$('nbaAdminPanel');if(panel&&!panel.classList.contains('hidden'))mount();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{init();setTimeout(init,700);setTimeout(init,1800);});
+ else{init();setTimeout(init,700);setTimeout(init,1800);}
+ const observer=new MutationObserver(()=>mount());
+ const startObserver=()=>{const host=$('nbaAdminForms');if(host)observer.observe(host,{childList:true,subtree:false});};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObserver);else startObserver();
+})();
+</script>
+
 </body>
 </html>
 <style id="p23-elegant-compact-final">
