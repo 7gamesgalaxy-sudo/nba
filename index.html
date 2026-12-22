@@ -4644,32 +4644,39 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                     }
                                 }
 
-                                async function loadTeamStats(teamName, side) {
+                                async function loadTeamStats(teamName, side, deferCalculation = false) {
                                     const status = document.getElementById('validationMessage');
                                     setTeamFields(side, null);
                                     if (side === 'home') homeTeamRecord = null; else awayTeamRecord = null;
-                                    if (!teamName) { return calculateModel(); }
+                                    if (!teamName) { return deferCalculation ? null : calculateModel(); }
                                     if (!supabaseClient) {
-                                        status.textContent = 'Configura primero Supabase para consultar las estadísticas NBA.';
-                                        status.classList.remove('hidden'); return;
+                                        status.textContent = 'No hay conexión con Supabase. Verifica la configuración pública del proyecto.';
+                                        status.classList.remove('hidden'); return null;
                                     }
                                     status.textContent = 'Consultando estadísticas de ' + teamName + '…';
                                     status.classList.remove('hidden');
+                                    let data = null;
                                     const cachedTeam = window.P23TeamStatsCache && window.P23TeamStatsCache.get(String(teamName).trim().toLowerCase().replace(/\s+/g, ' '));
-                                    const { data: queriedTeam, error } = cachedTeam ? { data: cachedTeam, error: null } : await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
-                                    const data = queriedTeam;
-                                    if (error) {
-                                        status.textContent = 'No se pudieron consultar los datos: ' + error.message;
-                                        return;
+                                    if (cachedTeam) data = cachedTeam;
+                                    else {
+                                        const result = await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
+                                        if (result.error) {
+                                            status.textContent = 'Supabase no permitió consultar ' + teamName + ': ' + result.error.message;
+                                            status.classList.remove('hidden');
+                                            console.warn('P23 stats read failed:', teamName, result.error);
+                                            return null;
+                                        }
+                                        data = result.data;
                                     }
                                     if (!data) {
-                                        status.textContent = teamName + ' todavía no tiene estadísticas registradas en Supabase.';
-                                        return calculateModel();
+                                        status.textContent = 'Supabase respondió, pero no devolvió registro para ' + teamName + '. Revisa que exista en nba_team_stats y que la política SELECT permita lectura pública.';
+                                        status.classList.remove('hidden');
+                                        return null;
                                     }
                                     if (side === 'home') homeTeamRecord = data; else awayTeamRecord = data;
                                     setTeamFields(side, data);
                                     status.textContent = 'Estadísticas cargadas: ' + teamName + (data.season ? ' · Temporada ' + data.season : '') + '.';
-                                    return calculateModel();
+                                    return deferCalculation ? data : calculateModel();
                                 }
 
                                 function onHomeTeamChange() {
@@ -6039,24 +6046,37 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
   if(!hv||!av){$('p23aStatus').textContent='Faltan estadísticas registradas para uno de los equipos. No se generará una proyección ficticia.';return;}
   hs.value=home;as.value=away;
   try{
-   // Evita reutilizar una proyección anterior y espera la respuesta real del motor VIP.
+   // Limpia registros, snapshot y resultados anteriores para impedir que otro partido contamine este análisis.
    window.P23QuantumModelSnapshot=null;
-   // La segunda carga dispara el cálculo cuando ambos registros ya están disponibles.
-   await loadTeamStats(home,'home');
-   await loadTeamStats(away,'away');
+   homeTeamRecord=null;awayTeamRecord=null;
+   setTeamFields('home',null);setTeamFields('away',null);
+   ['expHomeScore','expAwayScore','expTotalScore'].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
+   ['prob1','probX','prob2'].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
+   // Primero se leen ambos registros; el motor solo se ejecuta una vez, con los dos equipos correctos.
+   const [homeRecord,awayRecord]=await Promise.all([
+    loadTeamStats(home,'home',true),
+    loadTeamStats(away,'away',true)
+   ]);
+   const validRecord=r=>r&&Number(r.points_for_home)>0&&Number(r.points_against_home)>0&&Number(r.pace_home)>0&&Number(r.points_for_away)>0&&Number(r.points_against_away)>0&&Number(r.pace_away)>0;
+   if(!homeRecord||!awayRecord||!validRecord(homeRecord)||!validRecord(awayRecord)){
+    const missing=[!homeRecord||!validRecord(homeRecord)?home:null,!awayRecord||!validRecord(awayRecord)?away:null].filter(Boolean);
+    $('p23aStatus').textContent='No se puede proyectar con datos incompletos. No se encontraron estadísticas completas para: '+missing.join(' y ')+'. Verifica nba_team_stats y la política SELECT de Supabase.';
+    return;
+   }
+   await calculateModel();
    const snap=window.P23QuantumModelSnapshot;
    if(snap&&snap.homeName===home&&snap.awayName===away){
     render(snap);
-    $('p23aStatus').textContent='Proyección calculada con las estadísticas registradas.';
+    $('p23aStatus').textContent='Proyección calculada con los registros de Supabase: '+(homeRecord.season||'temporada sin identificar')+'.';
    }else{
-    // Conserva la proyección base local si el servicio de mercados VIP no responde.
+    // Solo usa el cálculo base recién generado; los valores previos ya fueron borrados.
     const baseHome=Number($('expHomeScore')?.textContent),baseAway=Number($('expAwayScore')?.textContent);
     if(Number.isFinite(baseHome)&&Number.isFinite(baseAway)&&baseHome>0&&baseAway>0){
      render({homeName:home,awayName:away,expectedHome:baseHome,expectedAway:baseAway,expectedTotal:baseHome+baseAway});
-     $('p23aStatus').textContent='Proyección base calculada. Los mercados y probabilidades VIP no están disponibles en este momento.';
-    }else $('p23aStatus').textContent='Las estadísticas se cargaron, pero el modelo no devolvió una proyección verificable.';
+     $('p23aStatus').textContent='Proyección base calculada con las estadísticas de Supabase. Los mercados VIP no están disponibles en este momento.';
+    }else $('p23aStatus').textContent='Las estadísticas se leyeron, pero el motor no devolvió una proyección válida.';
    }
-  }catch(err){console.warn('P23 analysis:',err);$('p23aStatus').textContent='No fue posible calcular este encuentro. Verifica las estadísticas NBA registradas.';}
+  }catch(err){console.warn('P23 analysis:',err);$('p23aStatus').textContent='Error al consultar Supabase o calcular el encuentro: '+(err?.message||'revisa la conexión y los permisos de lectura.');}
  };
  window.P23ShowScreen=function(screen){const h=$('p23Home'),c=$('p23Calculator'),r=$('p23History');if(h)h.hidden=screen!=='home';if(c)c.hidden=screen!=='calc';if(r)r.hidden=screen!=='history';document.querySelectorAll('#p23TopNav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));document.querySelectorAll('#p23Bottom button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));if(screen==='history'&&typeof window.P23LoadHistory==='function')window.P23LoadHistory();window.scrollTo({top:0,behavior:'smooth'});};
  document.addEventListener('DOMContentLoaded',()=>{ensureView();const legacy=$('p23Calculator');if(legacy){const children=[...legacy.children];children.forEach(el=>{if(el.id!=='p23AnalysisView'){el.id=el.id||('p23Legacy_'+Math.random().toString(36).slice(2));el.setAttribute('data-p23-legacy','1');}});} });
