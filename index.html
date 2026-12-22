@@ -3721,6 +3721,12 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
 @media(max-width:360px){#p23TopNav button{padding:9px 7px!important;font-size:8px!important}.p23-brand-title{font-size:13px!important}}
 </style>
 <meta name="p23-build" content="v5-auto-fixture-analysis"><!-- P23 V5: auto fixture-to-analysis bridge -->
+<style id="p23-admin-relocated-style">
+#p23Calculator > #nbaAdminPanel{display:block;margin:22px auto 30px;max-width:1180px;width:100%;position:relative;z-index:2}
+#p23Calculator > #nbaAdminPanel.hidden{display:none!important}
+#p23Calculator > #nbaAdminPanel:not(.hidden){display:block!important}
+#p23Calculator > #nbaAdminPanel #nbaAdminForms:not(.hidden){display:grid!important}
+</style>
 </head>
 <body class="min-h-screen pb-12">
 
@@ -5751,7 +5757,12 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
   }
   const home=document.createElement('section');home.id='p23Home';home.innerHTML=`<div id="p23Hero"><h2>Hoy hay partidos.<br>Te digo dónde está el <span>valor.</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p>Analizamos el baloncesto con <b>datos, contexto y criterio.</b> Sin ruido, sin humo. Solo lectura real del juego.</p><p>En POSESIÓN 23 convertimos estadísticas avanzadas en decisiones claras para entender cada partido, cada equipo y cada jugador, más allá de la superficie.</p><div class="p23-about-visual"><div class="p23-court-lines"></div><div class="p23-about-ball">🏀</div><div class="p23-about-mark">23<small>ANÁLISIS · DATOS · BALONCESTO</small></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Qué hacemos</div><ul><li>✓ Análisis con datos reales</li><li>✓ Contexto de cada partido</li><li>✓ Lectura clara y directa</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Qué NO hacemos</div><ul><li>× Pronósticos sin fundamento</li><li>× Ruido y titulares vacíos</li><li>× Copiar y pegar análisis</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">VER ANÁLISIS DE HOY <span>→</span></button></section>`;
   header.after(home);
-  const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);home.after(calc);
+  const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);
+  // El panel administrativo vivía dentro de nbaFeaturedSection, que el rediseño oculta.
+  // Reubicarlo dentro de la calculadora conserva sus formularios y sus listeners originales.
+  const adminPanel=$('nbaAdminPanel');
+  if(adminPanel){adminPanel.classList.add('p23-admin-relocated');calc.append(adminPanel);}
+  home.after(calc);
   const hist=document.createElement('section');hist.id='p23History';hist.hidden=true;hist.innerHTML=`
    <div class="p23h-heading"><div><h2>HISTORIAL</h2><p>Tus resultados recientes</p><i></i></div><label class="p23h-filter">▽ <select id="p23HistoryFilter"><option value="all">Todo</option><option value="win">WIN</option><option value="loss">LOSS</option></select></label></div>
    <div class="p23h-stats"><article><span>▦</span><small>Esta semana</small><strong id="p23WeekStat">—</strong><div class="p23h-meter"><i id="p23WeekMeter"></i></div></article><article><span>◷</span><small>Ayer</small><strong id="p23YesterdayStat">—</strong><div class="p23h-meter dual"><i id="p23YesterdayMeter"></i></div></article><article><span>◎</span><small>Acierto</small><strong id="p23AccuracyStat">—</strong><div class="p23h-ring" id="p23AccuracyRing"></div></article></div>
