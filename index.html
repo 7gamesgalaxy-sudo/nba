@@ -3727,6 +3727,27 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
 #p23Calculator > #nbaAdminPanel:not(.hidden){display:block!important}
 #p23Calculator > #nbaAdminPanel #nbaAdminForms:not(.hidden){display:grid!important}
 </style>
+<style id="p23-manual-history-style">
+#p23ManualHistoryForm{margin:22px 0;padding:18px;border:1px solid rgba(210,179,112,.35);border-radius:15px;background:linear-gradient(145deg,#10223a,#071426);color:#e9eef7}
+#p23ManualHistoryForm .p23-mh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+#p23ManualHistoryForm small,#p23ManualHistoryForm legend{font-size:10px;letter-spacing:1.4px;color:#d9b76f;font-weight:800}
+#p23ManualHistoryForm h3{margin:5px 0;font-size:20px;color:#f5f6fa}
+#p23ManualHistoryForm p{font-size:12px;color:#aab8cb;margin:5px 0}
+#p23ManualHistoryForm .p23-mh-teams{display:grid;grid-template-columns:1fr 34px 1fr;gap:10px;align-items:end;margin:14px 0}
+#p23ManualHistoryForm .p23-mh-teams label{display:grid;gap:7px;font-size:10px;color:#aebbd0;letter-spacing:.8px}
+#p23ManualHistoryForm .p23-mh-shield{width:42px;height:42px;display:grid;place-items:center;border:1px solid #b99a5b;border-radius:12px;background:#09182b;color:#e8cb83;font-weight:900;letter-spacing:0}
+#p23ManualHistoryForm select,#p23ManualHistoryForm input{width:100%;min-width:0;box-sizing:border-box;padding:11px;border:1px solid #30445d;border-radius:8px;background:#061321;color:#f4f6fb}
+#p23ManualHistoryForm .p23-mh-vs{text-align:center;color:#d9b76f;font-weight:900;padding-bottom:12px}
+#p23ManualHistoryForm .p23-mh-date{display:block;margin:12px 0;color:#aebbd0;font-size:10px;letter-spacing:1px}
+#p23ManualHistoryForm .p23-mh-date input{display:block;margin-top:6px;max-width:220px}
+#p23ManualHistoryForm .p23-mh-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#p23ManualHistoryForm fieldset{border:1px solid #30445d;border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#p23ManualHistoryForm fieldset label{font-size:11px;color:#aebbd0}
+#p23ManualHistoryForm fieldset input{margin-top:6px}
+#p23ManualHistoryForm button{margin-top:14px;padding:12px 18px;border:0;border-radius:8px;background:#bd8750;color:white;font-weight:900;cursor:pointer}
+#p23ManualHistoryForm button:disabled{opacity:.55;cursor:wait}
+@media(max-width:600px){#p23ManualHistoryForm .p23-mh-grid{grid-template-columns:1fr}#p23ManualHistoryForm .p23-mh-teams{grid-template-columns:1fr 24px 1fr;gap:6px}}
+</style>
 </head>
 <body class="min-h-screen pb-12">
 
@@ -5766,7 +5787,18 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
   const hist=document.createElement('section');hist.id='p23History';hist.hidden=true;hist.innerHTML=`
    <div class="p23h-heading"><div><h2>HISTORIAL</h2><p>Tus resultados recientes</p><i></i></div><label class="p23h-filter">▽ <select id="p23HistoryFilter"><option value="all">Todo</option><option value="win">WIN</option><option value="loss">LOSS</option></select></label></div>
    <div class="p23h-stats"><article><span>▦</span><small>Esta semana</small><strong id="p23WeekStat">—</strong><div class="p23h-meter"><i id="p23WeekMeter"></i></div></article><article><span>◷</span><small>Ayer</small><strong id="p23YesterdayStat">—</strong><div class="p23h-meter dual"><i id="p23YesterdayMeter"></i></div></article><article><span>◎</span><small>Acierto</small><strong id="p23AccuracyStat">—</strong><div class="p23h-ring" id="p23AccuracyRing"></div></article></div>
-   <div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div>
+   <section id="p23ManualHistoryForm" class="p23-manual-history">
+      <div class="p23-mh-head"><div><small>REGISTRO ADMINISTRATIVO</small><h3>Cargar partido al historial</h3><p>Registra la proyección y después el marcador final. Los valores quedan guardados como fueron capturados.</p></div><span>🏀</span></div>
+      <div class="p23-mh-teams">
+       <label><span class="p23-mh-shield" id="p23MhHomeBadge">LOC</span><small>EQUIPO LOCAL</small><select id="p23MhHome"></select></label>
+       <label class="p23-mh-vs">VS</label>
+       <label><span class="p23-mh-shield" id="p23MhAwayBadge">VIS</span><small>EQUIPO VISITANTE</small><select id="p23MhAway"></select></label>
+      </div>
+      <label class="p23-mh-date">FECHA DEL PARTIDO<input id="p23MhDate" type="date"></label>
+      <div class="p23-mh-grid"><fieldset><legend>PROYECCIÓN P23</legend><label>Local<input id="p23MhProjHome" type="number" min="0" step="0.1" placeholder="Ej. 105.5"></label><label>Visitante<input id="p23MhProjAway" type="number" min="0" step="0.1" placeholder="Ej. 107.2"></label></fieldset><fieldset><legend>RESULTADO REAL</legend><label>Local<input id="p23MhRealHome" type="number" min="0" step="1" placeholder="Ej. 108"></label><label>Visitante<input id="p23MhRealAway" type="number" min="0" step="1" placeholder="Ej. 112"></label></fieldset></div>
+      <button type="button" id="p23MhSave">GUARDAR EN HISTORIAL</button><p id="p23MhStatus" role="status">Selecciona los equipos y captura los cuatro valores.</p>
+     </section>
+     <div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div>
    <button id="p23HistoryMore" class="p23h-more" hidden>Ver todo el historial⌄</button><button id="p23HistoryRefresh" class="p23h-more" type="button">ACTUALIZAR HISTORIAL</button>`;calc.after(hist);
   const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>ANÁLISIS</button><button data-screen="history"><span>◷</span>HISTORIAL</button><button data-screen="login"><span>♙</span>ENTRAR</button>';document.body.append(bottom);
   const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
@@ -6166,6 +6198,49 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23AdminNavButton{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:8px 10px!important;border:1px solid rgba(216,181,107,.55)!important;border-radius:7px!important;color:#e5c77f!important;background:rgba(216,181,107,.09)!important;font-size:10px!important;letter-spacing:.1em!important;cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:10050!important}
 #nbaAdminPanel{position:relative!important;z-index:100!important;scroll-margin-top:24px!important}
 </style>
+
+<script id="p23-manual-history-logic">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const initials=name=>String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'NBA';
+ function init(){
+  const form=$('p23ManualHistoryForm');if(!form||form.dataset.ready==='1')return;
+  const home=$('p23MhHome'),away=$('p23MhAway'),source=$('selectHomeTeam');
+  if(!home||!away||!source)return;
+  const teams=[...source.options].filter(o=>o.value).map(o=>({value:o.value,label:o.textContent}));
+  if(!teams.length)return;
+  [home,away].forEach(sel=>{sel.innerHTML='<option value="">Seleccionar equipo</option>'+teams.map(t=>`<option value="${t.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${t.label}</option>`).join('')});
+  const refresh=()=>{$('p23MhHomeBadge').textContent=initials(home.value);$('p23MhAwayBadge').textContent=initials(away.value)};
+  home.addEventListener('change',refresh);away.addEventListener('change',refresh);
+  $('p23MhDate').value=new Date().toISOString().slice(0,10);
+  $('p23MhSave').addEventListener('click',async()=>{
+   const status=$('p23MhStatus'),btn=$('p23MhSave');
+   const vals=['p23MhProjHome','p23MhProjAway','p23MhRealHome','p23MhRealAway'].map(id=>Number($(id).value));
+   if(!home.value||!away.value||norm(home.value)===norm(away.value)){status.textContent='Selecciona dos equipos diferentes.';return}
+   if(vals.some((v,i)=>!$(['p23MhProjHome','p23MhProjAway','p23MhRealHome','p23MhRealAway'][i]).value.trim()||!Number.isFinite(v)||v<0)){status.textContent='Completa las dos proyecciones y los dos marcadores reales.';return}
+   const client=window.supabaseClient||window.supabase;
+   if(!client?.from){status.textContent='No hay conexión con Supabase.';return}
+   const date=$('p23MhDate').value||new Date().toISOString().slice(0,10);
+   const key=[date,norm(home.value),norm(away.value)].join('|');
+   const row={match_key:key,game_date:date,home_team:home.value,away_team:away.value,projected_home:vals[0],projected_away:vals[1],projected_total:vals[0]+vals[1],actual_home:vals[2],actual_away:vals[3],model_source:'manual-admin'};
+   btn.disabled=true;status.textContent='Guardando partido…';
+   try{
+    const {error}=await client.from('nba_p23_predictions').insert(row);
+    if(error)throw error;
+    status.textContent='Partido guardado correctamente en el historial.';
+    const host=$('p23HistoryCards');if(host)delete host.dataset.loaded;
+    if(typeof window.loadP23History==='function')await window.loadP23History();
+    else if($('p23HistoryRefresh'))$('p23HistoryRefresh').click();
+   }catch(e){console.warn('P23 historial manual:',e);status.textContent='No se pudo guardar. Revisa permisos y columnas de nba_p23_predictions: '+(e.message||'error de Supabase');}
+   finally{btn.disabled=false}
+  });
+  form.dataset.ready='1';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,500));else setTimeout(init,500);
+ setTimeout(init,1800);
+})();
+</script>
 </body>
 </html>
 <style id="p23-elegant-compact-final">
