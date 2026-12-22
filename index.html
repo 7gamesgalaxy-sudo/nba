@@ -3748,6 +3748,10 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
 #p23ManualHistoryForm button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){#p23ManualHistoryForm .p23-mh-grid{grid-template-columns:1fr}#p23ManualHistoryForm .p23-mh-teams{grid-template-columns:1fr 24px 1fr;gap:6px}}
 </style>
+<style id="p23-admin-history-visibility">
+  #p23ManualHistoryForm{display:none!important}
+  #p23ManualHistoryForm.p23-admin-history-authorized{display:block!important}
+</style>
 </head>
 <body class="min-h-screen pb-12">
 
@@ -6241,6 +6245,36 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
  setTimeout(init,1800);setTimeout(init,3500);setTimeout(init,6000);
 })();
 </script>
+
+<style id="p23-admin-history-visibility">
+  /* El formulario administrativo permanece oculto hasta verificar la sesión autorizada. */
+  #p23ManualHistoryForm{display:none!important}
+  #p23ManualHistoryForm.p23-admin-history-authorized{display:block!important}
+</style>
+<script id="p23-admin-history-auth-guard">
+(()=>{
+  const ADMIN_EMAIL='7games.galaxy@gmail.com';
+  const form=document.getElementById('p23ManualHistoryForm');
+  if(!form)return;
+  const setVisible=allowed=>form.classList.toggle('p23-admin-history-authorized',!!allowed);
+  setVisible(false);
+  const client=window.supabaseClient||window.supabase;
+  if(!client?.auth)return;
+  const check=async()=>{
+    try{
+      const {data,error}=await client.auth.getSession();
+      const email=(data?.session?.user?.email||'').trim().toLowerCase();
+      setVisible(!error && email===ADMIN_EMAIL);
+    }catch(_){setVisible(false)}
+  };
+  check();
+  client.auth.onAuthStateChange((_event,session)=>{
+    const email=(session?.user?.email||'').trim().toLowerCase();
+    setVisible(email===ADMIN_EMAIL);
+  });
+})();
+</script>
+
 </body>
 </html>
 <style id="p23-elegant-compact-final">
