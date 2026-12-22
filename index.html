@@ -6219,3 +6219,53 @@ body>header>div{width:100%!important;max-width:1180px!important;min-height:58px!
  .p23-matchline img{width:19px!important;height:19px!important}
 }
 </style>
+
+
+<style id="p23-v23-login-navigation-fix">
+/* V23: ENTRAR must reveal the real Supabase access panel, not a blank screen. */
+#p23LoginView{display:none;max-width:620px;margin:28px auto 60px;padding:0 18px;}
+#p23LoginView .p23-login-heading{color:#e6c477;font-size:12px;letter-spacing:.18em;font-weight:800;margin:0 0 12px}
+#p23LoginView #nbaVipAccess{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;}
+#p23LoginView #nbaVipAccess *{visibility:visible}
+#p23LoginView #nbaVipAccess{background:linear-gradient(145deg,#10223a,#071326)!important;border:1px solid rgba(212,177,105,.42)!important;border-radius:16px!important;padding:20px!important}
+#p23LoginView #nbaVipAccess input{display:block!important}
+#p23LoginView #nbaVipAccess button{display:inline-flex!important}
+</style>
+<script id="p23-v23-login-navigation-fix">
+(function(){
+ const $=id=>document.getElementById(id);
+ function init(){
+  const calc=$('p23Calculator'),access=$('nbaVipAccess');
+  if(!calc||!access)return;
+  let view=$('p23LoginView');
+  if(!view){view=document.createElement('section');view.id='p23LoginView';view.innerHTML='<div class="p23-login-heading">POSESIÓN 23 · ACCESO DE USUARIO</div>';calc.appendChild(view);}
+  if(access.parentElement!==view)view.appendChild(access);
+  function show(screen){
+   const login=screen==='login';
+   $('p23Home').hidden=!(screen==='home');
+   $('p23History').hidden=!(screen==='history');
+   calc.hidden=!(screen==='calc'||login);
+   view.style.display=login?'block':'none';
+   const analysis=$('p23AnalysisView');if(analysis)analysis.style.display=login?'none':'';
+   if(!login){access.style.setProperty('display','none','important');}
+   else{access.style.setProperty('display','block','important');}
+   document.querySelectorAll('#p23TopNav button,#p23Bottom button').forEach(b=>{
+    const key=b.dataset.screen||(b.id==='p23AdminNavButton'?'login':'');
+    b.classList.toggle('active',key===screen);
+   });
+   if(screen==='history'&&typeof window.P23LoadHistory==='function')window.P23LoadHistory();
+   window.scrollTo({top:0,behavior:'smooth'});
+  }
+  window.P23ShowScreen=show;
+  window.showScreen=show;
+  document.querySelectorAll('#p23TopNav button,#p23Bottom button').forEach(b=>{
+   if(b.dataset.p23V23Bound)return;b.dataset.p23V23Bound='1';
+   b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const screen=b.dataset.screen||(b.id==='p23AdminNavButton'?'login':'home');show(screen);},true);
+  });
+  // Keep the login panel hidden on first load, while preserving the home screen.
+  view.style.display='none';access.style.setProperty('display','none','important');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ window.addEventListener('load',init,{once:true});
+})();
+</script>
