@@ -6209,7 +6209,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const home=$('p23MhHome'),away=$('p23MhAway'),source=$('selectHomeTeam');
   if(!home||!away||!source)return;
   const teams=[...source.options].filter(o=>o.value).map(o=>({value:o.value,label:o.textContent}));
-  if(!teams.length)return;
+  if(!teams.length){const stats=$('nbaStatsTeam');if(stats&&stats.options.length>1){[...stats.options].filter(o=>o.value).forEach(o=>teams.push({value:o.value,label:o.textContent}));}if(!teams.length)return;}
   [home,away].forEach(sel=>{sel.innerHTML='<option value="">Seleccionar equipo</option>'+teams.map(t=>`<option value="${t.value.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${t.label}</option>`).join('')});
   const refresh=()=>{$('p23MhHomeBadge').textContent=initials(home.value);$('p23MhAwayBadge').textContent=initials(away.value)};
   home.addEventListener('change',refresh);away.addEventListener('change',refresh);
@@ -6238,7 +6238,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   form.dataset.ready='1';
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,500));else setTimeout(init,500);
- setTimeout(init,1800);
+ setTimeout(init,1800);setTimeout(init,3500);setTimeout(init,6000);
 })();
 </script>
 </body>
