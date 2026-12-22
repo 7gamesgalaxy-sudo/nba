@@ -6024,7 +6024,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
  const logos={"Atlanta Hawks":"atlanta-hawks-logo-footylogos.png","Boston Celtics":"boston-celtics-logo-footylogos (1).png","Brooklyn Nets":"brooklyn-nets-logo-footylogos.png","Charlotte Hornets":"charlotte-hornets-logo-footylogos.png","Chicago Bulls":"chicago-bulls-logo-footylogos.png","Cleveland Cavaliers":"cleveland-cavaliers-logo-footylogos.png","Dallas Mavericks":"dallas-mavericks-logo-footylogos (1).png","Denver Nuggets":"denver-nuggets-logo-footylogos (1).png","Detroit Pistons":"detroit-pistons-logo-footylogos.png","Golden State Warriors":"golden-state-warriors-logo-footylogos.png","Houston Rockets":"houston-rockets-logo-footylogos.png","Indiana Pacers":"indiana-pacers-logo-footylogos.png","Los Angeles Clippers":"los-angeles-clippers-logo-footylogos.png","Los Angeles Lakers":"los-angeles-lakers-logo-footylogos.png","Memphis Grizzlies":"memphis-grizzlies-logo-footylogos.png","Miami Heat":"miami-heat-logo-footylogos.png","Milwaukee Bucks":"milwaukee-bucks-logo-footylogos.png","Minnesota Timberwolves":"minnesota-timberwolves-logo-footylogos.png","New Orleans Pelicans":"new-orleans-pelicans-logo-footylogos.png","New York Knicks":"new-york-knicks-logo-footylogos.png","Oklahoma City Thunder":"oklahoma-city-thunder-logo-footylogos.png","Orlando Magic":"orlando-magic-logo-footylogos.png","Philadelphia 76ers":"philadelphia-76ers-logo-footylogos.png","Phoenix Suns":"phoenix-suns-logo-footylogos.png","Portland Trail Blazers":"portland-trail-blazers-logo-footylogos.png","Sacramento Kings":"sacramento-kings-logo-footylogos.png","San Antonio Spurs":"san-antonio-spurs-logo-footylogos.png","Toronto Raptors":"toronto-raptors-logo-footylogos.png","Utah Jazz":"utah-jazz-logo-footylogos.png","Washington Wizards":"washington-wizards-logo-footylogos.png"};
  let active={home:'',away:''};
  function logo(team){const f=logos[team];return f?`<img src="./assets/nba/${f}" alt="${team}">`:''}
- function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">ANALIZAR</div><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div><div class="p23a-match-meta"><span id="p23aMatchTime">NBA · PROYECCIÓN P23</span></div></div><section class="p23a-section"><h3>▥ TU PROYECCIÓN <small>MODELO P23</small></h3><div class="p23a-score"><div class="p23a-metric p23a-home-metric"><small id="p23aHomeLabel">LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-score-dash">—</div><div class="p23a-metric p23a-away-metric"><small id="p23aAwayLabel">VISITANTE</small><strong id="p23aAwayPts">—</strong></div></div><div class="p23a-derived"><div><span>◎ SPREAD PROYECTADO</span><b id="p23aSpread">—</b></div><div><span>◉ TOTAL PROYECTADO</span><b id="p23aTotal">—</b></div></div></section><section class="p23a-section"><h3>◇ VES VALOR <small>VS. MERCADO</small></h3><div class="p23a-market-row"><div class="p23a-market-copy"><b id="p23aSpreadMarketTitle">Línea real · Spread</b><small id="p23aMarketSpread">Pendiente de captura</small><div id="p23aSpreadDetail" class="p23a-market-detail">Esperando proyección y mercado.</div></div><span id="p23aSpreadVerdict" class="p23a-neutral">SIN LECTURA</span></div><div class="p23a-market-row"><div class="p23a-market-copy"><b>Línea real · Total</b><small id="p23aMarketTotal">Pendiente de captura</small><div id="p23aTotalDetail" class="p23a-market-detail">Esperando proyección y mercado.</div></div><span id="p23aTotalVerdict" class="p23a-neutral">SIN LECTURA</span></div><p class="p23a-market-note">Diferencial modelo vs. línea: positivo y negativo indican hacia qué lado queda la proyección. Para confirmar valor esperado también se requiere la probabilidad del mercado y la cuota.</p></section><section class="p23a-section"><h3>PROBABILIDADES DEL MODELO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section p23a-calc"><h3>▦ CALCULADORA <small>AJUSTA TU APUESTA</small></h3><label>Cuánto apuestas<input id="p23aStake" type="number" min="1" step="1" value="100"></label><label>Cuota decimal<input id="p23aOdds" type="number" min="1.01" step="0.01" placeholder="Ej. 1.95"></label><div class="p23a-payout"><span class="p23a-win"><small>SI GANAS</small><b id="p23aProfit">—</b></span><span class="p23a-lose"><small>SI PIERDES</small><b id="p23aPayout">—</b></span></div><p class="p23a-market-note">Introduce la cuota decimal. La ganancia es neta; la pérdida corresponde al importe apostado.</p></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');const updateCalc=()=>{const stake=Number($('p23aStake')?.value),odds=Number($('p23aOdds')?.value),ok=stake>0&&odds>1;const profit=ok?stake*(odds-1):0;if($('p23aProfit'))$('p23aProfit').textContent=ok?`+$${profit.toFixed(2)}`:'—';if($('p23aPayout'))$('p23aPayout').textContent=stake>0?`-$${stake.toFixed(2)}`:'—';};$('p23aStake').addEventListener('input',updateCalc);$('p23aOdds').addEventListener('input',updateCalc);}
+ function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">ANALIZAR</div><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div><div class="p23a-match-meta"><span id="p23aMatchTime">NBA · PROYECCIÓN P23</span></div></div><section class="p23a-section"><h3>▥ TU PROYECCIÓN <small>MODELO P23</small></h3><div class="p23a-score"><div class="p23a-metric p23a-home-metric"><small id="p23aHomeLabel">LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-score-dash">—</div><div class="p23a-metric p23a-away-metric"><small id="p23aAwayLabel">VISITANTE</small><strong id="p23aAwayPts">—</strong></div></div><div class="p23a-derived"><div><span>◎ SPREAD PROYECTADO</span><b id="p23aSpread">—</b></div><div><span>◉ TOTAL PROYECTADO</span><b id="p23aTotal">—</b></div></div></section><section class="p23a-section"><h3>◇ VES VALOR <small>VS. MERCADO</small></h3><div class="p23a-market-row"><div class="p23a-market-copy"><b id="p23aSpreadMarketTitle">Línea real · Spread</b><small id="p23aMarketSpread">Pendiente de captura</small></div><span id="p23aSpreadVerdict" class="p23a-neutral">SIN LECTURA</span></div><div class="p23a-market-row"><div class="p23a-market-copy"><b>Línea real · Total</b><small id="p23aMarketTotal">Pendiente de captura</small></div><span id="p23aTotalVerdict" class="p23a-neutral">SIN LECTURA</span></div></section><section class="p23a-section"><h3>PROBABILIDADES DEL MODELO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section p23a-calc"><h3>▦ CALCULADORA <small>AJUSTA TU APUESTA</small></h3><label>Cuánto apuestas<input id="p23aStake" type="number" min="1" step="1" value="100"></label><label>Cuota decimal<input id="p23aOdds" type="number" min="1.01" step="0.01" placeholder="Ej. 1.95"></label><div class="p23a-payout"><span class="p23a-win"><small>SI GANAS</small><b id="p23aProfit">—</b></span><span class="p23a-lose"><small>SI PIERDES</small><b id="p23aPayout">—</b></span></div><p class="p23a-market-note">Introduce la cuota decimal. La ganancia es neta; la pérdida corresponde al importe apostado.</p></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');const updateCalc=()=>{const stake=Number($('p23aStake')?.value),odds=Number($('p23aOdds')?.value),ok=stake>0&&odds>1;const profit=ok?stake*(odds-1):0;if($('p23aProfit'))$('p23aProfit').textContent=ok?`+$${profit.toFixed(2)}`:'—';if($('p23aPayout'))$('p23aPayout').textContent=stake>0?`-$${stake.toFixed(2)}`:'—';};$('p23aStake').addEventListener('input',updateCalc);$('p23aOdds').addEventListener('input',updateCalc);}
  function render(s){if(!s)return;const h=Number(s.expectedHome),a=Number(s.expectedAway),valid=Number.isFinite(h)&&Number.isFinite(a);if(typeof window.P23RefreshMarketVerdicts==='function')window.P23RefreshMarketVerdicts(s);$('p23aHomePts').textContent=valid?h.toFixed(1):'—';$('p23aAwayPts').textContent=valid?a.toFixed(1):'—';$('p23aTotal').textContent=valid?Number(s.expectedTotal??(h+a)).toFixed(1):'—';$('p23aSpread').textContent=valid?`${names[active.home]||active.home} ${(a-h)>=0?'+':''}${(a-h).toFixed(1)}`:'—';const ph=$('prob1')?.textContent,pt=$('probX')?.textContent,pa=$('prob2')?.textContent;$('p23aProbHome').textContent=ph||'—';$('p23aProbTie').textContent=pt||'—';$('p23aProbAway').textContent=pa||'—';$('p23aStatus').textContent=valid?'Proyección calculada con las estadísticas registradas.':'No se recibió una proyección válida para este encuentro.';}
  window.P23UpdateAnalysis=render;
  window.P23OpenMatchAnalysis=async function(home,away){
@@ -6501,42 +6501,68 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   function refreshVerdicts(model){
    const data=window.P23MarketData;if(!data)return;
    const h=Number(model?.expectedHome),a=Number(model?.expectedAway),t=Number(model?.expectedTotal);
-   const margin=h-a,totalDist=model?.totalDistribution;
-   const totalOpen=data.total?.opening,totalNow=data.total?.current;
-   const spreadOpen=data.spread?.opening,spreadNow=data.spread?.current;
-   const fmt=v=>Number.isFinite(Number(v))?Number(v).toFixed(1):'—';
-   const parseOdds=v=>{if(v==null)return NaN;const n=Number(String(v).trim().replace(/[＋+]/g,'').replace(/[−–]/g,'-'));if(!Number.isFinite(n)||n===0)return NaN;return n>0?1+n/100:1+100/Math.abs(n);};
-   const implied=(o1,o2)=>{const d1=parseOdds(o1),d2=parseOdds(o2);if(!(d1>1&&d2>1))return null;const p1=1/d1,p2=1/d2,sum=p1+p2;return {p1:p1/sum,p2:p2/sum};};
-   const probTotal=line=>{
-    if(!totalDist||line==null)return null;
-    const entries=Object.entries(totalDist).map(([k,v])=>[Number(k),Number(v)]).filter(x=>Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>=0);
-    const mass=entries.reduce((z,x)=>z+x[1],0);if(!mass)return null;
-    const over=entries.reduce((z,x)=>z+(x[0]>Number(line)?x[1]:0),0)/mass;
-    return {over,under:1-over};
+   const validTeams=Number.isFinite(h)&&Number.isFinite(a);
+   const totalMean=Number.isFinite(t)?t:(validTeams?h+a:NaN);
+   const totalNow=data.total?.current,spreadNow=data.spread?.current;
+   const sigmaTotal=12,sigmaSpread=11;
+   const parseOdds=v=>{
+    if(v==null)return NaN;
+    const n=Number(String(v).trim().replace(/[＋+]/g,'').replace(/[−–]/g,'-'));
+    if(!Number.isFinite(n)||n===0)return NaN;
+    return n>0?1+n/100:1+100/Math.abs(n);
    };
-   const badge=(id,edge,label)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='DATOS INCOMPLETOS';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${label}`;};
-   const spreadDetail=$('p23aSpreadDetail'),totalDetail=$('p23aTotalDetail');
-   const projectedHomeHandicap=Number.isFinite(margin)?-margin:NaN;const spreadEdge=Number.isFinite(projectedHomeHandicap)&&spreadNow?.spread_home_line!=null?projectedHomeHandicap-Number(spreadNow.spread_home_line):NaN;
-   badge('p23aSpreadVerdict',spreadEdge,'pts vs línea');
-   if(spreadDetail){
-    const ol=spreadOpen?.spread_home_line,nl=spreadNow?.spread_home_line,move=ol!=null&&nl!=null?Number(nl)-Number(ol):NaN;
-    const fair=implied(spreadNow?.spread_home_odds,spreadNow?.spread_away_odds),fairOpen=implied(spreadOpen?.spread_home_odds,spreadOpen?.spread_away_odds);
-    spreadDetail.innerHTML=`Hándicap proyectado local: <b>${projectedHomeHandicap>0?'+':''}${fmt(projectedHomeHandicap)}</b> pts · Diferencia vs línea actual: <b>${Number.isFinite(spreadEdge)?(spreadEdge>0?'+':'')+fmt(spreadEdge):'—'}</b> pts.<br>Movimiento de línea: <b>${Number.isFinite(move)?(move>0?'+':'')+fmt(move):'—'}</b> pts (${fmt(ol)} → ${fmt(nl)}).<br>Cuotas Local: <b>${spreadOpen?.spread_home_odds??'—'} → ${spreadNow?.spread_home_odds??'—'}</b> · Visitante: <b>${spreadOpen?.spread_away_odds??'—'} → ${spreadNow?.spread_away_odds??'—'}</b>.<br>Prob. mercado sin margen: Local <b>${fair?(fair.p1*100).toFixed(1)+'%':'—'}</b> · Visitante <b>${fair?(fair.p2*100).toFixed(1)+'%':'—'}</b>${fair&&fairOpen?` · Cambio local ${(100*(fair.p1-fairOpen.p1)).toFixed(1)} pp`:''}.<br><em>El modelo entrega bandas de margen, no una probabilidad exacta para cada hándicap; por eso no se inventa un EV de spread.</em>`;
+   const americanImplied=v=>{
+    const n=Number(String(v??'').trim().replace(/[＋+]/g,'').replace(/[−–]/g,'-'));
+    if(!Number.isFinite(n)||n===0)return NaN;
+    return n<0?(-n)/((-n)+100):100/(n+100);
+   };
+   const erf=x=>{
+    const sign=x>=0?1:-1,ax=Math.abs(x),z=1/(1+0.5*ax);
+    const tau=z*Math.exp(-ax*ax-1.26551223+1.00002368*z+0.37409196*z*z+0.09678418*z*z*z-0.18628806*z*z*z*z+0.27886807*z*z*z*z*z-1.13520398*z*z*z*z*z*z+1.48851587*z*z*z*z*z*z*z-0.82215223*z*z*z*z*z*z*z*z+0.17087277*z*z*z*z*z*z*z*z*z);
+    return sign*(1-tau);
+   };
+   const normalOver=(projected,line,sigma)=>{
+    if(!Number.isFinite(projected)||!Number.isFinite(Number(line)))return NaN;
+    const z=(projected-Number(line))/sigma;
+    return 0.5*(1+erf(z/Math.sqrt(2)));
+   };
+   const evaluate=(pModel,american)=>{
+    const decimal=parseOdds(american),pImplied=americanImplied(american);
+    if(!Number.isFinite(pModel)||!Number.isFinite(decimal)||!Number.isFinite(pImplied))return null;
+    const pFair=pImplied/1.025;
+    const ev=pModel*decimal-1,edge=pModel-pFair;
+    return {ev,edge,hasValue:ev>0.03&&edge>0.02};
+   };
+   const show=(id,result)=>{
+    const el=$(id);if(!el)return;
+    el.className=result?(result.hasValue?'p23a-value-positive':'p23a-value-negative'):'p23a-neutral';
+    el.textContent=result?(result.hasValue?'✓ SÍ HAY VALOR':'✕ NO HAY VALOR'):'— SIN DATOS';
+   };
+
+   // Total: evaluate Over and Under independently; show a check if at least one side passes both P23 filters.
+   let totalResult=null;
+   if(totalNow?.current_line!=null){
+    const pOver=normalOver(totalMean,totalNow.current_line,sigmaTotal);
+    const over=evaluate(pOver,totalNow.current_over_odds);
+    const under=evaluate(1-pOver,totalNow.current_under_odds);
+    if(over||under)totalResult=[over,under].filter(Boolean).some(x=>x.hasValue)?{hasValue:true}: {hasValue:false};
    }
-   const totalEdge=Number.isFinite(t)&&totalNow?.current_line!=null?t-Number(totalNow.current_line):NaN;
-   badge('p23aTotalVerdict',totalEdge,'pts vs línea');
-   if(totalDetail){
-    const ol=totalOpen?.opening_line,nl=totalNow?.current_line,move=ol!=null&&nl!=null?Number(nl)-Number(ol):NaN;
-    const fair=implied(totalNow?.current_over_odds,totalNow?.current_under_odds),fairOpen=implied(totalOpen?.opening_over_odds,totalOpen?.opening_under_odds),mp=probTotal(nl);
-    const overOdds=parseOdds(totalNow?.current_over_odds),underOdds=parseOdds(totalNow?.current_under_odds);
-    const evO=mp&&overOdds>1?mp.over*overOdds-1:NaN,evU=mp&&underOdds>1?mp.under*underOdds-1:NaN;
-    const pct=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'—';
-    const ev=x=>Number.isFinite(x)?(x>=0?'+':'')+pct(x):'—';
-    totalDetail.innerHTML=`Proyección: <b>${fmt(t)}</b> pts · Línea actual: <b>${fmt(nl)}</b> · Diferencia: <b>${Number.isFinite(totalEdge)?(totalEdge>0?'+':'')+fmt(totalEdge):'—'}</b> pts.<br>Movimiento de línea: <b>${Number.isFinite(move)?(move>0?'+':'')+fmt(move):'—'}</b> pts (${fmt(ol)} → ${fmt(nl)}).<br>Prob. modelo: Over <b>${pct(mp?.over)}</b> · Under <b>${pct(mp?.under)}</b>.<br>Cuotas Over: <b>${totalOpen?.opening_over_odds??'—'} → ${totalNow?.current_over_odds??'—'}</b> · Under: <b>${totalOpen?.opening_under_odds??'—'} → ${totalNow?.current_under_odds??'—'}</b>.<br>Prob. mercado sin margen: Over <b>${pct(fair?.p1)}</b> · Under <b>${pct(fair?.p2)}</b>${fair&&fairOpen?` · Cambio Over ${(100*(fair.p1-fairOpen.p1)).toFixed(1)} pp`:''}.<br>EV estimado a cuota actual: Over <b>${ev(evO)}</b> · Under <b>${ev(evU)}</b>.`;
-    const best=Math.max(evO,evU),el=$('p23aTotalVerdict');
-    if(el&&Number.isFinite(best)){el.className=best>0.02?'p23a-value-positive':best<0?'p23a-value-negative':'p23a-neutral';el.textContent=best>0.02?'VALOR ESTIMADO':best<0?'SIN VALOR':'VALOR MARGINAL';}
+   show('p23aTotalVerdict',totalResult);
+
+   // Spread: use the projected favorite and its corresponding market price.
+   let spreadResult=null;
+   if(validTeams&&spreadNow?.spread_home_line!=null){
+    const homeLine=Number(spreadNow.spread_home_line);
+    const projectedHomeMargin=h-a;
+    const homeCoverMargin=projectedHomeMargin+homeLine;
+    const homeIsProjectedFavorite=projectedHomeMargin>=0;
+    const selectedCoverMargin=homeIsProjectedFavorite?homeCoverMargin:-homeCoverMargin;
+    const selectedOdds=homeIsProjectedFavorite?spreadNow.spread_home_odds:spreadNow.spread_away_odds;
+    const pCover=normalOver(selectedCoverMargin,0,sigmaSpread);
+    spreadResult=evaluate(pCover,selectedOdds);
    }
-  } }
+   show('p23aSpreadVerdict',spreadResult);
+  }}
  async function loadMarket(c){
   c=c||window.P23ActiveMatchContext;if(!c)return;
   window.P23ActiveMatchContext=c;
@@ -6818,4 +6844,12 @@ body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:4vw;
 #p23AnalysisView .p23a-market-detail em{display:block;margin-top:4px;color:#91a2ba;font-style:normal;font-size:10px}
 #p23AnalysisView .p23a-market-row{align-items:flex-start}
 #p23AnalysisView .p23a-market-row>span{margin-top:2px}
+</style>
+
+<style id="p23-market-verdict-v54">
+#p23AnalysisView .p23a-market-row{align-items:center;min-height:66px}
+#p23AnalysisView .p23a-market-row>span{min-width:112px;text-align:center;font-weight:800;letter-spacing:.35px}
+#p23AnalysisView .p23a-value-positive{color:#35d49a;background:rgba(24,150,102,.16);border:1px solid rgba(53,212,154,.42);border-radius:10px;padding:9px 11px}
+#p23AnalysisView .p23a-value-negative{color:#ff6878;background:rgba(190,55,75,.15);border:1px solid rgba(255,104,120,.38);border-radius:10px;padding:9px 11px}
+#p23AnalysisView .p23a-neutral{color:#d8c17d}
 </style>
