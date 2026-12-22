@@ -6258,19 +6258,34 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   if(!form)return;
   const setVisible=allowed=>form.classList.toggle('p23-admin-history-authorized',!!allowed);
   setVisible(false);
-  const client=window.supabaseClient||window.supabase;
-  if(!client?.auth)return;
-  const check=async()=>{
-    try{
-      const {data,error}=await client.auth.getSession();
-      const email=(data?.session?.user?.email||'').trim().toLowerCase();
-      setVisible(!error && email===ADMIN_EMAIL);
-    }catch(_){setVisible(false)}
+  let attachedClient=null;
+  const attach=client=>{
+    if(!client?.auth || attachedClient===client)return false;
+    attachedClient=client;
+    const apply=session=>{
+      const email=(session?.user?.email||'').trim().toLowerCase();
+      setVisible(email===ADMIN_EMAIL);
+    };
+    // Subscribe first so a login/logout during the initial lookup is not missed.
+    client.auth.onAuthStateChange((_event,session)=>apply(session));
+    client.auth.getSession().then(({data,error})=>{
+      if(!error)apply(data?.session||null);
+    }).catch(()=>setVisible(false));
+    return true;
   };
-  check();
-  client.auth.onAuthStateChange((_event,session)=>{
-    const email=(session?.user?.email||'').trim().toLowerCase();
-    setVisible(email===ADMIN_EMAIL);
+  const findClient=()=>window.supabaseClient||null;
+  const waitForClient=(attempt=0)=>{
+    const client=findClient();
+    if(attach(client))return;
+    if(attempt<40)setTimeout(()=>waitForClient(attempt+1),250);
+  };
+  waitForClient();
+  // Recheck after app initialization and after the user opens the login area.
+  window.addEventListener('load',()=>waitForClient());
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden && attachedClient)attachedClient.auth.getSession().then(({data,error})=>{
+      if(!error){const email=(data?.session?.user?.email||'').trim().toLowerCase();setVisible(email===ADMIN_EMAIL);}
+    }).catch(()=>{});
   });
 })();
 </script>
