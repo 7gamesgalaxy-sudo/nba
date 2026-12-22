@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>DIAGNÓSTICO V16 · Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">  
     <!-- Tailwind CSS -->
@@ -6023,13 +6023,14 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
  const logos={"Atlanta Hawks":"atlanta-hawks-logo-footylogos.png","Boston Celtics":"boston-celtics-logo-footylogos (1).png","Brooklyn Nets":"brooklyn-nets-logo-footylogos.png","Charlotte Hornets":"charlotte-hornets-logo-footylogos.png","Chicago Bulls":"chicago-bulls-logo-footylogos.png","Cleveland Cavaliers":"cleveland-cavaliers-logo-footylogos.png","Dallas Mavericks":"dallas-mavericks-logo-footylogos (1).png","Denver Nuggets":"denver-nuggets-logo-footylogos (1).png","Detroit Pistons":"detroit-pistons-logo-footylogos.png","Golden State Warriors":"golden-state-warriors-logo-footylogos.png","Houston Rockets":"houston-rockets-logo-footylogos.png","Indiana Pacers":"indiana-pacers-logo-footylogos.png","Los Angeles Clippers":"los-angeles-clippers-logo-footylogos.png","Los Angeles Lakers":"los-angeles-lakers-logo-footylogos.png","Memphis Grizzlies":"memphis-grizzlies-logo-footylogos.png","Miami Heat":"miami-heat-logo-footylogos.png","Milwaukee Bucks":"milwaukee-bucks-logo-footylogos.png","Minnesota Timberwolves":"minnesota-timberwolves-logo-footylogos.png","New Orleans Pelicans":"new-orleans-pelicans-logo-footylogos.png","New York Knicks":"new-york-knicks-logo-footylogos.png","Oklahoma City Thunder":"oklahoma-city-thunder-logo-footylogos.png","Orlando Magic":"orlando-magic-logo-footylogos.png","Philadelphia 76ers":"philadelphia-76ers-logo-footylogos.png","Phoenix Suns":"phoenix-suns-logo-footylogos.png","Portland Trail Blazers":"portland-trail-blazers-logo-footylogos.png","Sacramento Kings":"sacramento-kings-logo-footylogos.png","San Antonio Spurs":"san-antonio-spurs-logo-footylogos.png","Toronto Raptors":"toronto-raptors-logo-footylogos.png","Utah Jazz":"utah-jazz-logo-footylogos.png","Washington Wizards":"washington-wizards-logo-footylogos.png"};
  let active={home:'',away:''};
  function logo(team){const f=logos[team];return f?`<img src="./assets/nba/${f}" alt="${team}">`:''}
- function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">ANALIZAR</div><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div><div class="p23a-match-meta"><span id="p23aMatchTime">NBA · PROYECCIÓN P23</span></div></div><section class="p23a-section"><h3>▥ TU PROYECCIÓN <small>MODELO P23</small></h3><div class="p23a-score"><div class="p23a-metric p23a-home-metric"><small id="p23aHomeLabel">LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-score-dash">—</div><div class="p23a-metric p23a-away-metric"><small id="p23aAwayLabel">VISITANTE</small><strong id="p23aAwayPts">—</strong></div></div><div class="p23a-derived"><div><span>◎ SPREAD PROYECTADO</span><b id="p23aSpread">—</b></div><div><span>◉ TOTAL PROYECTADO</span><b id="p23aTotal">—</b></div></div></section><section class="p23a-section"><h3>◇ VES VALOR <small>VS. MERCADO</small></h3><div class="p23a-market-row"><div><b>Spread de mercado</b><small id="p23aMarketSpread">Pendiente de captura</small></div><span class="p23a-neutral">SIN DICTAMEN</span></div><div class="p23a-market-row"><div><b>Total de mercado</b><small id="p23aMarketTotal">Pendiente de captura</small></div><span class="p23a-neutral">SIN DICTAMEN</span></div><p class="p23a-market-note">El dictamen de valor solo aparecerá cuando exista una línea y momios reales vinculados a este encuentro. No se inventan cuotas ni ventajas.</p></section><section class="p23a-section"><h3>PROBABILIDADES DEL MODELO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section p23a-calc"><h3>▦ CALCULADORA <small>AJUSTA TU APUESTA</small></h3><label>Cuánto apuestas<input id="p23aStake" type="number" min="1" step="1" value="100"></label><label>Momio decimal<input id="p23aOdds" type="number" min="1.01" step="0.01" placeholder="Ej. 1.91"></label><div class="p23a-payout"><span>Ganancia potencial <b id="p23aProfit">—</b></span><span>Cobro total <b id="p23aPayout">—</b></span></div><p class="p23a-market-note">Calculadora ilustrativa: introduce el momio decimal de la selección que estés evaluando.</p></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');const updateCalc=()=>{const stake=Number($('p23aStake')?.value),odds=Number($('p23aOdds')?.value),ok=stake>0&&odds>1;if($('p23aProfit'))$('p23aProfit').textContent=ok?`$${(stake*(odds-1)).toFixed(2)}`:'—';if($('p23aPayout'))$('p23aPayout').textContent=ok?`$${(stake*odds).toFixed(2)}`:'—';};$('p23aStake').addEventListener('input',updateCalc);$('p23aOdds').addEventListener('input',updateCalc);}
- function render(s){if(!s)return;const h=Number(s.expectedHome),a=Number(s.expectedAway),valid=Number.isFinite(h)&&Number.isFinite(a);$('p23aHomePts').textContent=valid?h.toFixed(1):'—';$('p23aAwayPts').textContent=valid?a.toFixed(1):'—';$('p23aTotal').textContent=valid?Number(s.expectedTotal??(h+a)).toFixed(1):'—';$('p23aSpread').textContent=valid?`${active.home} ${h-a>=0?'+':''}${(h-a).toFixed(1)}`:'—';const ph=$('prob1')?.textContent,pt=$('probX')?.textContent,pa=$('prob2')?.textContent;$('p23aProbHome').textContent=ph||'—';$('p23aProbTie').textContent=pt||'—';$('p23aProbAway').textContent=pa||'—';$('p23aStatus').textContent=valid?'Proyección calculada con las estadísticas registradas.':'No se recibió una proyección válida para este encuentro.';}
+ function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">ANALIZAR</div><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div><div class="p23a-match-meta"><span id="p23aMatchTime">NBA · PROYECCIÓN P23</span></div></div><section class="p23a-section"><h3>▥ TU PROYECCIÓN <small>MODELO P23</small></h3><div class="p23a-score"><div class="p23a-metric p23a-home-metric"><small id="p23aHomeLabel">LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-score-dash">—</div><div class="p23a-metric p23a-away-metric"><small id="p23aAwayLabel">VISITANTE</small><strong id="p23aAwayPts">—</strong></div></div><div class="p23a-derived"><div><span>◎ SPREAD PROYECTADO</span><b id="p23aSpread">—</b></div><div><span>◉ TOTAL PROYECTADO</span><b id="p23aTotal">—</b></div></div></section><section class="p23a-section"><h3>◇ VES VALOR <small>VS. MERCADO</small></h3><div class="p23a-market-row"><div class="p23a-market-copy"><b id="p23aSpreadMarketTitle">Línea real · Spread</b><small id="p23aMarketSpread">Pendiente de captura</small></div><span id="p23aSpreadVerdict" class="p23a-neutral">SIN LECTURA</span></div><div class="p23a-market-row"><div class="p23a-market-copy"><b>Línea real · Total</b><small id="p23aMarketTotal">Pendiente de captura</small></div><span id="p23aTotalVerdict" class="p23a-neutral">SIN LECTURA</span></div><p class="p23a-market-note">El diferencial muestra la distancia entre la proyección del modelo y la línea capturada; no representa una garantía de ganancia.</p></section><section class="p23a-section"><h3>PROBABILIDADES DEL MODELO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section p23a-calc"><h3>▦ CALCULADORA <small>AJUSTA TU APUESTA</small></h3><label>Cuánto apuestas<input id="p23aStake" type="number" min="1" step="1" value="100"></label><label>Momio americano<input id="p23aOdds" type="text" inputmode="numeric" placeholder="Ej. -105 o +120"></label><div class="p23a-payout"><span class="p23a-win"><small>SI GANAS</small><b id="p23aProfit">—</b></span><span class="p23a-lose"><small>SI PIERDES</small><b id="p23aPayout">—</b></span></div><p class="p23a-market-note">Calculadora ilustrativa: introduce el momio decimal de la selección que estés evaluando.</p></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');const updateCalc=()=>{const stake=Number($('p23aStake')?.value),raw=String($('p23aOdds')?.value||'').trim().replace(/\s/g,'');const american=Number(raw),ok=stake>0&&raw!==''&&Number.isFinite(american)&&american!==0;let profit=0;if(ok)profit=american>0?stake*(american/100):stake*(100/Math.abs(american));if($('p23aProfit'))$('p23aProfit').textContent=ok?`+$${profit.toFixed(2)}`:'—';if($('p23aPayout'))$('p23aPayout').textContent=stake>0?`-$${stake.toFixed(2)}`:'—';};$('p23aStake').addEventListener('input',updateCalc);$('p23aOdds').addEventListener('input',updateCalc);}
+ function render(s){if(!s)return;const h=Number(s.expectedHome),a=Number(s.expectedAway),valid=Number.isFinite(h)&&Number.isFinite(a);$('p23aHomePts').textContent=valid?h.toFixed(1):'—';$('p23aAwayPts').textContent=valid?a.toFixed(1):'—';$('p23aTotal').textContent=valid?Number(s.expectedTotal??(h+a)).toFixed(1):'—';$('p23aSpread').textContent=valid?`${names[active.home]||active.home} ${h-a>=0?'+':''}${(h-a).toFixed(1)}`:'—';const ph=$('prob1')?.textContent,pt=$('probX')?.textContent,pa=$('prob2')?.textContent;$('p23aProbHome').textContent=ph||'—';$('p23aProbTie').textContent=pt||'—';$('p23aProbAway').textContent=pa||'—';$('p23aStatus').textContent=valid?'Proyección calculada con las estadísticas registradas.':'No se recibió una proyección válida para este encuentro.';}
  window.P23UpdateAnalysis=render;
  window.P23OpenMatchAnalysis=async function(home,away){
   ensureView();active={home,away};
-  $('p23aHome').innerHTML=logo(home)+`<b>${home}</b><small>LOCAL</small>`;
-  $('p23aAway').innerHTML=logo(away)+`<b>${away}</b><small>VISITANTE</small>`;
+  const teamCodes={"Boston Celtics":"BOS","Los Angeles Lakers":"LAL","Golden State Warriors":"GSW","Dallas Mavericks":"DAL","Toronto Raptors":"TOR","Washington Wizards":"WAS","Oklahoma City Thunder":"OKC","Detroit Pistons":"DET","Atlanta Hawks":"ATL","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Denver Nuggets":"DEN","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Utah Jazz":"UTA"};
+  $('p23aHome').innerHTML=logo(home)+`<b>${teamCodes[home]||home.slice(0,3).toUpperCase()}</b><small>${home}</small>`;
+  $('p23aAway').innerHTML=logo(away)+`<b>${teamCodes[away]||away.slice(0,3).toUpperCase()}</b><small>${away}</small>`;
   ['p23aHomePts','p23aAwayPts','p23aTotal','p23aProbHome','p23aProbTie','p23aProbAway'].forEach(id=>$(id).textContent='—');
   $('p23aStatus').textContent='Consultando estadísticas y calculando proyección…';
   window.P23ShowScreen('calc');
@@ -6489,8 +6490,13 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const history=ordered.slice(0,8).map((r,i)=>`<div class="p23-v42-cut"><b>CAPTURA ${i+1}</b> · ${dateText(r.captured_at||r.created_at)}<br><small>${esc(r.match_name||`${r.away_team||''} @ ${r.home_team||''}`)} · ${esc(r.market||'')}</small></div>`).join('');
   body.innerHTML=`<strong>LECTURA COMPLETADA · ${ordered.length} CAPTURA(S)</strong><br><small>Partido: ${esc(c.away)} @ ${esc(c.home)}</small>${totalMarkup}${spreadMarkup}<div style="margin-top:8px"><b>HISTORIAL DE CAPTURAS</b>${history}</div>`;
   const mt=$('p23aMarketTotal'),ms=$('p23aMarketSpread');
-  if(mt)mt.textContent=totalNow?`Apertura ${totalOpen?.opening_line??'—'} → actual ${totalNow.current_line??'—'} · Over ${totalNow.current_over_odds??'—'} / Under ${totalNow.current_under_odds??'—'}`:'Sin línea de total registrada';
-  if(ms)ms.textContent=spreadNow?`Apertura ${spreadOpen?.spread_home_line??'—'} → actual ${spreadNow.spread_home_line??'—'} · Local ${spreadNow.spread_home_odds??'—'} / Visitante ${spreadNow.spread_away_odds??'—'}`:'Sin hándicap registrado';
+  const projectedTotal=Number(window.P23QuantumModelSnapshot?.expectedTotal);const projectedHome=Number(window.P23QuantumModelSnapshot?.expectedHome);const projectedAway=Number(window.P23QuantumModelSnapshot?.expectedAway);const projectedMargin=projectedHome-projectedAway;
+  const setVerdict=(id,edge,unit)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='SIN LECTURA';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${unit}`;};
+  if(mt)mt.textContent=totalNow?`Apertura ${totalOpen?.opening_line??'—'} · Actual ${totalNow.current_line??'—'} · Over ${totalNow.current_over_odds??'—'} / Under ${totalNow.current_under_odds??'—'}`:'Sin línea de total registrada';
+  if(ms)ms.textContent=spreadNow?`Apertura ${spreadOpen?.spread_home_line??'—'} · Actual ${spreadNow.spread_home_line??'—'} · Local ${spreadNow.spread_home_odds??'—'} / Visitante ${spreadNow.spread_away_odds??'—'}`:'Sin hándicap registrado';
+  const totalEdge=Number.isFinite(projectedTotal)&&totalNow?.current_line!=null?projectedTotal-Number(totalNow.current_line):NaN;
+  const spreadEdge=Number.isFinite(projectedMargin)&&spreadNow?.spread_home_line!=null?projectedMargin-Number(spreadNow.spread_home_line):NaN;
+  setVerdict('p23aTotalVerdict',totalEdge,'pts');setVerdict('p23aSpreadVerdict',spreadEdge,'pts');
   window.P23MarketData={context:c,total:{opening:totalOpen,current:totalNow},spread:{opening:spreadOpen,current:spreadNow},captures:ordered};
  }
  async function loadMarket(c){
@@ -6713,4 +6719,57 @@ body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:4vw;
 #p23AnalysisView .p23a-payout b{display:block;color:#49bd83;font-size:18px;margin-top:4px}
 #p23AnalysisView .p23a-state{font-size:10px!important;color:#8798b0!important}
 @media(max-width:560px){#p23AnalysisView{padding:10px 0 35px!important}#p23AnalysisView .p23a-match{padding:18px 8px 36px!important}#p23AnalysisView .p23a-team img{width:54px!important;height:54px!important}#p23AnalysisView .p23a-score{padding:14px 7px!important}#p23AnalysisView .p23a-derived>div{padding:10px 9px}}
+</style>
+
+
+<style id="p23-market-presentation-v50">
+#p23AnalysisView{max-width:760px!important;padding:8px 12px 42px!important}
+#p23AnalysisView .p23a-kicker{font-size:11px;letter-spacing:.34em;text-align:center;color:#d9e0eb;margin:12px 0 18px}
+#p23AnalysisView .p23a-kicker:after{content:"";display:block;width:46px;height:2px;background:#d4b46b;margin:10px auto 0}
+#p23AnalysisView .p23a-match{position:relative;overflow:hidden;background:linear-gradient(125deg,#0c1b35 0%,#101d39 52%,#0a162b 100%);border-color:#263957;box-shadow:0 12px 32px #0005}
+#p23AnalysisView .p23a-team b{font-size:clamp(20px,4vw,26px);font-weight:850;letter-spacing:.035em}
+#p23AnalysisView .p23a-team small{display:block;margin-top:4px;font-size:11px;letter-spacing:0;color:#aab7c9}
+#p23AnalysisView .p23a-team:first-child b{color:#35b879}
+#p23AnalysisView .p23a-team:last-of-type b{color:#a77bff}
+#p23AnalysisView .p23a-vs{font-size:20px;color:#9aa9c1}
+#p23AnalysisView .p23a-section{margin-top:22px}
+#p23AnalysisView .p23a-section h3{font-size:12px;letter-spacing:.2em;color:#e7edf6}
+#p23AnalysisView .p23a-section h3 small{color:#d5b66d}
+#p23AnalysisView .p23a-score{background:linear-gradient(135deg,#0d1c36,#09152a)!important;border-color:#263a59!important}
+#p23AnalysisView .p23a-metric strong{color:#f5f7fb!important;font-size:clamp(34px,7vw,48px)!important}
+#p23AnalysisView .p23a-home-metric small{color:#35b879!important}
+#p23AnalysisView .p23a-away-metric small{color:#ad83ff!important}
+#p23AnalysisView .p23a-derived>div{background:#0b1a31;border-color:#283d5d}
+#p23AnalysisView .p23a-derived span{color:#9caec5}
+#p23AnalysisView .p23a-derived b{color:#f4f6fa;font-size:19px}
+#p23AnalysisView #p23aSpread{color:#e8c36e}
+#p23AnalysisView #p23aTotal{color:#f4f6fa}
+#p23AnalysisView .p23a-market-row{padding:13px 14px;background:linear-gradient(120deg,#0c1b32,#0a172b);border-color:#263b58}
+#p23AnalysisView .p23a-market-copy{min-width:0;flex:1}
+#p23AnalysisView .p23a-market-row b{font-size:13px;color:#edf2f8}
+#p23AnalysisView .p23a-market-row small{display:block;margin-top:4px;color:#e4bf69;font-size:13px;font-weight:750;line-height:1.45}
+#p23AnalysisView .p23a-market-row>span{flex:none}
+#p23AnalysisView .p23a-neutral,#p23AnalysisView .p23a-value-positive,#p23AnalysisView .p23a-value-negative{padding:7px 10px;border-radius:9px;font-size:9px;font-weight:850;letter-spacing:.04em}
+#p23AnalysisView .p23a-neutral{color:#c2ccda;background:#27364b;border:1px solid #40516a}
+#p23AnalysisView .p23a-value-positive{color:#5be0a0;background:#073b2c;border:1px solid #18744f}
+#p23AnalysisView .p23a-value-negative{color:#ff737d;background:#421b28;border:1px solid #873442}
+#p23AnalysisView .p23a-calc{padding:15px;border:1px solid #2c405e;border-radius:14px;background:linear-gradient(145deg,#0c1b33,#081427)}
+#p23AnalysisView .p23a-calc label{display:grid;gap:7px;color:#aebbd0;font-size:11px;margin:10px 0}
+#p23AnalysisView .p23a-calc input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #d0ad5d;border-radius:10px;background:#0a172b;color:#f5f7fb;font-size:23px;font-weight:800;outline:none}
+#p23AnalysisView .p23a-payout{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+#p23AnalysisView .p23a-payout>span{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #263b58;border-radius:11px;background:#0b1a30}
+#p23AnalysisView .p23a-payout small{font-size:9px;color:#a9b7ca;letter-spacing:.08em}
+#p23AnalysisView .p23a-payout b{font-size:23px}
+#p23AnalysisView .p23a-win b{color:#35d28b}
+#p23AnalysisView .p23a-lose b{color:#ff6874}
+#p23V42MarketHistory{display:none!important}
+@media(max-width:560px){
+ #p23AnalysisView{padding-left:10px!important;padding-right:10px!important}
+ #p23AnalysisView .p23a-match{padding:16px 8px;gap:5px}
+ #p23AnalysisView .p23a-team img{width:48px;height:48px}
+ #p23AnalysisView .p23a-team b{font-size:21px}
+ #p23AnalysisView .p23a-market-row{align-items:flex-start}
+ #p23AnalysisView .p23a-market-row>span{max-width:112px;text-align:center}
+ #p23AnalysisView .p23a-payout b{font-size:20px}
+}
 </style>
