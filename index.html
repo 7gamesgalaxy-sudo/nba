@@ -6012,7 +6012,8 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    if(line){
     let note=card.querySelector('.p23-projection-state');
     if(!note){note=document.createElement('small');note.className='p23-projection-state';line.append(note)}
-    note.textContent=ready?'Estadísticas disponibles · proyección al abrir análisis':teamCache.size?'Estadísticas pendientes para este encuentro':'Verificación de estadísticas pendiente';
+    const nextText=ready?'Estadísticas disponibles · proyección al abrir análisis':teamCache.size?'Estadísticas pendientes para este encuentro':'Verificación de estadísticas pendiente';
+    if(note.textContent!==nextText)note.textContent=nextText;
    }
   });
  }
@@ -6058,7 +6059,8 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    const line=card.querySelector('.p23-game-value');if(!line)return;
    let note=line.querySelector('.p23-projection-state');
    if(!note){note=document.createElement('small');note.className='p23-projection-state';line.append(note)}
-   note.textContent=ready?'Datos estadísticos precargados · análisis disponible':'Faltan estadísticas para completar este análisis';
+   const nextText=ready?'Datos estadísticos precargados · análisis disponible':'Faltan estadísticas para completar este análisis';
+   if(note.textContent!==nextText)note.textContent=nextText;
   });
  }
  function install(){
