@@ -5736,53 +5736,20 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
   const headerInner=header.querySelector(':scope > div');
   const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
   const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
-  nav.innerHTML='<button type="button" class="active" data-screen="home">HOY</button><button type="button" data-screen="calc">ANALIZAR</button><button type="button" data-screen="history">HISTORIAL</button><button type="button" id="p23AdminNavButton" aria-label="Abrir administración">ADMIN</button>';
+  nav.innerHTML='<button type="button" class="active" data-screen="home">HOY</button><button type="button" data-screen="calc">ANALIZAR</button><button type="button" data-screen="history">HISTORIAL</button><button type="button" id="p23AdminNavButton" aria-label="Entrar o crear cuenta">ENTRAR</button>';
   headerInner.append(nav);
   const adminNav=$('p23AdminNavButton');
   if(adminNav && !adminNav.dataset.bound){
    adminNav.dataset.bound='1';
-   adminNav.addEventListener('click',async()=>{
-    const panel=$('nbaAdminPanel');
-    if(!panel){alert('No se encontró el panel administrativo original.');return;}
-    // The original admin panel lives inside <main>, which the redesign moved
-    // into the hidden calculator screen. Reveal that ancestor before the panel.
-    if(typeof window.showScreen==='function') window.showScreen('calc');
-    const calc=$('p23Calculator');
-    if(calc) calc.hidden=false;
-    const main=panel.closest('main');
-    if(main){main.hidden=false;main.style.display='block';}
-    const featured=$('nbaFeaturedSection');
-    if(featured){featured.hidden=false;featured.style.display='block';}
-    panel.classList.remove('hidden');
-    panel.style.display='block';
-    panel.scrollIntoView({behavior:'smooth',block:'start'});
-    try{
-      const client=window.supabaseClient||window.supabase;
-      const result=await client?.auth?.getSession?.();
-      if(typeof window.showNbaAdmin==='function') window.showNbaAdmin(result?.data?.session||null);
-      else {
-        const login=$('nbaAdminLogin');
-        if(login) login.classList.remove('hidden');
-        const status=$('nbaAdminStatus');
-        if(status) status.textContent='Acceso administrativo: inicia sesión con el correo autorizado.';
-      }
-    }catch(err){
-      console.error('P23 admin access:',err);
-      const login=$('nbaAdminLogin');
-      if(login) login.classList.remove('hidden');
-      const status=$('nbaAdminStatus');
-      if(status) status.textContent='No se pudo consultar la sesión. Revisa la conexión con Supabase.';
+   adminNav.addEventListener('click',()=>{
+    if(typeof window.showScreen==='function') window.showScreen('login');
+    else {
+      const access=$('nbaVipAccess')||$('nbaVipLogin')||$('nbaVipEmail');
+      if(access) access.scrollIntoView({behavior:'smooth',block:'center'});
     }
    });
   }
-  const home=document.createElement('section');home.id='p23Home';home.innerHTML=`<div id="p23Hero"><h2>Hoy hay partidos.<br>Te digo dónde está el <span>valor.</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p>Analizamos el baloncesto con <b>datos, contexto y criterio.</b> Sin ruido, sin humo. Solo lectura real del juego.</p><p>En POSESIÓN 23 convertimos estadísticas avanzadas en decisiones claras para entender cada partido, cada equipo y cada jugador, más allá de la superficie.</p><div class="p23-about-visual"><div class="p23-court-lines"></div><div class="p23-about-ball">🏀</div><div class="p23-about-mark">23<small>ANÁLISIS · DATOS · BALONCESTO</small></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Qué hacemos</div><ul><li>✓ Análisis con datos reales</li><li>✓ Contexto de cada partido</li><li>✓ Lectura clara y directa</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Qué NO hacemos</div><ul><li>× Pronósticos sin fundamento</li><li>× Ruido y titulares vacíos</li><li>× Copiar y pegar análisis</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">VER ANÁLISIS DE HOY <span>→</span></button></section>`;
-  header.after(home);
-  const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);home.after(calc);
-  const hist=document.createElement('section');hist.id='p23History';hist.hidden=true;hist.innerHTML=`
-   <div class="p23h-heading"><div><h2>HISTORIAL</h2><p>Tus resultados recientes</p><i></i></div><label class="p23h-filter">▽ <select id="p23HistoryFilter"><option value="all">Todo</option><option value="win">WIN</option><option value="loss">LOSS</option></select></label></div>
-   <div class="p23h-stats"><article><span>▦</span><small>Esta semana</small><strong id="p23WeekStat">—</strong><div class="p23h-meter"><i id="p23WeekMeter"></i></div></article><article><span>◷</span><small>Ayer</small><strong id="p23YesterdayStat">—</strong><div class="p23h-meter dual"><i id="p23YesterdayMeter"></i></div></article><article><span>◎</span><small>Acierto</small><strong id="p23AccuracyStat">—</strong><div class="p23h-ring" id="p23AccuracyRing"></div></article></div>
-   <div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div>
-   <button id="p23HistoryMore" class="p23h-more" hidden>Ver todo el historial⌄</button><button id="p23HistoryRefresh" class="p23h-more" type="button">ACTUALIZAR HISTORIAL</button>`;calc.after(hist);
+
   const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>ANÁLISIS</button><button data-screen="history"><span>◷</span>HISTORIAL</button><button data-screen="login"><span>♙</span>ENTRAR</button>';document.body.append(bottom);
   const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
   document.querySelectorAll('#p23Bottom button,#p23TopNav button,[data-screen="calc"].p23-about-cta').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
@@ -6178,7 +6145,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 
 <style id="p23-v14-nonblocking">#p23GameList{contain:content;min-height:90px}.p23-history-note{overflow-wrap:anywhere}#p23GameList img{content-visibility:auto}</style>
 <style id="p23-admin-nav-access-fix">
-#p23AdminNavButton{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:8px 10px!important;border:1px solid rgba(216,181,107,.55)!important;border-radius:7px!important;color:#e5c77f!important;background:rgba(216,181,107,.09)!important;font-size:10px!important;letter-spacing:.1em!important;cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:10050!important}
+#p23AdminNavButton{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:8px 10px!important;border:0!important;border-radius:0!important;color:#c7d0df!important;background:transparent!important;font-size:10px!important;letter-spacing:.1em!important;cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:10050!important}#p23AdminNavButton:hover{color:#e5c77f!important}
 #nbaAdminPanel{position:relative!important;z-index:100!important;scroll-margin-top:24px!important}
 </style>
 </body>
