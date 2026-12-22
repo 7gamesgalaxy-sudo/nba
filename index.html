@@ -5790,7 +5790,14 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
    console.warn('ESPN scoreboard:',err);
   }finally{clearTimeout(timer);window.__p23SlateLoading=false;}
  }
- function init(){try{buildShell();document.body.classList.add("p23-ready");const host=$("p23GameList");const count=$("p23GameCount");if(count)count.textContent="Modo de diagnóstico · carga automática pausada";if(host)host.innerHTML="<div class=\"p23-history-note\">La interfaz está en modo de diagnóstico. ESPN y la precarga automática están pausados temporalmente para localizar el bloqueo.</div>";}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
+ function init(){try{
+   buildShell();document.body.classList.add("p23-ready");
+   const host=$("p23GameList"),count=$("p23GameCount");
+   if(count)count.textContent="Carga manual protegida";
+   if(host)host.innerHTML='<div class="p23-history-note">La interfaz está lista. Pulsa el botón para consultar la jornada cuando quieras.<br><button id="p23LoadSlate" class="p23-analyze" type="button" style="margin-top:12px">CARGAR JORNADA NBA</button></div>';
+   const load=$("p23LoadSlate");
+   if(load)load.addEventListener("click",()=>{load.disabled=true;load.textContent="CONSULTANDO…";loadSlate().finally(()=>{if(document.body.contains(load)){load.disabled=false;load.textContent="VOLVER A CONSULTAR";}});},{once:true});
+  }catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
@@ -5930,7 +5937,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
 /* Hide the old Quantum Sports login, selectors, manual stats and old dashboard from public navigation. */
 #nbaVipAccess,#nbaMainDashboard,#nbaFeaturedSection,.qva-input-panel,#qvaAnalyzeBtn,#qvaClearBtn{display:none!important}
 </style>
-<script type="application/x-p23-diagnostic-disabled" data-original-id="p23-analysis-v4-script">
+<script id="p23-analysis-v4-script">
 (function(){
  const $=id=>document.getElementById(id);
  const names={"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN","Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Los Angeles Lakers":"LAL","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Oklahoma City Thunder":"OKC","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Toronto Raptors":"TOR","Utah Jazz":"UTA","Washington Wizards":"WAS"};
