@@ -6479,7 +6479,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23AnalysisView .p23a-market{margin-top:10px;padding:14px;border:1px solid #263b58;border-radius:13px;background:#09172c;color:#aebbd0;font-size:12px;line-height:1.6}
 @media(max-width:560px){#p23AnalysisView .p23-risk-cards{gap:7px}#p23AnalysisView .p23-risk-card{padding:12px 9px}}
 </style>
-<script id="p23-analysis-risk-v36">
+<script id="p23-analysis-risk-v37">
 (()=>{
  const $=id=>document.getElementById(id);
  const fmt=n=>Number.isFinite(Number(n))?Number(n).toFixed(1):'—';
@@ -6487,7 +6487,44 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
  function getDb(){return window.supabaseClient||window.supabase||null;}
  function renderMarket(rows){if(!rows?.length)return;const r=rows[0],move=Number(r.current_line)-Number(r.opening_line);const card=(label,line,o,u,cls='')=>`<div class="p23-risk-card ${cls}"><h4>${label}</h4><div class="p23-risk-line-label">Línea</div><div class="p23-risk-line">${safe(line)}</div><div class="p23-risk-odds"><div><span>Over</span><b>${safe(o)}</b></div><div><span>Under</span><b>${safe(u)}</b></div></div>${cls?`<div style="text-align:center;color:#5bd49a;font-weight:800;margin-top:9px">${move>0?'↑ +':move<0?'↓ ':''}${move.toFixed(1)} pts</div>`:''}</div>`;$('p23RiskCards').innerHTML=card('APERTURA',r.opening_line,r.opening_over_odds,r.opening_under_odds)+card('ACTUALIDAD',r.current_line,r.current_over_odds,r.current_under_odds,'current');window.P23V36Market=r;}
  async function load(){const ctx=window.P23ActiveMatchContext;if(!ctx?.eventId)return;const db=getDb();if(!db?.from)return;try{const {data,error}=await db.from('nba_p23_market_snapshots').select('event_id,home_team,away_team,projected_home,projected_away,projected_total,opening_line,opening_over_odds,opening_under_odds,current_line,current_over_odds,current_under_odds,captured_at').eq('event_id',ctx.eventId).order('captured_at',{ascending:false}).limit(20);if(error)throw error;const rows=(data||[]).filter(x=>String(x.home_team)===ctx.home&&String(x.away_team)===ctx.away);if(rows.length)renderMarket(rows);}catch(e){console.warn('P23 v36 market:',e);}}
- function analyze(){const s=window.P23QuantumModelSnapshot,r=window.P23V36Market,box=$('p23RiskResult');if(!box)return;box.classList.add('show');if(!s||!r){box.innerHTML='<strong>Datos insuficientes · SIN DICTAMEN</strong><p>Se necesita una proyección P23 y una captura vinculada a este partido.</p>';return;}const total=Number(s.expectedTotal??(Number(s.expectedHome)+Number(s.expectedAway))),line=Number(r.current_line),gap=total-line;const side=gap>0?'OVER':gap<0?'UNDER':'SIN DIFERENCIA';const odds=gap>0?r.current_over_odds:r.current_under_odds;box.innerHTML=`<strong>${Math.abs(gap)>=2?'DIFERENCIA ESTADÍSTICA DETECTADA':'SIN VENTAJA CLARA'}</strong><p>La proyección total P23 es ${fmt(total)} frente a una línea de ${fmt(line)}. Diferencia: ${gap>0?'+':''}${fmt(gap)} puntos. ${Math.abs(gap)>=2?'La lectura preliminar apunta al '+side+'.':'No hay separación suficiente para señalar un lado.'}</p><div style="border-top:1px solid #25463f;padding-top:10px"><small>LECTURA PRELIMINAR</small><h3>${Math.abs(gap)>=2?side+' '+fmt(line)+' @ '+safe(odds):'Sin recomendación'}</h3><small>Esta diferencia no constituye por sí sola valor esperado positivo. Para declarar valor hace falta una probabilidad Over/Under calibrada.</small></div><p>Proyección total: ${fmt(total)} · Línea actual: ${fmt(line)} · Movimiento desde apertura: ${fmt(Number(r.current_line)-Number(r.opening_line))} pts.</p>`;}
+ function analyze(){
+  const model=window.P23QuantumModelSnapshot, market=window.P23V36Market, box=$('p23RiskResult');
+  if(!box)return;
+  box.classList.add('show');
+  if(!model||!market){
+   box.innerHTML='<div class="p23-simple-head"><span class="p23-simple-icon">!</span><div><strong>Faltan datos</strong><small>Necesitamos la proyección y las cuotas de este partido.</small></div></div>';
+   return;
+  }
+  const total=Number(model.expectedTotal??(Number(model.expectedHome)+Number(model.expectedAway)));
+  const line=Number(market.current_line), gap=total-line, move=line-Number(market.opening_line);
+  if(!Number.isFinite(total)||!Number.isFinite(line)){
+   box.innerHTML='<div class="p23-simple-head"><span class="p23-simple-icon">!</span><div><strong>No se pudo hacer el análisis</strong><small>Revisa la proyección y la línea actual.</small></div></div>';
+   return;
+  }
+  const hasEdge=Math.abs(gap)>=2, side=gap>0?'OVER':'UNDER';
+  const odds=gap>0?market.current_over_odds:market.current_under_odds;
+  const title=hasEdge?'El modelo se inclina al '+side:'No hay una ventaja clara';
+  const sentence=hasEdge
+    ? `P23 espera ${fmt(total)} puntos y la casa ofrece ${fmt(line)}. La diferencia es de ${Math.abs(gap).toFixed(1)} puntos.`
+    : `P23 espera ${fmt(total)} puntos y la casa ofrece ${fmt(line)}. La diferencia es pequeña.`;
+  box.innerHTML=`
+   <div class="p23-simple-head">
+    <span class="p23-simple-icon">${hasEdge?'✓':'—'}</span>
+    <div><strong>${hasEdge?'Posible ventaja':'Sin valor claro'}</strong><small>${title}</small></div>
+   </div>
+   <div class="p23-simple-pick">
+    <span class="p23-simple-target">RECOMENDACIÓN DEL MODELO</span>
+    <strong>${hasEdge?side+' '+fmt(line):'Esperar / No apostar'}</strong>
+    ${hasEdge?`<span class="p23-simple-odds">@ ${safe(odds)}</span>`:''}
+   </div>
+   <p class="p23-simple-explain">${sentence}</p>
+   <div class="p23-simple-stats">
+    <div><small>PROYECCIÓN</small><b>${fmt(total)}</b></div>
+    <div><small>LÍNEA ACTUAL</small><b>${fmt(line)}</b></div>
+    <div><small>MOVIMIENTO</small><b>${move>0?'+':''}${fmt(move)} pts</b></div>
+   </div>
+   <small class="p23-simple-foot">La diferencia orienta el análisis; no garantiza una apuesta ganadora.</small>`;
+ }
  function bind(){const b=$('p23AnalyzeRisk');if(b&&!b.dataset.p23v36){b.dataset.p23v36='1';b.addEventListener('click',analyze);}}
  const prior=window.P23LoadMarketForActiveMatch;
  window.P23LoadMarketForActiveMatch=async function(){if(typeof prior==='function')await prior();await load();};
@@ -6612,3 +6649,33 @@ body>header>div{width:100%!important;max-width:1180px!important;min-height:58px!
  window.addEventListener('load',init,{once:true});
 })();
 </script>
+<style id="p23-simple-analysis-v37">
+#p23AnalysisView .p23-risk-wrap{margin-top:18px!important}
+#p23AnalysisView .p23-risk-title{font-size:21px!important;font-weight:750!important;letter-spacing:-.02em!important;margin-bottom:3px!important}
+#p23AnalysisView .p23-risk-sub{font-size:14px!important;margin-bottom:13px!important;color:#a9b6cc!important}
+#p23AnalysisView .p23-risk-cards{gap:10px!important}
+#p23AnalysisView .p23-risk-card{border-radius:15px!important;padding:15px 13px!important;background:linear-gradient(145deg,#19243a,#0b1730)!important}
+#p23AnalysisView .p23-risk-card.current{background:linear-gradient(145deg,#0b302b,#0b1e2d)!important;border-color:#287b5b!important}
+#p23AnalysisView .p23-risk-card h4{font-size:12px!important;letter-spacing:.1em!important;margin-bottom:10px!important}
+#p23AnalysisView .p23-risk-line{font-size:clamp(31px,5vw,43px)!important;margin:2px 0 10px!important}
+#p23AnalysisView .p23-risk-odds div{padding:8px 10px!important;font-size:14px!important}
+#p23AnalysisView .p23-risk-run{margin-top:14px!important;padding:16px!important;border-radius:12px!important;font-size:15px!important;letter-spacing:.02em!important}
+#p23AnalysisView .p23-risk-result{padding:15px!important;border-radius:16px!important;background:linear-gradient(145deg,#092b29,#0b1d2c)!important}
+#p23AnalysisView .p23-simple-head{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+#p23AnalysisView .p23-simple-icon{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#0d4937;border:2px solid #35c88b;color:#55e3a2;font-size:22px;font-weight:800}
+#p23AnalysisView .p23-simple-head strong{display:block;font-size:18px;color:#f5f7fb;line-height:1.25}
+#p23AnalysisView .p23-simple-head small{display:block;margin-top:3px;color:#b5c2d5;font-size:13px}
+#p23AnalysisView .p23-simple-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 13px;border:1px solid #245c49;border-radius:12px;background:rgba(20,93,65,.18)}
+#p23AnalysisView .p23-simple-target{flex-basis:100%;font-size:10px;letter-spacing:.1em;color:#a9c5b7}
+#p23AnalysisView .p23-simple-pick strong{font-size:20px;color:#fff}
+#p23AnalysisView .p23-simple-odds{font-weight:800;color:#65dda3;background:#104a37;border-radius:7px;padding:4px 8px}
+#p23AnalysisView .p23-simple-explain{font-size:13px;line-height:1.5;color:#d7e2ed;margin:12px 0}
+#p23AnalysisView .p23-simple-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #203650;border-radius:11px;background:#08162b;overflow:hidden}
+#p23AnalysisView .p23-simple-stats>div{text-align:center;padding:9px 5px;min-width:0}
+#p23AnalysisView .p23-simple-stats>div+div{border-left:1px solid #203650}
+#p23AnalysisView .p23-simple-stats small{display:block;color:#91a3bf;font-size:9px;letter-spacing:.06em}
+#p23AnalysisView .p23-simple-stats b{display:block;color:#f5f7fb;font-size:17px;margin-top:3px}
+#p23AnalysisView .p23-simple-foot{display:block;margin-top:10px;color:#9eb0c8;font-size:10px;line-height:1.4}
+#p23AnalysisView #p23aMarket{font-size:11px!important}
+@media(max-width:560px){#p23AnalysisView .p23-risk-cards{gap:7px!important}#p23AnalysisView .p23-risk-card{padding:12px 9px!important}#p23AnalysisView .p23-risk-odds div{font-size:12px!important}#p23AnalysisView .p23-simple-stats b{font-size:15px}}
+</style>
