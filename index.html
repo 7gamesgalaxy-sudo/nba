@@ -4644,39 +4644,32 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                     }
                                 }
 
-                                async function loadTeamStats(teamName, side, deferCalculation = false) {
+                                async function loadTeamStats(teamName, side) {
                                     const status = document.getElementById('validationMessage');
                                     setTeamFields(side, null);
                                     if (side === 'home') homeTeamRecord = null; else awayTeamRecord = null;
-                                    if (!teamName) { return deferCalculation ? null : calculateModel(); }
+                                    if (!teamName) { calculateModel(); return; }
                                     if (!supabaseClient) {
-                                        status.textContent = 'No hay conexión con Supabase. Verifica la configuración pública del proyecto.';
-                                        status.classList.remove('hidden'); return null;
+                                        status.textContent = 'Configura primero Supabase para consultar las estadísticas NBA.';
+                                        status.classList.remove('hidden'); return;
                                     }
                                     status.textContent = 'Consultando estadísticas de ' + teamName + '…';
                                     status.classList.remove('hidden');
-                                    let data = null;
                                     const cachedTeam = window.P23TeamStatsCache && window.P23TeamStatsCache.get(String(teamName).trim().toLowerCase().replace(/\s+/g, ' '));
-                                    if (cachedTeam) data = cachedTeam;
-                                    else {
-                                        const result = await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
-                                        if (result.error) {
-                                            status.textContent = 'Supabase no permitió consultar ' + teamName + ': ' + result.error.message;
-                                            status.classList.remove('hidden');
-                                            console.warn('P23 stats read failed:', teamName, result.error);
-                                            return null;
-                                        }
-                                        data = result.data;
+                                    const { data: queriedTeam, error } = cachedTeam ? { data: cachedTeam, error: null } : await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
+                                    const data = queriedTeam;
+                                    if (error) {
+                                        status.textContent = 'No se pudieron consultar los datos: ' + error.message;
+                                        return;
                                     }
                                     if (!data) {
-                                        status.textContent = 'Supabase respondió, pero no devolvió registro para ' + teamName + '. Revisa que exista en nba_team_stats y que la política SELECT permita lectura pública.';
-                                        status.classList.remove('hidden');
-                                        return null;
+                                        status.textContent = teamName + ' todavía no tiene estadísticas registradas en Supabase.';
+                                        calculateModel(); return;
                                     }
                                     if (side === 'home') homeTeamRecord = data; else awayTeamRecord = data;
                                     setTeamFields(side, data);
                                     status.textContent = 'Estadísticas cargadas: ' + teamName + (data.season ? ' · Temporada ' + data.season : '') + '.';
-                                    return deferCalculation ? data : calculateModel();
+                                    calculateModel();
                                 }
 
                                 function onHomeTeamChange() {
@@ -4777,7 +4770,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                     document.getElementById('p23OuLines').innerHTML = '<div class="p23-ou-empty">Validando acceso VIP y calculando mercados…</div>';
                                     renderDistributionChart(homeName, awayName, adjustedLambda, adjustedMu);
                                     renderMatrixTable(adjustedLambda, adjustedMu);
-                                    return requestNbaVipCalculation(homeName, awayName, leagueAvg, leaguePace);
+                                    requestNbaVipCalculation(homeName, awayName, leagueAvg, leaguePace);
                                 }
 
                                 async function requestNbaVipCalculation(homeName, awayName, leagueAvg, leaguePace) {
@@ -6029,7 +6022,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
  const names={"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN","Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Los Angeles Lakers":"LAL","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Oklahoma City Thunder":"OKC","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Toronto Raptors":"TOR","Utah Jazz":"UTA","Washington Wizards":"WAS"};
  const logos={"Atlanta Hawks":"atlanta-hawks-logo-footylogos.png","Boston Celtics":"boston-celtics-logo-footylogos (1).png","Brooklyn Nets":"brooklyn-nets-logo-footylogos.png","Charlotte Hornets":"charlotte-hornets-logo-footylogos.png","Chicago Bulls":"chicago-bulls-logo-footylogos.png","Cleveland Cavaliers":"cleveland-cavaliers-logo-footylogos.png","Dallas Mavericks":"dallas-mavericks-logo-footylogos (1).png","Denver Nuggets":"denver-nuggets-logo-footylogos (1).png","Detroit Pistons":"detroit-pistons-logo-footylogos.png","Golden State Warriors":"golden-state-warriors-logo-footylogos.png","Houston Rockets":"houston-rockets-logo-footylogos.png","Indiana Pacers":"indiana-pacers-logo-footylogos.png","Los Angeles Clippers":"los-angeles-clippers-logo-footylogos.png","Los Angeles Lakers":"los-angeles-lakers-logo-footylogos.png","Memphis Grizzlies":"memphis-grizzlies-logo-footylogos.png","Miami Heat":"miami-heat-logo-footylogos.png","Milwaukee Bucks":"milwaukee-bucks-logo-footylogos.png","Minnesota Timberwolves":"minnesota-timberwolves-logo-footylogos.png","New Orleans Pelicans":"new-orleans-pelicans-logo-footylogos.png","New York Knicks":"new-york-knicks-logo-footylogos.png","Oklahoma City Thunder":"oklahoma-city-thunder-logo-footylogos.png","Orlando Magic":"orlando-magic-logo-footylogos.png","Philadelphia 76ers":"philadelphia-76ers-logo-footylogos.png","Phoenix Suns":"phoenix-suns-logo-footylogos.png","Portland Trail Blazers":"portland-trail-blazers-logo-footylogos.png","Sacramento Kings":"sacramento-kings-logo-footylogos.png","San Antonio Spurs":"san-antonio-spurs-logo-footylogos.png","Toronto Raptors":"toronto-raptors-logo-footylogos.png","Utah Jazz":"utah-jazz-logo-footylogos.png","Washington Wizards":"washington-wizards-logo-footylogos.png"};
  let active={home:'',away:''};
- function logo(team){const ab=({"Atlanta Hawks":"atl","Boston Celtics":"bos","Brooklyn Nets":"bkn","Charlotte Hornets":"cha","Chicago Bulls":"chi","Cleveland Cavaliers":"cle","Dallas Mavericks":"dal","Denver Nuggets":"den","Detroit Pistons":"det","Golden State Warriors":"gs","Houston Rockets":"hou","Indiana Pacers":"ind","Los Angeles Clippers":"lac","Los Angeles Lakers":"lal","Memphis Grizzlies":"mem","Miami Heat":"mia","Milwaukee Bucks":"mil","Minnesota Timberwolves":"min","New Orleans Pelicans":"no","New York Knicks":"ny","Oklahoma City Thunder":"okc","Orlando Magic":"orl","Philadelphia 76ers":"phi","Phoenix Suns":"phx","Portland Trail Blazers":"por","Sacramento Kings":"sac","San Antonio Spurs":"sa","Toronto Raptors":"tor","Utah Jazz":"utah","Washington Wizards":"wsh"})[team]||'';const f=logos[team];const fallback=ab?`https://a.espncdn.com/i/teamlogos/nba/500/${ab}.png`:'';return `<img src="${f?`./assets/nba/${f}`:fallback}" data-fallback="${fallback}" alt="${team}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`}
+ function logo(team){const ab=teamAbbr[team]||'';const f=logos[team];const fallback=ab?`https://a.espncdn.com/i/teamlogos/nba/500/${ab}.png`:'';return `<img src="${f?`./assets/nba/${f}`:fallback}" data-fallback="${fallback}" alt="${team}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">`}
  function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">ANALIZAR</div><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div><div class="p23a-match-meta"><span id="p23aMatchTime">NBA · PROYECCIÓN P23</span></div></div><section class="p23a-section"><h3>▥ TU PROYECCIÓN <small>MODELO P23</small></h3><div class="p23a-score"><div class="p23a-metric p23a-home-metric"><small id="p23aHomeLabel">LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-score-dash">—</div><div class="p23a-metric p23a-away-metric"><small id="p23aAwayLabel">VISITANTE</small><strong id="p23aAwayPts">—</strong></div></div><div class="p23a-derived"><div><span>◎ SPREAD PROYECTADO</span><b id="p23aSpread">—</b></div><div><span>◉ TOTAL PROYECTADO</span><b id="p23aTotal">—</b></div></div></section><section class="p23a-section"><h3>◇ VES VALOR <small>VS. MERCADO</small></h3><div class="p23a-market-row"><div><b>Spread de mercado</b><small id="p23aMarketSpread">Pendiente de captura</small></div><span class="p23a-neutral">SIN DICTAMEN</span></div><div class="p23a-market-row"><div><b>Total de mercado</b><small id="p23aMarketTotal">Pendiente de captura</small></div><span class="p23a-neutral">SIN DICTAMEN</span></div><p class="p23a-market-note">El dictamen de valor solo aparecerá cuando exista una línea y momios reales vinculados a este encuentro. No se inventan cuotas ni ventajas.</p></section><section class="p23a-section"><h3>PROBABILIDADES DEL MODELO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section p23a-calc"><h3>▦ CALCULADORA <small>AJUSTA TU APUESTA</small></h3><label>Cuánto apuestas<input id="p23aStake" type="number" min="1" step="1" value="100"></label><label>Momio decimal<input id="p23aOdds" type="number" min="1.01" step="0.01" placeholder="Ej. 1.91"></label><div class="p23a-payout"><span>Ganancia potencial <b id="p23aProfit">—</b></span><span>Cobro total <b id="p23aPayout">—</b></span></div><p class="p23a-market-note">Calculadora ilustrativa: introduce el momio decimal de la selección que estés evaluando.</p></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');const updateCalc=()=>{const stake=Number($('p23aStake')?.value),odds=Number($('p23aOdds')?.value),ok=stake>0&&odds>1;if($('p23aProfit'))$('p23aProfit').textContent=ok?`$${(stake*(odds-1)).toFixed(2)}`:'—';if($('p23aPayout'))$('p23aPayout').textContent=ok?`$${(stake*odds).toFixed(2)}`:'—';};$('p23aStake').addEventListener('input',updateCalc);$('p23aOdds').addEventListener('input',updateCalc);}
  function render(s){if(!s)return;const h=Number(s.expectedHome),a=Number(s.expectedAway),valid=Number.isFinite(h)&&Number.isFinite(a);$('p23aHomePts').textContent=valid?h.toFixed(1):'—';$('p23aAwayPts').textContent=valid?a.toFixed(1):'—';$('p23aTotal').textContent=valid?Number(s.expectedTotal??(h+a)).toFixed(1):'—';$('p23aSpread').textContent=valid?`${active.home} ${h-a>=0?'+':''}${(h-a).toFixed(1)}`:'—';const ph=$('prob1')?.textContent,pt=$('probX')?.textContent,pa=$('prob2')?.textContent;$('p23aProbHome').textContent=ph||'—';$('p23aProbTie').textContent=pt||'—';$('p23aProbAway').textContent=pa||'—';$('p23aStatus').textContent=valid?'Proyección calculada con las estadísticas registradas.':'No se recibió una proyección válida para este encuentro.';}
  window.P23UpdateAnalysis=render;
@@ -6046,37 +6039,14 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-
   if(!hv||!av){$('p23aStatus').textContent='Faltan estadísticas registradas para uno de los equipos. No se generará una proyección ficticia.';return;}
   hs.value=home;as.value=away;
   try{
-   // Limpia registros, snapshot y resultados anteriores para impedir que otro partido contamine este análisis.
-   window.P23QuantumModelSnapshot=null;
-   homeTeamRecord=null;awayTeamRecord=null;
-   setTeamFields('home',null);setTeamFields('away',null);
-   ['expHomeScore','expAwayScore','expTotalScore'].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
-   ['prob1','probX','prob2'].forEach(id=>{const el=$(id);if(el)el.textContent='—';});
-   // Primero se leen ambos registros; el motor solo se ejecuta una vez, con los dos equipos correctos.
-   const [homeRecord,awayRecord]=await Promise.all([
-    loadTeamStats(home,'home',true),
-    loadTeamStats(away,'away',true)
-   ]);
-   const validRecord=r=>r&&Number(r.points_for_home)>0&&Number(r.points_against_home)>0&&Number(r.pace_home)>0&&Number(r.points_for_away)>0&&Number(r.points_against_away)>0&&Number(r.pace_away)>0;
-   if(!homeRecord||!awayRecord||!validRecord(homeRecord)||!validRecord(awayRecord)){
-    const missing=[!homeRecord||!validRecord(homeRecord)?home:null,!awayRecord||!validRecord(awayRecord)?away:null].filter(Boolean);
-    $('p23aStatus').textContent='No se puede proyectar con datos incompletos. No se encontraron estadísticas completas para: '+missing.join(' y ')+'. Verifica nba_team_stats y la política SELECT de Supabase.';
-    return;
-   }
-   await calculateModel();
+   // Load both team records deterministically before presenting the model result.
+   await loadTeamStats(home,'home');
+   await loadTeamStats(away,'away');
+   calculateModel();
    const snap=window.P23QuantumModelSnapshot;
-   if(snap&&snap.homeName===home&&snap.awayName===away){
-    render(snap);
-    $('p23aStatus').textContent='Proyección calculada con los registros de Supabase: '+(homeRecord.season||'temporada sin identificar')+'.';
-   }else{
-    // Solo usa el cálculo base recién generado; los valores previos ya fueron borrados.
-    const baseHome=Number($('expHomeScore')?.textContent),baseAway=Number($('expAwayScore')?.textContent);
-    if(Number.isFinite(baseHome)&&Number.isFinite(baseAway)&&baseHome>0&&baseAway>0){
-     render({homeName:home,awayName:away,expectedHome:baseHome,expectedAway:baseAway,expectedTotal:baseHome+baseAway});
-     $('p23aStatus').textContent='Proyección base calculada con las estadísticas de Supabase. Los mercados VIP no están disponibles en este momento.';
-    }else $('p23aStatus').textContent='Las estadísticas se leyeron, pero el motor no devolvió una proyección válida.';
-   }
-  }catch(err){console.warn('P23 analysis:',err);$('p23aStatus').textContent='Error al consultar Supabase o calcular el encuentro: '+(err?.message||'revisa la conexión y los permisos de lectura.');}
+   if(snap&&snap.homeName===home&&snap.awayName===away){render(snap);$('p23aStatus').textContent='Proyección calculada con las estadísticas registradas.';}
+   else $('p23aStatus').textContent='Las estadísticas se cargaron, pero el modelo no devolvió una proyección verificable.';
+  }catch(err){console.warn('P23 analysis:',err);$('p23aStatus').textContent='No fue posible calcular este encuentro. Verifica las estadísticas NBA registradas.';}
  };
  window.P23ShowScreen=function(screen){const h=$('p23Home'),c=$('p23Calculator'),r=$('p23History');if(h)h.hidden=screen!=='home';if(c)c.hidden=screen!=='calc';if(r)r.hidden=screen!=='history';document.querySelectorAll('#p23TopNav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));document.querySelectorAll('#p23Bottom button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));if(screen==='history'&&typeof window.P23LoadHistory==='function')window.P23LoadHistory();window.scrollTo({top:0,behavior:'smooth'});};
  document.addEventListener('DOMContentLoaded',()=>{ensureView();const legacy=$('p23Calculator');if(legacy){const children=[...legacy.children];children.forEach(el=>{if(el.id!=='p23AnalysisView'){el.id=el.id||('p23Legacy_'+Math.random().toString(36).slice(2));el.setAttribute('data-p23-legacy','1');}});} });
@@ -6394,11 +6364,20 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
     <label>Over actual<input id="p23MarketCurrentOver" type="text" placeholder="-105 o 1.95"></label>
     <label>Under actual<input id="p23MarketCurrentUnder" type="text" placeholder="-115 o 1.87"></label>
    </div>
+   <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(211,181,112,.22)">
+    <strong style="display:block;color:#e5c77f;font-size:12px;letter-spacing:.08em;margin-bottom:9px">HÁNDICAP · SPREAD</strong>
+    <div class="p23-mm-grid">
+     <label>Línea hándicap del local<input id="p23MarketSpreadLine" type="number" step="0.5" placeholder="-3.5"></label>
+     <label>Cuota hándicap local<input id="p23MarketSpreadHomeOdds" type="text" placeholder="-110 o 1.91"></label>
+     <label>Cuota hándicap visitante<input id="p23MarketSpreadAwayOdds" type="text" placeholder="-110 o 1.91"></label>
+    </div>
+    <small style="display:block;color:#aebdd0;margin-top:7px">La línea se registra desde la perspectiva del equipo local. Cada guardado conserva una nueva captura con fecha y hora.</small>
+   </div>
    <div class="p23-mm-actions"><button type="button" class="p23-mm-save" id="p23MarketSave">GUARDAR CAPTURA</button><button type="button" id="p23MarketClear" style="border:1px solid #46566d;color:#d7e0ed">LIMPIAR</button><span id="p23MarketStatus" role="status">Captura disponible para el administrador.</span></div>
-   <p style="margin-top:8px">Mercado registrado: total de puntos (Over/Under). Usa la misma fuente y formato de cuota en ambas capturas cuando sea posible.</p>`;
+   <p style="margin-top:8px">Mercados registrados: total de puntos (Over/Under) y hándicap (spread). El hándicap se guarda en spread_home_line, spread_home_odds y spread_away_odds.</p>`;
   host.append(card);
   populateMatchOptions();
-  $('p23MarketClear').addEventListener('click',()=>{['p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder'].forEach(id=>$(id).value='');$('p23MarketStatus').textContent='Campos limpios.';});
+  $('p23MarketClear').addEventListener('click',()=>{['p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder','p23MarketSpreadLine','p23MarketSpreadHomeOdds','p23MarketSpreadAwayOdds'].forEach(id=>$(id).value='');$('p23MarketStatus').textContent='Campos limpios.';});
   $('p23MarketMatch').addEventListener('change',()=>{const m=selectedMatch();const meta=$('p23MarketMatchMeta');if(meta)meta.textContent=m?`${m.away} @ ${m.home} · ESPN ID ${m.eventId} · ${m.gameDate||'fecha no disponible'}`:'Selecciona un partido de la cartelera.';});
   $('p23MarketSave').addEventListener('click',save);
  }
@@ -6418,12 +6397,18 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    const fields=['p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder'];
    const vals=fields.map(id=>$(id).value.trim());
    if(!match)throw new Error('Selecciona un partido de la cartelera NBA cargada. No escribas el nombre manualmente.');
-   if(vals.some(v=>v===''))throw new Error('Completa los seis datos del mercado.');
+   if(vals.some(v=>v===''))throw new Error('Completa los seis datos obligatorios del total de puntos.');
    const [openLine,openOver,openUnder,currentLine,currentOver,currentUnder]=vals;
-   if(![openLine,currentLine].every(v=>Number.isFinite(Number(v))))throw new Error('Las líneas deben ser números válidos.');
+   const spreadLine=$('p23MarketSpreadLine').value.trim();
+   const spreadHomeOdds=$('p23MarketSpreadHomeOdds').value.trim();
+   const spreadAwayOdds=$('p23MarketSpreadAwayOdds').value.trim();
+   const spreadParts=[spreadLine,spreadHomeOdds,spreadAwayOdds];
+   if(spreadParts.some(Boolean)&&!spreadParts.every(Boolean))throw new Error('Para guardar el hándicap completa la línea y las dos cuotas.');
+   if(spreadLine!==''&&!Number.isFinite(Number(spreadLine)))throw new Error('La línea del hándicap debe ser un número válido.');
+   if(![openLine,currentLine].every(v=>Number.isFinite(Number(v))))throw new Error('Las líneas del total deben ser números válidos.');
    const projection=(window.P23MatchProjectionCache&&window.P23MatchProjectionCache.get(norm(match.home)+'|'+norm(match.away)))||((window.P23QuantumModelSnapshot&&norm(window.P23QuantumModelSnapshot.homeName)===norm(match.home)&&norm(window.P23QuantumModelSnapshot.awayName)===norm(match.away))?window.P23QuantumModelSnapshot:null);
    if(!projection||!Number.isFinite(Number(projection.expectedHome))||!Number.isFinite(Number(projection.expectedAway)))throw new Error('Primero abre ANALIZAR para este mismo partido y espera a que Posesión 23 genere su proyección.');
-   const payload={event_id:match.eventId,game_date:match.gameDate||null,home_team:match.home,away_team:match.away,match_name:`${match.away} @ ${match.home}`,match_key:[match.gameDate,match.eventId].join('|'),projected_home:Number(projection.expectedHome),projected_away:Number(projection.expectedAway),projected_total:Number(projection.expectedTotal??(Number(projection.expectedHome)+Number(projection.expectedAway))),market:'total_points',opening_line:Number(openLine),opening_over_odds:openOver,opening_under_odds:openUnder,current_line:Number(currentLine),current_over_odds:currentOver,current_under_odds:currentUnder,source:'Manual',captured_at:new Date().toISOString()};
+   const payload={event_id:match.eventId,game_date:match.gameDate||null,home_team:match.home,away_team:match.away,match_name:`${match.away} @ ${match.home}`,match_key:[match.gameDate,match.eventId].join('|'),projected_home:Number(projection.expectedHome),projected_away:Number(projection.expectedAway),projected_total:Number(projection.expectedTotal??(Number(projection.expectedHome)+Number(projection.expectedAway))),market:'total_points',opening_line:Number(openLine),opening_over_odds:openOver,opening_under_odds:openUnder,current_line:Number(currentLine),current_over_odds:currentOver,current_under_odds:currentUnder,spread_home_line:spreadLine===''?null:Number(spreadLine),spread_home_odds:spreadHomeOdds||null,spread_away_odds:spreadAwayOdds||null,source:'Manual',captured_at:new Date().toISOString()};
    const {error}=await client.from(TABLE).insert(payload);
    if(error)throw error;
    status(`Captura guardada para ${match.away} @ ${match.home}. Proyección P23 vinculada y nuevo corte agregado.`);
@@ -6518,7 +6503,8 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
  let attempts=0;const readyTimer=setInterval(()=>{attempts++;if(window.P23ActiveMatchContext?.eventId&&db()?.from){clearInterval(readyTimer);loadMarket();}else if(attempts>=40)clearInterval(readyTimer);},250);
 })();
 </script>
-
+</body>
+</html>
 <style id="p23-elegant-compact-final">
 /* Posesión 23 — cabecera compacta, navegación única y tipografía ligera */
 :root{--p23-bg:#030b1d;--p23-panel:#0b1932;--p23-gold:#d7b568;--p23-muted:#91a1bb}
@@ -6700,6 +6686,3 @@ body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:4vw;
 #p23AnalysisView .p23a-state{font-size:10px!important;color:#8798b0!important}
 @media(max-width:560px){#p23AnalysisView{padding:10px 0 35px!important}#p23AnalysisView .p23a-match{padding:18px 8px 36px!important}#p23AnalysisView .p23a-team img{width:54px!important;height:54px!important}#p23AnalysisView .p23a-score{padding:14px 7px!important}#p23AnalysisView .p23a-derived>div{padding:10px 9px}}
 </style>
-
-</body>
-</html>
