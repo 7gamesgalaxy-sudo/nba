@@ -6275,26 +6275,47 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 <script id="p23-admin-history-auth-guard">
 (()=>{
   const ADMIN_EMAIL='7games.galaxy@gmail.com';
-  const form=document.getElementById('p23ManualHistoryForm');
-  if(!form)return;
-  const setVisible=allowed=>form.classList.toggle('p23-admin-history-authorized',!!allowed);
-  const apply=session=>{
-    const email=(session?.user?.email||'').trim().toLowerCase();
-    setVisible(email===ADMIN_EMAIL);
+  let form=null;
+  let currentSession=window.P23AuthSession||null;
+
+  const apply=()=>{
+    if(!form)form=document.getElementById('p23ManualHistoryForm');
+    if(!form)return;
+    const email=(currentSession?.user?.email||'').trim().toLowerCase();
+    form.classList.toggle('p23-admin-history-authorized',email===ADMIN_EMAIL);
   };
-  setVisible(false);
 
-  // Fuente principal: la misma sesión que usa el módulo de inicio de sesión NBA.
-  window.addEventListener('p23-auth-session',event=>apply(event.detail||null));
-  if(window.P23AuthSession)apply(window.P23AuthSession);
+  // El historial se construye dinámicamente después de cargar el documento.
+  // Esperamos a que exista el formulario antes de aplicar su autorización.
+  const observer=new MutationObserver(()=>{
+    if(!form){
+      form=document.getElementById('p23ManualHistoryForm');
+      if(form)apply();
+    }
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
 
-  // Respaldo: consulta el cliente global de Supabase y escucha cambios de sesión.
+  window.addEventListener('p23-auth-session',event=>{
+    currentSession=event.detail||null;
+    apply();
+  });
+
+  // Si el evento de sesión ocurrió antes de que este control se inicializara,
+  // usamos la sesión ya publicada por el módulo de acceso.
+  apply();
+
   const attach=client=>{
     if(!client?.auth || client.__p23HistoryGuardAttached)return false;
     client.__p23HistoryGuardAttached=true;
-    client.auth.onAuthStateChange((_event,session)=>apply(session));
+    client.auth.onAuthStateChange((_event,session)=>{
+      currentSession=session||null;
+      apply();
+    });
     client.auth.getSession().then(({data,error})=>{
-      if(!error)apply(data?.session||null);
+      if(!error){
+        currentSession=data?.session||null;
+        apply();
+      }
     }).catch(()=>{});
     return true;
   };
@@ -6304,14 +6325,15 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
     if(++attempts<40)setTimeout(wait,250);
   };
   wait();
+
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){
-      if(window.P23AuthSession)apply(window.P23AuthSession);
-      if(window.supabaseClient?.auth){
-        window.supabaseClient.auth.getSession().then(({data,error})=>{
-          if(!error)apply(data?.session||null);
-        }).catch(()=>{});
-      }
+    if(!document.hidden && window.supabaseClient?.auth){
+      window.supabaseClient.auth.getSession().then(({data,error})=>{
+        if(!error){
+          currentSession=data?.session||null;
+          apply();
+        }
+      }).catch(()=>{});
     }
   });
 })();
