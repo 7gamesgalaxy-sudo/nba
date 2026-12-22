@@ -6421,28 +6421,71 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23ManualMarketCapture .p23-mm-save{background:#d5b568;color:#101827}
 @media(max-width:620px){#p23ManualMarketCapture .p23-mm-grid{grid-template-columns:1fr 1fr}}
 </style>
-<script id="p23-v42-market-context-bridge">
+<script id="p23-market-reader-diagnostic-v46">
 (()=>{
- const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
- const old=window.P23OpenMatchAnalysis;
- if(typeof old==='function'&&!old.__p23v42Context){
-  const wrapped=function(home,away,eventId='',gameDate=''){
-   window.P23ActiveMatchContext={eventId:String(eventId||''),gameDate:String(gameDate||''),home,away,matchKey:[String(gameDate||''),String(eventId||''),norm(home),norm(away)].join('|')};
-   window.P23V42ActiveEventId=String(eventId||'');
-   const result=old.apply(this,arguments);
-   setTimeout(loadMarket,250);
-   return result;
-  };wrapped.__p23v42Context=true;window.P23OpenMatchAnalysis=wrapped;
+ 'use strict';
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const $=id=>document.getElementById(id);
+ const db=()=>window.supabaseClient||window.supabase||null;
+ function panel(){
+  let el=$('p23V42MarketHistory');
+  if(el)return el;
+  const anchor=$('qvaResults')||$('qvaInputMessage')||$('p23AnalysisView');
+  if(!anchor)return null;
+  el=document.createElement('section');el.id='p23V42MarketHistory';
+  el.innerHTML='<strong>HISTORIAL DE MERCADO · ESTE PARTIDO</strong><div class="p23-v42-market-body">Selecciona un partido desde la cartelera para consultar sus capturas.</div>';
+  anchor.parentNode.insertBefore(el,anchor);return el;
  }
- function getDb(){return window.supabaseClient||window.supabase||null;}
- function panel(){let el=document.getElementById('p23V42MarketHistory');if(el)return el;const anchor=document.getElementById('qvaResults')||document.getElementById('qvaInputMessage')||document.getElementById('p23AnalysisView');if(!anchor)return null;el=document.createElement('section');el.id='p23V42MarketHistory';el.innerHTML='<strong>HISTORIAL DE MERCADO · ESTE PARTIDO</strong><div class="p23-v42-market-body">Selecciona un partido desde la cartelera para consultar sus capturas.</div>';anchor.parentNode.insertBefore(el,anchor);return el;}
- async function loadMarket(){const ctx=window.P23ActiveMatchContext,el=panel();if(!el)return;const body=el.querySelector('.p23-v42-market-body');if(!ctx?.eventId){body.textContent='Este encuentro no tiene un identificador ESPN asociado. Regresa a la cartelera y selecciónalo desde ANALIZAR.';return;}const db=getDb();if(!db?.from){body.textContent='No hay conexión con Supabase para consultar el historial.';return;}body.textContent='Consultando capturas guardadas…';try{const {data,error}=await db.from('nba_p23_market_snapshots').select('event_id,home_team,away_team,projected_home,projected_away,projected_total,opening_line,opening_over_odds,opening_under_odds,current_line,current_over_odds,current_under_odds,source,captured_at').eq('event_id',ctx.eventId).order('captured_at',{ascending:false}).limit(30);if(error)throw error;const rows=(data||[]).filter(r=>norm(r.home_team)===norm(ctx.home)&&norm(r.away_team)===norm(ctx.away));if(!rows.length){body.textContent='Todavía no hay capturas registradas para este partido. No se mostrarán cuotas de otros encuentros.';return;}const f=v=>v==null?'—':String(v);body.innerHTML=rows.map((r,i)=>`<div class="p23-v42-cut"><b>${i===0?'ÚLTIMA CAPTURA':'CAPTURA '+(i+1)}</b> · ${new Date(r.captured_at).toLocaleString('es-MX')}<br>Proyección guardada: ${f(r.projected_away)} – ${f(r.projected_home)} · Total ${f(r.projected_total)}<br>Apertura ${f(r.opening_line)} (O ${f(r.opening_over_odds)} / U ${f(r.opening_under_odds)})<br><strong>Actual ${f(r.current_line)} (O ${f(r.current_over_odds)} / U ${f(r.current_under_odds)})</strong><br><small>Fuente: ${f(r.source||'Manual')}</small></div>`).join('');}catch(e){console.warn('P23 V42 market history:',e);body.textContent='No se pudo leer el historial de mercado. Verifica permisos de lectura de nba_p23_market_snapshots.';}}
+ function safe(v){return v==null||v===''?'—':String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function render(body,rows,ctx,mode){
+  const f=safe,when=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?f(v):d.toLocaleString('es-MX')};
+  const warning=mode==='id'?'':'<p style="color:#e8c77c">Aviso: se encontraron capturas por los nombres de los equipos, pero el ID ESPN guardado no coincide con el de la cartelera actual. Se muestran para revisión, sin modificar los registros.</p>';
+  body.innerHTML=warning+rows.map((r,i)=>`<div class="p23-v42-cut"><b>${i===0?'ÚLTIMA CAPTURA':'CAPTURA '+(i+1)}</b> · ${when(r.captured_at)}<br><small>ID guardado: ${f(r.event_id)} · ${f(r.away_team)} @ ${f(r.home_team)}</small><br>Proyección guardada: ${f(r.projected_away)} – ${f(r.projected_home)} · Total ${f(r.projected_total)}<br>Apertura ${f(r.opening_line)} (O ${f(r.opening_over_odds)} / U ${f(r.opening_under_odds)})<br><strong>Actual ${f(r.current_line)} (O ${f(r.current_over_odds)} / U ${f(r.current_under_odds)})</strong><br><small>Fuente: ${f(r.source||'Manual')}</small></div>`).join('');
+ }
+ async function loadMarket(){
+  const ctx=window.P23ActiveMatchContext,el=panel();if(!el)return;
+  const body=el.querySelector('.p23-v42-market-body');if(!body)return;
+  if(!ctx?.eventId){body.textContent='No llegó el ID ESPN a la selección. Regresa a la cartelera y pulsa ANALIZAR en el partido.';return;}
+  let client=db();
+  for(let i=0;(!client||!client.from)&&i<20;i++){await new Promise(r=>setTimeout(r,250));client=db();}
+  if(!client?.from){body.textContent='CONEXIÓN NO DISPONIBLE: no se encontró el cliente de Supabase después de esperar 5 segundos.';return;}
+  body.textContent=`Consultando Supabase · ESPN ID ${ctx.eventId}…`;
+  try{
+   // select('*') evita que una columna opcional ausente impida leer capturas históricas.
+   const byId=await client.from('nba_p23_market_snapshots').select('*').eq('event_id',String(ctx.eventId)).order('captured_at',{ascending:false}).limit(50);
+   if(byId.error)throw byId.error;
+   let rows=byId.data||[],mode='id';
+   if(!rows.length){
+    // Compatibilidad con capturas antiguas: buscar por ambos nombres, nunca por un solo equipo.
+    const byTeams=await client.from('nba_p23_market_snapshots').select('*').eq('home_team',ctx.home).eq('away_team',ctx.away).order('captured_at',{ascending:false}).limit(50);
+    if(byTeams.error)throw byTeams.error;
+    rows=byTeams.data||[];mode='teams';
+   }
+   if(!rows.length){body.innerHTML=`<strong>No se encontraron capturas.</strong><br>Consulta completada correctamente. ID ESPN: ${safe(ctx.eventId)}. Partido: ${safe(ctx.away)} @ ${safe(ctx.home)}.<br><small>Si las capturas existen con otro ID o con variantes de nombre, esta consulta todavía no las ha localizado. No se ha borrado ni cambiado ningún registro.</small>`;return;}
+   render(body,rows,ctx,mode);
+   console.info('[P23 market diagnostic]',{eventId:ctx.eventId,home:ctx.home,away:ctx.away,mode,count:rows.length,dbRows:rows});
+  }catch(e){
+   console.error('[P23 market read error]',e);
+   const msg=e?.message||e?.details||String(e);
+   body.innerHTML=`<strong>ERROR AL LEER SUPABASE</strong><br>${safe(msg)}<br><small>Revisa permisos SELECT (RLS), nombre de tabla y columnas. El diagnóstico completo quedó en la consola del navegador.</small>`;
+  }
+ }
  window.P23V42LoadMarket=loadMarket;
- const originalReady=window.P23QuantumValueModelReady;
- window.P23QuantumValueModelReady=function(snapshot){if(typeof originalReady==='function')originalReady(snapshot);const ctx=window.P23ActiveMatchContext;if(ctx&&snapshot&&norm(snapshot.homeName)===norm(ctx.home)&&norm(snapshot.awayName)===norm(ctx.away)){window.P23MatchProjectionCache=window.P23MatchProjectionCache||new Map();window.P23MatchProjectionCache.set(norm(ctx.home)+'|'+norm(ctx.away),snapshot);}}
- const oldSlate=window.P23RefreshMarketMatchOptions;
- const refresh=()=>{if(typeof oldSlate==='function')oldSlate();};
- const mo=new MutationObserver(()=>{panel();refresh();});if(document.body)mo.observe(document.body,{childList:true,subtree:true});
+ window.P23LoadMarketForActiveMatch=loadMarket;
+ // Captura la selección ESPN antes de que otros wrappers internos procesen el análisis.
+ const prior=window.P23OpenMatchAnalysis;
+ if(typeof prior==='function'&&!prior.__p23v46Context){
+  const wrapped=function(home,away,eventId='',gameDate=''){
+   window.P23ActiveMatchContext={eventId:String(eventId||''),gameDate:String(gameDate||''),home:String(home||''),away:String(away||''),matchKey:[String(gameDate||''),String(eventId||''),norm(home),norm(away)].join('|')};
+   window.P23V42ActiveEventId=String(eventId||'');
+   const result=prior.apply(this,arguments);
+   Promise.resolve(result).finally(()=>setTimeout(loadMarket,300));
+   return result;
+  };
+  wrapped.__p23v46Context=true;window.P23OpenMatchAnalysis=wrapped;
+ }
+ // Si el contexto ya está activo cuando termina de cargar Supabase, vuelve a intentar la lectura.
+ let attempts=0;const readyTimer=setInterval(()=>{attempts++;if(window.P23ActiveMatchContext?.eventId&&db()?.from){clearInterval(readyTimer);loadMarket();}else if(attempts>=40)clearInterval(readyTimer);},250);
 })();
 </script>
 </body>
