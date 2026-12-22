@@ -3583,6 +3583,144 @@ hr{border-color:rgba(198,207,216,.14)!important}#expTotalScore{color:#e0a16d!imp
 @media(max-width:640px){.p23-nba-mark{width:46px!important;height:62px!important}.p23-team-select-wrap{min-height:60px!important}.p23-team-select-wrap>img{width:44px!important;height:44px!important;flex-basis:44px!important}.p23-picker-trigger img,.p23-picker-option img{width:36px;height:36px;flex-basis:36px}.p23-picker-trigger .p23-picker-name{font-size:13px}}
 </style>
 
+<style id="p23-no-flash-critical">
+html{background:#030b1d!important}body{opacity:0!important;transition:opacity .12s ease-out!important}body.p23-ready{opacity:1!important}
+</style>
+
+
+
+
+
+<style id="p23-refined-top-navigation">
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap');
+
+/* Global responsive baseline */
+html, body {
+  width:100%!important; max-width:100%!important; overflow-x:hidden!important;
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+  -webkit-font-smoothing:antialiased!important; text-rendering:optimizeLegibility!important;
+}
+body { padding-bottom:0!important; }
+
+/* Minimal top strip: no oversized brand/title; navigation appears once, above content */
+body > header {
+  display:block!important; position:sticky!important; top:0!important; z-index:100!important;
+  width:100%!important; max-width:none!important; min-height:0!important;
+  padding:0!important; margin:0!important;
+  background:rgba(4,12,29,.96)!important; border-bottom:1px solid rgba(151,174,207,.13)!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.16)!important; backdrop-filter:blur(14px)!important;
+}
+body > header > div {
+  box-sizing:border-box!important; display:flex!important; flex-flow:row nowrap!important;
+  align-items:center!important; justify-content:center!important;
+  width:100%!important; max-width:900px!important; min-height:54px!important; height:auto!important;
+  margin:0 auto!important; padding:5px 14px!important; gap:0!important;
+}
+body > header .p23-header-brand { display:none!important; }
+#p23TopNav {
+  display:flex!important; flex-flow:row nowrap!important; align-items:center!important;
+  justify-content:center!important; gap:clamp(18px,5vw,42px)!important;
+  width:auto!important; max-width:100%!important; min-width:0!important;
+  margin:0 auto!important; padding:0!important; overflow:visible!important;
+  border:0!important; border-radius:0!important; background:transparent!important;
+}
+#p23TopNav button {
+  position:relative!important; display:block!important; flex:0 1 auto!important;
+  width:auto!important; min-width:0!important; max-width:none!important;
+  margin:0!important; padding:12px 2px 13px!important;
+  border:0!important; border-radius:0!important; background:transparent!important;
+  box-shadow:none!important; color:#91a0b8!important;
+  font-family:'Inter',sans-serif!important; font-size:10px!important;
+  font-weight:600!important; letter-spacing:.09em!important; line-height:1!important;
+  white-space:nowrap!important; transition:color .18s ease!important;
+}
+#p23TopNav button.active { color:#e4c477!important; background:transparent!important; box-shadow:none!important; }
+#p23TopNav button.active:after {
+  content:""!important; position:absolute!important; left:0!important; right:0!important;
+  bottom:5px!important; height:2px!important; border-radius:2px!important; background:#d5b56e!important;
+}
+/* One navigation only: remove the duplicate fixed bottom bar */
+#p23Bottom { display:none!important; }
+
+/* Cleaner, lighter hierarchy and less bulky cards/text */
+#p23Home, #p23Calculator, #p23History {
+  width:100%!important; max-width:900px!important; box-sizing:border-box!important;
+  margin-left:auto!important; margin-right:auto!important;
+  padding-left:clamp(14px,3.5vw,26px)!important;
+  padding-right:clamp(14px,3.5vw,26px)!important;
+}
+#p23Hero { padding:clamp(25px,5vw,42px) 2px 16px!important; }
+#p23Hero h2 {
+  font-family:'Inter',sans-serif!important; font-size:clamp(22px,5.2vw,31px)!important;
+  font-weight:600!important; line-height:1.28!important; letter-spacing:-.8px!important;
+  color:#f2f5fb!important; margin:0!important;
+}
+#p23Hero h2 span { color:#d9b768!important; font-weight:600!important; }
+#p23Hero p {
+  font-family:'Inter',sans-serif!important; font-size:12px!important;
+  font-weight:400!important; line-height:1.5!important; letter-spacing:.01em!important;
+  color:#98a8c0!important; margin:11px 0 0!important;
+}
+#p23DayLine {
+  font-family:'Inter',sans-serif!important; font-size:11px!important;
+  font-weight:600!important; letter-spacing:.07em!important;
+  margin:19px 0 12px!important; gap:8px!important;
+}
+#p23DayLine small {
+  font-family:'Inter',sans-serif!important; font-size:10px!important;
+  font-weight:500!important; padding:6px 9px!important; border-radius:8px!important;
+}
+#p23GameList { gap:10px!important; }
+#p23GameList > * { font-family:'Inter',sans-serif!important; }
+#p23GameList button, #p23GameList .p23-analyze {
+  font-family:'Inter',sans-serif!important; font-size:11px!important;
+  font-weight:600!important; letter-spacing:.02em!important;
+  border-radius:9px!important; box-shadow:none!important;
+}
+#p23SlateStatus {
+  font-family:'Inter',sans-serif!important; font-size:10px!important;
+  font-weight:400!important; letter-spacing:.01em!important;
+  color:#8fa0b8!important; margin:17px 0 24px!important;
+}
+/* Prevent narrow-screen clipping and oversized controls */
+@media(max-width:420px) {
+  body > header > div { min-height:50px!important; padding:4px 9px!important; }
+  #p23TopNav { gap:clamp(14px,5vw,22px)!important; }
+  #p23TopNav button { font-size:9px!important; letter-spacing:.07em!important; padding:11px 1px 12px!important; }
+  #p23Home, #p23Calculator, #p23History { padding-left:13px!important; padding-right:13px!important; }
+  #p23Hero { padding-top:24px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #p23TopNav button { transition:none!important; }
+}
+</style>
+<style id="p23-reference-redesign">
+:root{--p23-night:#030b1d;--p23-panel:#0b1830;--p23-panel2:#101f39;--p23-border:#243653;--p23-gold:#dfb75f;--p23-muted:#9aaac2}
+html,body{background:var(--p23-night)!important;color:#f3f5fa!important;font-family:Inter,Arial,sans-serif!important}
+body>header{position:sticky!important;top:0!important;z-index:100!important;background:rgba(3,10,26,.97)!important;border-bottom:1px solid #172641!important;backdrop-filter:blur(16px)!important}
+body>header>div{max-width:1180px!important;min-height:78px!important;padding:9px clamp(14px,3vw,30px)!important;display:flex!important;justify-content:space-between!important;gap:22px!important}
+body>header .p23-header-brand{display:flex!important;align-items:center!important;gap:10px!important;flex:none!important}
+.p23-nba-mark{display:none!important}.p23-brand-kicker,.p23-brand-mark,.p23-brand-tagline{display:none!important}
+.p23-brand-title{font-size:clamp(16px,2vw,22px)!important;font-weight:800!important;letter-spacing:-.6px!important;color:#f3f5fa!important}
+.p23-brand-23 b{color:var(--p23-gold)!important}
+#p23TopNav{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;margin:0!important;padding:5px!important;border:1px solid #1e304c!important;border-radius:12px!important;background:#0a1730!important}
+#p23TopNav button{font-size:11px!important;font-weight:700!important;letter-spacing:.07em!important;padding:11px clamp(12px,2vw,25px)!important;border:0!important;border-radius:8px!important;color:#91a2bd!important;background:transparent!important;white-space:nowrap!important}
+#p23TopNav button.active{color:#101a2c!important;background:linear-gradient(110deg,#c99c4d,#ebca7d)!important;box-shadow:0 2px 9px #0004!important}
+#p23Bottom{display:none!important}body{padding-bottom:0!important}
+#p23Home,#p23Calculator,#p23History{max-width:1180px!important;margin:0 auto!important;padding:clamp(20px,4vw,42px) clamp(14px,3vw,30px) 42px!important;box-sizing:border-box!important}
+#p23Hero{padding:18px 2px 20px!important}#p23Hero h2{font-size:clamp(25px,4vw,36px)!important;line-height:1.18!important;font-weight:750!important;letter-spacing:-1.2px!important;color:#f4f6fb!important}#p23Hero h2 span{color:var(--p23-gold)!important}#p23Hero p{font-size:13px!important;color:#9cabc2!important;margin-top:12px!important}
+#p23DayLine{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#c4cedd!important;margin:22px 0 13px!important;font-size:12px!important}#p23DayLine small{border:1px solid #263955!important;background:#0d1a32!important;color:#c1cada!important;border-radius:9px!important;padding:7px 10px!important}
+#p23GameList{display:grid!important;gap:10px!important}.p23-game{background:linear-gradient(120deg,#0c1a32,#0a162b)!important;border:1px solid #20334f!important;border-radius:14px!important;box-shadow:0 5px 16px #0002!important;min-height:110px!important;padding:13px 15px!important}.p23-game-time{color:#f0f3f8!important;font-size:17px!important}.p23-matchline{font-size:clamp(15px,2vw,20px)!important}.p23-analyze,.p23-about-cta{background:linear-gradient(110deg,#c99b49,#edc875)!important;color:#101827!important;border:0!important;border-radius:9px!important;font-weight:800!important;letter-spacing:.04em!important}
+#p23About{margin-top:42px!important;max-width:900px!important}.p23-about-kicker{color:var(--p23-gold)!important;letter-spacing:.2em!important;font-size:10px!important}.p23-about-visual{background:linear-gradient(135deg,#101d32,#070f20)!important;border:1px solid #243550!important;border-radius:18px!important}.p23-about-values article{background:linear-gradient(145deg,#111f37,#0a162a)!important;border:1px solid #233550!important;border-radius:14px!important}
+#p23Calculator{max-width:900px!important}#p23Calculator main{max-width:none!important}.qva-shell{background:linear-gradient(145deg,#0b1830,#071326)!important;border:1px solid #233653!important;border-radius:17px!important;box-shadow:none!important}.qva-title{font-size:clamp(18px,3vw,25px)!important;letter-spacing:-.5px!important}.qva-input-panel,.qva-model-strip>div{background:#0d1b33!important;border:1px solid #263954!important;border-radius:12px!important}.qva-status,.qva-tag{border-radius:8px!important}
+#p23History{max-width:900px!important;padding-top:30px!important}#p23History .p23h-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}#p23History h2{font-size:clamp(28px,4vw,36px)!important;font-weight:850!important;letter-spacing:-1px!important;margin:0!important;color:#f4f6fb!important}#p23History .p23h-heading p{font-size:13px;color:#9baac1;margin:5px 0 0}#p23History .p23h-heading i{display:block;width:36px;height:3px;background:var(--p23-gold);border-radius:3px;margin-top:11px}.p23h-filter{border:1px solid #263954;background:#0b172c;border-radius:9px;padding:8px 10px;color:#b8c4d6;font-size:12px}.p23h-filter select{background:transparent;color:#e8edf5;border:0;outline:0}.p23h-filter option{background:#0b172c}
+.p23h-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}.p23h-stats article{position:relative;min-height:122px;padding:13px;background:linear-gradient(145deg,#111f38,#0a162b);border:1px solid #263853;border-radius:13px}.p23h-stats article>span{display:block;color:var(--p23-gold);font-size:20px}.p23h-stats small{display:block;color:#b8c3d3;font-size:11px;margin-top:7px}.p23h-stats strong{display:block;font-size:25px;color:#f5f6fa;margin-top:3px}.p23h-meter{height:5px;background:#2a3a54;border-radius:5px;margin-top:9px;overflow:hidden}.p23h-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d2ab60,#e8c77a)}.p23h-ring{position:absolute;right:14px;bottom:18px;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--p23-gold) var(--pct,0%),#34445e 0)}.p23h-ring:after{content:'';position:absolute;inset:7px;background:#101e37;border-radius:50%}
+.p23h-card{background:linear-gradient(145deg,#0e1c34,#081429);border:1px solid #243650;border-radius:13px;margin:10px 0;overflow:hidden;position:relative}.p23h-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#20b77a}.p23h-card.loss:before{background:#dc5662}.p23h-cardtop{display:grid;grid-template-columns:48px 1fr 58px;gap:9px;align-items:center;padding:12px}.p23h-cardtop time{font-size:9px;text-align:center;color:#b6c2d3;background:#14243d;border-radius:8px;padding:7px 2px}.p23h-match{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0}.p23h-match b{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p23h-match strong{font-size:clamp(15px,2.3vw,20px);white-space:nowrap}.p23h-result{text-align:center;color:#27c985;font-size:10px;font-weight:800}.p23h-card.loss .p23h-result{color:#e3636c}.p23h-cardfoot{border-top:1px solid #20304a;margin:0 11px;padding:9px 2px 11px;display:flex;justify-content:space-between;gap:8px;color:#aab8cb;font-size:10px}.p23h-cardfoot b{color:#eef2f8}.p23h-value{align-self:center;border:1px solid #79643d;border-radius:8px;padding:5px 9px;color:#e5c27b;white-space:nowrap}.p23h-empty{border:1px dashed #33445e;border-radius:13px;padding:25px 16px;text-align:center;color:#a4b1c5;background:#0a172c;font-size:12px}.p23h-more{display:block;margin:18px auto;background:transparent;color:#aebbd0;border:0;font-size:12px}
+.compliance-footer,.site-footer{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important}
+@media(max-width:600px){body>header>div{min-height:70px!important;padding:8px 12px!important;gap:8px!important}.p23-brand-title{font-size:15px!important}#p23TopNav{gap:2px!important;padding:4px!important}#p23TopNav button{font-size:9px!important;padding:10px 11px!important;letter-spacing:.03em!important}#p23Home,#p23Calculator,#p23History{padding:23px 13px 32px!important}#p23Hero{padding-top:15px!important}.p23-game{grid-template-columns:48px minmax(0,1fr) 82px!important;gap:7px!important;padding:10px!important}.p23-matchline{font-size:14px!important}.p23-matchline img{width:24px!important;height:24px!important}.p23-analyze{font-size:9px!important;padding:9px 5px!important}.p23h-stats{gap:6px}.p23h-stats article{padding:9px;min-height:110px}.p23h-stats strong{font-size:21px}.p23h-ring{width:42px;height:42px;right:9px;bottom:13px}.p23h-cardtop{grid-template-columns:43px minmax(0,1fr) 44px;gap:5px;padding:10px 8px}.p23h-match{gap:5px}.p23h-match b{font-size:9px}.p23h-match strong{font-size:15px}.p23h-cardfoot{font-size:9px}}
+@media(max-width:360px){#p23TopNav button{padding:9px 7px!important;font-size:8px!important}.p23-brand-title{font-size:13px!important}}
+</style>
+<meta name="p23-build" content="v5-auto-fixture-analysis"><!-- P23 V5: auto fixture-to-analysis bridge -->
 </head>
 <body class="min-h-screen pb-12">
 
@@ -4135,6 +4273,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                 const supabaseReady = window.supabase && SUPABASE_URL.startsWith('https://') &&
                                     SUPABASE_ANON_KEY !== 'PEGA_AQUI_TU_SUPABASE_ANON_KEY';
                                 const supabaseClient = supabaseReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+                                window.supabaseClient = supabaseClient;
 
 
                                 // Cuotas públicas: se leen de Supabase para que los cambios del panel se vean en todos los dispositivos.
@@ -4478,7 +4617,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                     }
                                     status.textContent = 'Consultando estadísticas de ' + teamName + '…';
                                     status.classList.remove('hidden');
-                                    const { data, error } = await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
+                                    const cachedTeam = window.P23TeamStatsCache && window.P23TeamStatsCache.get(String(teamName).trim().toLowerCase().replace(/\s+/g, ' '));
+                                    const { data: queriedTeam, error } = cachedTeam ? { data: cachedTeam, error: null } : await supabaseClient.from(NBA_TABLE).select('*').eq('team_name', teamName).maybeSingle();
+                                    const data = queriedTeam;
                                     if (error) {
                                         status.textContent = 'No se pudieron consultar los datos: ' + error.message;
                                         return;
@@ -4642,11 +4783,18 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                         document.getElementById('quota2').textContent = `Cuota: ${(1 / data.awayWin).toFixed(2)}`;
                                         renderOverUnderLines(data.totalDistribution, data.expectedHome + data.expectedAway);
                                         renderMarginChart(data.marginBins, homeName, awayName);
+                                        if (typeof window.P23UpdateAnalysis === 'function' && window.P23QuantumModelSnapshot) {
+                                            window.P23UpdateAnalysis(window.P23QuantumModelSnapshot);
+                                        }
                                     } catch (err) {
                                         document.getElementById('prob1').textContent = '🔒';
                                         document.getElementById('probX').textContent = '🔒';
                                         document.getElementById('prob2').textContent = '🔒';
-                                        if (host) host.innerHTML = '<div class="p23-ou-empty">🔒 ' + String(err.message || 'Acceso VIP requerido.') + '</div>';
+                                        if (host) host.innerHTML = '<div class="p23-ou-empty">Mercados VIP no disponibles: ' + String(err.message || 'servicio no disponible.') + '</div>';
+                                        if (typeof window.P23UpdateAnalysis === 'function') {
+                                            const h = Number(document.getElementById('expHomeScore')?.textContent), a = Number(document.getElementById('expAwayScore')?.textContent);
+                                            if (Number.isFinite(h) && Number.isFinite(a) && h > 0 && a > 0) window.P23UpdateAnalysis({homeName,awayName,expectedHome:h,expectedAway:a,expectedTotal:h+a});
+                                        }
                                         console.warn('NBA VIP:', err);
                                     }
                                 }
@@ -5495,7 +5643,146 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
 })();
 </script>
 
-</body>
+
+<style id="p23-final-mobile-interface">
+:root{--p23-bg:#030b1d;--p23-panel:#0b1932;--p23-panel2:#101f3b;--p23-gold:#d5ad5c;--p23-gold2:#f0c976;--p23-muted:#96a5bf;--p23-border:#203454}
+html,body{background:var(--p23-bg)!important;color:#f5f7fc!important}
+body{font-family:Inter,Arial,sans-serif!important;min-height:100vh;padding-bottom:82px!important}
+body>header{background:#030b1df5!important;border-bottom:1px solid #172844!important;position:sticky!important;top:0;z-index:80;backdrop-filter:blur(16px)}
+body>header>div{max-width:900px!important;padding:12px 18px!important;min-height:70px;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important}
+.p23-header-brand{display:flex!important;align-items:center!important;gap:10px!important}
+.p23-nba-mark{display:none!important}
+.p23-brand-copy{display:flex;align-items:center;gap:0}
+.p23-brand-kicker,.p23-brand-tagline,.p23-brand-mark{display:none!important}
+.p23-brand-title{font-size:23px!important;line-height:1!important;letter-spacing:-.7px!important;margin:0!important;color:#fff!important;font-weight:850!important}
+.p23-brand-title:before{content:"🏀";font-size:26px;margin-right:8px;color:var(--p23-gold)}
+.p23-brand-title b{color:var(--p23-gold)!important}
+#p23TopNav{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 14px 9px;background:#030b1d;border-bottom:1px solid #172844}
+#p23TopNav button{border:0!important;border-radius:10px!important;background:#0b1932!important;color:#93a2bc!important;padding:11px 5px!important;font-size:11px!important;font-weight:800!important;letter-spacing:.7px}
+#p23TopNav button.active{background:#132746!important;color:#f0c976!important;box-shadow:inset 0 -3px 0 var(--p23-gold)}
+#nbaFeaturedSection{display:none!important}
+#p23Home,#p23Calculator,#p23History{max-width:900px;margin:0 auto;padding:0 16px 24px}
+#p23Home[hidden],#p23Calculator[hidden],#p23History[hidden]{display:none!important}
+#p23Hero{padding:28px 2px 22px;position:relative}
+#p23Hero h2{font-size:clamp(27px,5vw,38px);line-height:1.22;letter-spacing:-.8px;font-weight:750;color:#f5f7fc;margin:0}
+#p23Hero h2 span{color:var(--p23-gold)}
+#p23Hero p{color:#a5b3c9;font-style:italic;font-size:14px;margin:12px 0 0}
+#p23DayLine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 13px;color:#e7eaf2;font-size:13px;font-weight:800;letter-spacing:1.1px}
+#p23DayLine small{font-size:11px;letter-spacing:0;color:#9aa9c1;border:1px solid #253a5c;padding:8px 11px;border-radius:10px;white-space:nowrap}
+#p23GameList{display:grid;grid-template-columns:1fr;gap:11px}
+.p23-game{display:grid;grid-template-columns:68px minmax(0,1fr) 132px;align-items:center;gap:12px;min-height:126px;padding:13px 14px;background:linear-gradient(135deg,#0d1e3b,#0a1730);border:1px solid #20385e;border-radius:16px;box-shadow:0 7px 18px #0002}
+.p23-game-time{height:100%;border-right:1px solid #2a4266;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4f6fb;font-size:19px;font-weight:800}
+.p23-game-time small{font-size:11px;color:#9baac2;font-weight:500;margin-top:2px}
+.p23-match{min-width:0}
+.p23-matchline{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:clamp(15px,2.4vw,21px);font-weight:800}
+.p23-matchline img{width:32px;height:32px;object-fit:contain;flex:none}
+.p23-matchline .at{color:#93a3bc;font-weight:500}
+.p23-records{font-size:12px;color:#a8b5ca;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p23-game-value{font-size:11px;color:#b9c5d8;margin-top:8px;display:flex;align-items:center;gap:7px}
+.p23-value-chip{color:#36d48a;background:#073c31;border-radius:7px;padding:5px 8px;font-weight:800}
+.p23-analyze{border:0!important;border-radius:10px!important;background:linear-gradient(110deg,#d0a34d,#f0c66c)!important;color:#111827!important;padding:13px 8px!important;font-weight:900!important;font-size:12px!important;white-space:nowrap}
+.p23-analyze:after{content:" ›";font-size:17px;margin-left:5px}
+#p23SlateStatus{font-size:11px;color:#91a0b8;text-align:center;margin:17px 0 4px}
+#p23SlateStatus strong{color:var(--p23-gold)}
+#p23Calculator{padding-top:16px}
+#p23Calculator>main{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+#p23Calculator #nbaInternalInputs{display:none!important}
+#p23Calculator #nbaVipAccess{margin:0 0 15px!important}
+#p23Calculator #nbaMainDashboard{display:block!important}
+#p23Calculator #nbaMainDashboard>div{background:linear-gradient(145deg,#0e1d37,#09152a)!important;border:1px solid #203452!important;border-radius:16px!important}
+#p23Calculator #nbaMainDashboard .text-amber-400{color:var(--p23-gold)!important}
+#p23Calculator #nbaMainDashboard button{border-radius:10px}
+#p23History{padding-top:23px}
+#p23History h2{font-size:30px;font-weight:850;letter-spacing:-.7px}
+#p23History .sub{color:#99a8bf;font-size:13px;margin-top:4px}
+.p23-history-note{margin-top:20px;border:1px dashed #2b4163;border-radius:14px;padding:22px;text-align:center;color:#9aa9c0;font-size:13px;line-height:1.6}
+#p23Bottom{position:fixed;z-index:99;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#040d20f5;border-top:1px solid #20314e;backdrop-filter:blur(15px)}
+#p23Bottom button{border:0!important;background:transparent!important;color:#8998b1!important;font-size:10px!important;padding:3px!important;display:flex;flex-direction:column;align-items:center;gap:3px}
+#p23Bottom button span{font-size:19px}
+#p23Bottom button.active{color:var(--p23-gold)!important}
+@media(max-width:560px){body>header>div{padding:10px 15px!important;min-height:64px}#p23TopNav{padding:6px 12px 8px}#p23Hero{padding-top:25px}#p23DayLine{margin-top:20px}.p23-game{grid-template-columns:56px minmax(0,1fr);gap:10px;min-height:118px;padding:12px}.p23-game-time{grid-row:1/3;font-size:18px}.p23-match{grid-column:2}.p23-analyze{grid-column:2;justify-self:start;padding:9px 18px!important}.p23-matchline img{width:29px;height:29px}.p23-records{font-size:11px}}
+@media(min-width:561px){#p23Home,#p23Calculator,#p23History{padding-left:22px;padding-right:22px}}
+</style>
+
+
+
+<script id="p23-functional-screens">
+(function(){
+ const $=id=>document.getElementById(id);
+ const fullNames={"ATL":"Atlanta Hawks","BOS":"Boston Celtics","BKN":"Brooklyn Nets","CHA":"Charlotte Hornets","CHI":"Chicago Bulls","CLE":"Cleveland Cavaliers","DAL":"Dallas Mavericks","DEN":"Denver Nuggets","DET":"Detroit Pistons","GS":"Golden State Warriors","GSW":"Golden State Warriors","HOU":"Houston Rockets","IND":"Indiana Pacers","LAC":"Los Angeles Clippers","LAL":"Los Angeles Lakers","MEM":"Memphis Grizzlies","MIA":"Miami Heat","MIL":"Milwaukee Bucks","MIN":"Minnesota Timberwolves","NOP":"New Orleans Pelicans","NY":"New York Knicks","NYK":"New York Knicks","OKC":"Oklahoma City Thunder","ORL":"Orlando Magic","PHI":"Philadelphia 76ers","PHX":"Phoenix Suns","POR":"Portland Trail Blazers","SAC":"Sacramento Kings","SAS":"San Antonio Spurs","SA":"San Antonio Spurs","TOR":"Toronto Raptors","UTA":"Utah Jazz","WAS":"Washington Wizards"};
+ const logoFile={"Atlanta Hawks":"atlanta-hawks-logo-footylogos.png","Boston Celtics":"boston-celtics-logo-footylogos (1).png","Brooklyn Nets":"brooklyn-nets-logo-footylogos.png","Charlotte Hornets":"charlotte-hornets-logo-footylogos.png","Chicago Bulls":"chicago-bulls-logo-footylogos.png","Cleveland Cavaliers":"cleveland-cavaliers-logo-footylogos.png","Dallas Mavericks":"dallas-mavericks-logo-footylogos (1).png","Denver Nuggets":"denver-nuggets-logo-footylogos (1).png","Detroit Pistons":"detroit-pistons-logo-footylogos.png","Golden State Warriors":"golden-state-warriors-logo-footylogos.png","Houston Rockets":"houston-rockets-logo-footylogos.png","Indiana Pacers":"indiana-pacers-logo-footylogos.png","Los Angeles Clippers":"los-angeles-clippers-logo-footylogos.png","Los Angeles Lakers":"los-angeles-lakers-logo-footylogos.png","Memphis Grizzlies":"memphis-grizzlies-logo-footylogos.png","Miami Heat":"miami-heat-logo-footylogos.png","Milwaukee Bucks":"milwaukee-bucks-logo-footylogos.png","Minnesota Timberwolves":"minnesota-timberwolves-logo-footylogos.png","New Orleans Pelicans":"new-orleans-pelicans-logo-footylogos.png","New York Knicks":"new-york-knicks-logo-footylogos.png","Oklahoma City Thunder":"oklahoma-city-thunder-logo-footylogos.png","Orlando Magic":"orlando-magic-logo-footylogos.png","Philadelphia 76ers":"philadelphia-76ers-logo-footylogos.png","Phoenix Suns":"phoenix-suns-logo-footylogos.png","Portland Trail Blazers":"portland-trail-blazers-logo-footylogos.png","Sacramento Kings":"sacramento-kings-logo-footylogos.png","San Antonio Spurs":"san-antonio-spurs-logo-footylogos.png","Toronto Raptors":"toronto-raptors-logo-footylogos.png","Utah Jazz":"utah-jazz-logo-footylogos.png","Washington Wizards":"washington-wizards-logo-footylogos.png"};
+ function localDate(d){return new Intl.DateTimeFormat('es-MX',{timeZone:'America/Monterrey',weekday:'long',day:'2-digit',month:'short'}).format(d).replace('.','').toUpperCase()}
+ function localTime(d){return new Intl.DateTimeFormat('es-MX',{timeZone:'America/Monterrey',hour:'numeric',minute:'2-digit',hour12:true}).format(d)}
+ function showScreen(s){if(s==='login'){s='calc';setTimeout(()=>{const target=$('nbaVipAccess')||$('nbaVipLogin')||$('nbaVipEmail');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});},120)}$('p23Home').hidden=s!=='home';$('p23Calculator').hidden=s!=='calc';$('p23History').hidden=s!=='history';document.querySelectorAll('#p23Bottom button').forEach(b=>b.classList.toggle('active',b.dataset.screen===s||(b.dataset.screen==='login'&&s==='calc')));document.querySelectorAll('#p23TopNav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===s));if(s==='history')loadP23History();if(s!=='login'){const screen=$(s==='home'?'p23Home':s==='calc'?'p23Calculator':'p23History');if(screen)screen.scrollTop=0;window.scrollTo({top:0,behavior:'smooth'})}}
+ async function loadP23History(){
+  const host=$('p23HistoryCards');if(!host||host.dataset.loaded==='1')return;
+  host.textContent='Consultando historial registrado…';
+  try{
+   const client=window.supabaseClient||window.supabase;
+   if(!client||!client.from)throw new Error('Cliente Supabase no disponible');
+   const {data,error}=await client.from('nba_p23_predictions').select('*').not('actual_home','is',null).not('actual_away','is',null).order('game_date',{ascending:false}).limit(100);
+   if(error)throw error;host.dataset.loaded='1';const rows=data||[];
+   if(!rows.length){host.className='p23h-empty';host.textContent='Aún no hay partidos con proyección y marcador real registrados en nba_p23_predictions.';return}
+   const pick=r=>{const ph=Number(r.projected_home),pa=Number(r.projected_away),ah=Number(r.actual_home),aa=Number(r.actual_away);if(![ph,pa,ah,aa].every(Number.isFinite)||ph===pa||ah===aa)return null;return (ph>pa)===(ah>aa)};
+   const wins=rows.filter(r=>pick(r)===true).length,losses=rows.filter(r=>pick(r)===false).length,decided=wins+losses,pct=decided?Math.round(wins/decided*100):0;
+   $('p23WeekStat').textContent=wins+'-'+losses;$('p23YesterdayStat').textContent='—';$('p23AccuracyStat').textContent=pct+'%';$('p23AccuracyRing').style.setProperty('--pct',pct+'%');
+   const render=()=>{const f=$('p23HistoryFilter').value;const filtered=rows.filter(r=>f==='all'||(f==='win'?pick(r)===true:pick(r)===false));host.innerHTML=filtered.map(r=>{const ok=pick(r),date=new Date(r.game_date||r.created_at),home=r.home_team||'LOCAL',away=r.away_team||'VISITA';return `<article class="p23h-card ${ok?'win':'loss'}"><div class="p23h-cardtop"><time>${isNaN(date)?'NBA':date.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}</time><div class="p23h-match"><b>${home}</b><strong>${r.actual_home} – ${r.actual_away}</strong><b>${away}</b></div><span class="p23h-result">${ok===null?'—':ok?'✓ WIN':'× LOSS'}</span></div><div class="p23h-cardfoot"><span>Proyección<br><b>${Number(r.projected_home).toFixed(1)} – ${Number(r.projected_away).toFixed(1)}</b></span><span>Marcador real<br><b>${r.actual_home} – ${r.actual_away}</b></span><span>Desviación total<br><b>${(Number(r.actual_home)+Number(r.actual_away)-Number(r.projected_total)).toFixed(1)} pts</b></span></div></article>`}).join('')||'No hay registros para este filtro.'};
+   render();$('p23HistoryFilter').addEventListener('change',render,{once:false});
+  }catch(e){host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Verifica que exista nba_p23_predictions y que Supabase permita su lectura.';console.warn('P23 history:',e)}
+ }
+ function buildShell(){
+  const header=document.querySelector('body>header'),main=document.querySelector('body>main'),featured=$('nbaFeaturedSection');
+  if(!header||!main||$('p23TopNav'))return;
+  const headerInner=header.querySelector(':scope > div');
+  const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
+  const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
+  nav.innerHTML='<button type="button" class="active" data-screen="home">HOY</button><button type="button" data-screen="calc">ANALIZAR</button><button type="button" data-screen="history">HISTORIAL</button>';
+  headerInner.append(nav);
+  const home=document.createElement('section');home.id='p23Home';home.innerHTML=`<div id="p23Hero"><h2>Hoy hay partidos.<br>Te digo dónde está el <span>valor.</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p>Analizamos el baloncesto con <b>datos, contexto y criterio.</b> Sin ruido, sin humo. Solo lectura real del juego.</p><p>En POSESIÓN 23 convertimos estadísticas avanzadas en decisiones claras para entender cada partido, cada equipo y cada jugador, más allá de la superficie.</p><div class="p23-about-visual"><div class="p23-court-lines"></div><div class="p23-about-ball">🏀</div><div class="p23-about-mark">23<small>ANÁLISIS · DATOS · BALONCESTO</small></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Qué hacemos</div><ul><li>✓ Análisis con datos reales</li><li>✓ Contexto de cada partido</li><li>✓ Lectura clara y directa</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Qué NO hacemos</div><ul><li>× Pronósticos sin fundamento</li><li>× Ruido y titulares vacíos</li><li>× Copiar y pegar análisis</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">VER ANÁLISIS DE HOY <span>→</span></button></section>`;
+  header.after(home);
+  const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);home.after(calc);
+  const hist=document.createElement('section');hist.id='p23History';hist.hidden=true;hist.innerHTML=`
+   <div class="p23h-heading"><div><h2>HISTORIAL</h2><p>Tus resultados recientes</p><i></i></div><label class="p23h-filter">▽ <select id="p23HistoryFilter"><option value="all">Todo</option><option value="win">WIN</option><option value="loss">LOSS</option></select></label></div>
+   <div class="p23h-stats"><article><span>▦</span><small>Esta semana</small><strong id="p23WeekStat">—</strong><div class="p23h-meter"><i id="p23WeekMeter"></i></div></article><article><span>◷</span><small>Ayer</small><strong id="p23YesterdayStat">—</strong><div class="p23h-meter dual"><i id="p23YesterdayMeter"></i></div></article><article><span>◎</span><small>Acierto</small><strong id="p23AccuracyStat">—</strong><div class="p23h-ring" id="p23AccuracyRing"></div></article></div>
+   <div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div>
+   <button id="p23HistoryMore" class="p23h-more" hidden>Ver todo el historial⌄</button><button id="p23HistoryRefresh" class="p23h-more" type="button">ACTUALIZAR HISTORIAL</button>`;calc.after(hist);
+  const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>ANÁLISIS</button><button data-screen="history"><span>◷</span>HISTORIAL</button><button data-screen="login"><span>♙</span>ENTRAR</button>';document.body.append(bottom);
+  const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
+  document.querySelectorAll('#p23Bottom button,#p23TopNav button,[data-screen="calc"].p23-about-cta').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+  document.querySelectorAll('#p23TopNav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===b));}));
+  $('p23Home').addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b&&b.classList.contains('p23-about-cta'))showScreen(b.dataset.screen)});
+  if(featured)featured.hidden=true;
+  $('p23Today').textContent=localDate(new Date());
+ }
+ async function loadSlate(){
+  const host=$('p23GameList');if(!host)return;
+  const api='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+  try{
+   const response=await fetch(api,{cache:'no-store'});if(!response.ok)throw new Error('ESPN respondió '+response.status);
+   const data=await response.json(),events=data.events||[];
+   $('p23GameCount').textContent=events.length+' partidos';
+   if(!events.length){host.innerHTML='<div class="p23-history-note">ESPN no reporta partidos NBA para esta fecha.</div>';return}
+   host.innerHTML=events.map(ev=>{
+    const comp=ev.competitions?.[0],teams=comp?.competitors||[],home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');
+    if(!home||!away)return '';
+    const hAb=home.team.abbreviation||'',aAb=away.team.abbreviation||'',hName=fullNames[hAb]||home.team.displayName,aName=fullNames[aAb]||away.team.displayName;
+    const date=new Date(ev.date),state=ev.status?.type?.state,clock=localTime(date),hLogo=logoFile[hName],aLogo=logoFile[aName];
+    const logo=(name,file)=>file?`<img src="./assets/nba/${file}" alt="${name}">`:'';
+    const status=state==='in'?'EN VIVO':state==='post'?'FINAL':clock;
+    const records=[home.records?.[0]?.summary,away.records?.[0]?.summary].filter(Boolean);
+    return `<article class="p23-game"><div class="p23-game-time">${state==='post'?'FINAL':clock}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName}${away.records?.[0]?.summary?' '+away.records[0].summary:''} · ${hName}${home.records?.[0]?.summary?' '+home.records[0].summary:''}</div><div class="p23-game-value">${state==='post'?`Marcador final: ${away.score||0} - ${home.score||0}`:state==='in'?`En vivo · ${away.score||0} - ${home.score||0}`:'🏀 Temporada regular · Proyección disponible al analizar'}</div></div><button class="p23-analyze" data-home="${hName}" data-away="${aName}">ANALIZAR</button></article>`;
+   }).join('');
+   host.querySelectorAll('.p23-analyze').forEach(btn=>btn.addEventListener('click',()=>{
+    if(typeof window.P23OpenMatchAnalysis==='function') window.P23OpenMatchAnalysis(btn.dataset.home,btn.dataset.away);
+   }));
+  }catch(err){host.innerHTML='<div class="p23-history-note">No se pudo consultar la cartelera de ESPN en este momento.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';const r=$('p23Retry');if(r)r.onclick=loadSlate;console.warn('ESPN scoreboard:',err)}
+ }
+ function init(){try{buildShell();document.body.classList.add("p23-ready");loadSlate()}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
 
 
 <footer class="compliance-footer">
@@ -5526,4 +5813,371 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
             <span style="margin-right:8px; font-size:17px;">◉</span> SOLICITAR ACCESO VIP
         </a>
 
+
+<style id="p23-layout-width-hotfix">
+/* Keep every new screen full-width inside narrow embeds and mobile browsers. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+body{display:block!important}
+body>header,body>#p23TopNav,body>#p23Home,body>#p23Calculator,body>#p23History,body>#p23Bottom{
+  width:100%!important;max-width:900px!important;box-sizing:border-box!important;
+  margin-left:auto!important;margin-right:auto!important;min-width:0!important;
+}
+#p23TopNav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#p23Home,#p23Calculator,#p23History{display:block;flex:none!important;grid-column:1/-1!important}
+#p23Home[hidden],#p23Calculator[hidden],#p23History[hidden]{display:none!important}
+#p23Hero{width:100%!important;box-sizing:border-box!important}
+#p23Hero h2{font-size:clamp(23px,6.2vw,34px)!important;line-height:1.22!important;overflow-wrap:normal!important;word-break:normal!important}
+#p23DayLine{width:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;white-space:nowrap!important;box-sizing:border-box!important;font-size:clamp(10px,3vw,13px)!important;letter-spacing:.5px!important}
+#p23DayLine>span{display:flex!important;align-items:center!important;min-width:0!important;white-space:nowrap!important}
+#p23DayLine small{flex:none!important}
+#p23GameList{width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
+.p23-game{width:100%!important;box-sizing:border-box!important;min-width:0!important;grid-template-columns:58px minmax(0,1fr)!important;gap:10px!important}
+.p23-game-time{grid-row:1/3!important}
+.p23-match{grid-column:2!important;min-width:0!important}
+.p23-matchline{white-space:nowrap!important;min-width:0!important;gap:6px!important;font-size:clamp(14px,4vw,20px)!important}
+.p23-matchline img{width:clamp(25px,7vw,32px)!important;height:clamp(25px,7vw,32px)!important}
+.p23-records{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important}
+.p23-game-value{flex-wrap:wrap!important}
+.p23-analyze{grid-column:2!important;justify-self:start!important}
+@media(max-width:480px){
+ #p23Home,#p23Calculator,#p23History{padding-left:14px!important;padding-right:14px!important}
+ #p23Hero{padding:24px 2px 18px!important}
+ #p23Hero h2{font-size:25px!important}
+ #p23Hero p{font-size:12px!important}
+ #p23DayLine{gap:6px!important;font-size:10px!important}
+ #p23DayLine small{font-size:10px!important;padding:6px 7px!important}
+ .p23-game{padding:11px!important;min-height:0!important}
+ .p23-analyze{padding:9px 15px!important}
+}
+</style>
+
+<style id="p23-about-and-single-bottom-nav">
+/* One navigation system only */
+#p23TopNav{display:none!important}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important}
+#p23Bottom{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;min-height:62px!important;padding:7px 10px calc(7px + env(safe-area-inset-bottom))!important;background:rgba(3,10,26,.96)!important;border-top:1px solid rgba(105,128,164,.2)!important;backdrop-filter:blur(18px)!important}
+#p23Bottom button{min-width:0!important;gap:3px!important;padding:2px 1px!important;font-family:Inter,Arial,sans-serif!important;font-size:9px!important;font-weight:550!important;letter-spacing:.06em!important;color:#8493ad!important}
+#p23Bottom button span{font-size:18px!important;line-height:1.1!important;font-weight:400!important}
+#p23Bottom button.active{color:#d8b568!important}
+#p23Home{height:calc(100dvh - 128px)!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:none!important;padding-bottom:28px!important}
+#p23Home::-webkit-scrollbar{display:none}
+#p23About{margin:30px 0 12px;padding:24px 0 4px;border-top:1px solid rgba(115,137,173,.16);color:#e9edf5}
+.p23-about-kicker{font-size:9px;letter-spacing:.24em;color:#d6b568;font-weight:650;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.p23-about-kicker:before{content:"";width:22px;height:1px;background:#d6b568}
+#p23About h2{font-size:clamp(29px,7vw,43px);line-height:1.03;letter-spacing:-1.4px;font-weight:750;margin:0;color:#f4f6fb}
+#p23About h2 span{color:#d6b568}
+.p23-about-rule{width:42px;height:4px;border-radius:5px;background:linear-gradient(90deg,#c99d4b,#f0cf7d);margin:12px 0 14px}
+#p23About p{font-size:13px;line-height:1.62;color:#aab6c9;margin:0 0 14px;max-width:680px}
+#p23About p b{color:#e6eaf2;font-weight:650}
+.p23-about-visual{height:clamp(150px,42vw,220px);position:relative;overflow:hidden;border:1px solid #1d2d49;border-radius:16px;margin:16px 0 18px;background:radial-gradient(ellipse at 70% 72%,rgba(161,91,40,.24),transparent 29%),radial-gradient(ellipse at 22% 55%,rgba(32,57,91,.5),transparent 42%),linear-gradient(120deg,#081326,#050b19 58%,#0b1426)}
+.p23-court-lines{position:absolute;inset:0;opacity:.48;background:linear-gradient(90deg,transparent 49.7%,rgba(190,151,82,.22) 50%,transparent 50.3%),radial-gradient(ellipse at 26% 50%,transparent 0 28%,rgba(190,151,82,.25) 28.3% 28.8%,transparent 29.1%),linear-gradient(0deg,transparent 49.6%,rgba(190,151,82,.13) 50%,transparent 50.4%)}
+.p23-about-ball{position:absolute;right:17%;bottom:12px;font-size:clamp(64px,17vw,105px);filter:drop-shadow(0 10px 16px #0009);transform:rotate(-13deg)}
+.p23-about-mark{position:absolute;right:16px;top:14px;font-size:30px;font-weight:200;color:transparent;-webkit-text-stroke:1px rgba(220,225,235,.55);text-align:right}
+.p23-about-mark small{display:block;font-size:6px;letter-spacing:.18em;color:#d6b568;-webkit-text-stroke:0;margin-top:4px}
+.p23-about-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.p23-about-values article{padding:13px 11px 12px;border:1px solid #1e2b44;border-radius:14px;background:linear-gradient(145deg,rgba(17,29,49,.96),rgba(7,15,31,.96));min-width:0}
+.p23-value-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:#f0f2f7;margin-bottom:12px}
+.p23-check,.p23-cross{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}
+.p23-check{color:#e3c16e;background:rgba(207,169,83,.13);border:1px solid rgba(207,169,83,.32)}
+.p23-cross{color:#df727b;background:rgba(180,60,70,.12);border:1px solid rgba(180,60,70,.28)}
+.p23-about-values ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.p23-about-values li{font-size:10px;line-height:1.4;color:#aeb9ca}
+.p23-about-values li:first-letter{color:#d7b568}
+.p23-about-values article:nth-child(2) li:first-letter{color:#c56b78}
+.p23-about-quote{text-align:center;padding:23px 0 18px;display:grid;gap:3px}
+.p23-about-quote span{font-family:Georgia,serif;color:#d8b568;font-size:34px;line-height:.8}
+.p23-about-quote em{font-family:Georgia,serif;font-size:22px;color:#f0edf1}
+.p23-about-quote small{font-size:11px;color:#9caac0;margin-top:3px}
+.p23-about-cta{width:100%;border:0;border-radius:11px;background:linear-gradient(100deg,#c99b43,#edc36b);color:#111827;padding:15px 17px;font-size:12px;font-weight:750;letter-spacing:.1em;display:flex;justify-content:center;align-items:center;gap:16px;cursor:pointer}
+.p23-about-cta span{font-size:20px;line-height:1}
+@media(min-width:700px){#p23Home{max-width:960px;margin:0 auto}#p23About{padding-top:30px}.p23-about-values{gap:14px}.p23-about-values article{padding:17px}.p23-about-values li{font-size:12px}}
+@media(max-width:360px){.p23-about-values{gap:7px}.p23-about-values article{padding:10px 8px}.p23-value-head{font-size:11px}.p23-about-values li{font-size:9px}#p23Bottom button{font-size:8px!important}}
+</style>
+
+
+<style id="p23-analysis-v4">
+/* V5: keep legacy calculation nodes alive for the model, but remove the old UI from the public screen. */
+#p23Calculator>main{display:none!important}
+#p23Calculator{min-height:60vh}
+#p23AnalysisView{display:block;max-width:820px;margin:0 auto;padding:8px 0 50px;color:#edf2f8}
+#p23AnalysisView[hidden]{display:none!important}
+
+#p23Calculator{max-width:900px!important;padding-top:24px!important}
+#p23LegacyEngine,#p23Calculator>[data-p23-legacy]{display:none!important}
+#p23AnalysisView{display:block;max-width:820px;margin:0 auto;padding:8px 0 50px;color:#edf2f8}
+#p23AnalysisView[hidden]{display:none!important}
+.p23a-back{border:0;background:transparent;color:#c8a968;font-weight:700;font-size:11px;letter-spacing:.12em;padding:8px 0;cursor:pointer}
+.p23a-kicker{font-size:9px;letter-spacing:.22em;color:#c5a86b;font-weight:800;margin:18px 0 7px}
+.p23a-title{font-size:clamp(25px,4vw,36px);font-weight:850;letter-spacing:-.04em;margin:0;color:#f5f6fa}
+.p23a-sub{color:#91a0b5;font-size:12px;margin:6px 0 20px}
+.p23a-match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:22px 18px;border:1px solid #263a56;border-radius:17px;background:linear-gradient(135deg,#10213b,#071326);box-shadow:0 16px 40px #0004}
+.p23a-team{text-align:center;min-width:0}.p23a-team img{width:58px;height:58px;object-fit:contain;display:block;margin:0 auto 10px}.p23a-team b{display:block;font-size:clamp(12px,2vw,16px)}.p23a-team small{color:#8fa0b8;font-size:9px;letter-spacing:.14em}.p23a-vs{font-size:11px;color:#c9ad72;font-weight:900;letter-spacing:.18em}
+.p23a-score{margin-top:13px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.p23a-metric{padding:15px 9px;border:1px solid #263a56;border-radius:12px;background:#0a1830;text-align:center}.p23a-metric small{display:block;color:#8fa0b8;font-size:8px;letter-spacing:.13em;font-weight:800}.p23a-metric strong{display:block;color:#f0d59a;font-size:clamp(22px,4vw,30px);margin-top:5px}.p23a-section{margin-top:22px}.p23a-section h3{font-size:12px;letter-spacing:.16em;color:#e6d1a5;margin:0 0 10px}.p23a-probs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.p23a-prob{border:1px solid #263a56;border-radius:10px;background:#0b1930;padding:13px;text-align:center}.p23a-prob small{display:block;color:#9aa9be;font-size:9px}.p23a-prob b{font-size:20px;color:#eef2f8}.p23a-market{padding:17px;border:1px solid #263a56;border-radius:13px;background:#0a172b;color:#aab7c9;font-size:12px;line-height:1.6}.p23a-market strong{color:#f0d59a}.p23a-state{margin-top:12px;color:#8fa0b8;font-size:10px;text-align:center}
+@media(max-width:560px){#p23Calculator{padding:16px 13px 34px!important}.p23a-match{padding:17px 10px;gap:6px}.p23a-team img{width:46px;height:46px}.p23a-score{gap:6px}.p23a-metric{padding:12px 5px}.p23a-metric small{font-size:7px}}
+/* Hide the old Quantum Sports login, selectors, manual stats and old dashboard from public navigation. */
+#nbaVipAccess,#nbaMainDashboard,#nbaFeaturedSection,.qva-input-panel,#qvaAnalyzeBtn,#qvaClearBtn{display:none!important}
+</style>
+<script id="p23-analysis-v4-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const names={"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN","Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Los Angeles Lakers":"LAL","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Oklahoma City Thunder":"OKC","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Toronto Raptors":"TOR","Utah Jazz":"UTA","Washington Wizards":"WAS"};
+ const logos={"Atlanta Hawks":"atlanta-hawks-logo-footylogos.png","Boston Celtics":"boston-celtics-logo-footylogos (1).png","Brooklyn Nets":"brooklyn-nets-logo-footylogos.png","Charlotte Hornets":"charlotte-hornets-logo-footylogos.png","Chicago Bulls":"chicago-bulls-logo-footylogos.png","Cleveland Cavaliers":"cleveland-cavaliers-logo-footylogos.png","Dallas Mavericks":"dallas-mavericks-logo-footylogos (1).png","Denver Nuggets":"denver-nuggets-logo-footylogos (1).png","Detroit Pistons":"detroit-pistons-logo-footylogos.png","Golden State Warriors":"golden-state-warriors-logo-footylogos.png","Houston Rockets":"houston-rockets-logo-footylogos.png","Indiana Pacers":"indiana-pacers-logo-footylogos.png","Los Angeles Clippers":"los-angeles-clippers-logo-footylogos.png","Los Angeles Lakers":"los-angeles-lakers-logo-footylogos.png","Memphis Grizzlies":"memphis-grizzlies-logo-footylogos.png","Miami Heat":"miami-heat-logo-footylogos.png","Milwaukee Bucks":"milwaukee-bucks-logo-footylogos.png","Minnesota Timberwolves":"minnesota-timberwolves-logo-footylogos.png","New Orleans Pelicans":"new-orleans-pelicans-logo-footylogos.png","New York Knicks":"new-york-knicks-logo-footylogos.png","Oklahoma City Thunder":"oklahoma-city-thunder-logo-footylogos.png","Orlando Magic":"orlando-magic-logo-footylogos.png","Philadelphia 76ers":"philadelphia-76ers-logo-footylogos.png","Phoenix Suns":"phoenix-suns-logo-footylogos.png","Portland Trail Blazers":"portland-trail-blazers-logo-footylogos.png","Sacramento Kings":"sacramento-kings-logo-footylogos.png","San Antonio Spurs":"san-antonio-spurs-logo-footylogos.png","Toronto Raptors":"toronto-raptors-logo-footylogos.png","Utah Jazz":"utah-jazz-logo-footylogos.png","Washington Wizards":"washington-wizards-logo-footylogos.png"};
+ let active={home:'',away:''};
+ function logo(team){const f=logos[team];return f?`<img src="./assets/nba/${f}" alt="${team}">`:''}
+ function ensureView(){const calc=$('p23Calculator');if(!calc||$('p23AnalysisView'))return;const v=document.createElement('section');v.id='p23AnalysisView';v.innerHTML=`<button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button><div class="p23a-kicker">POSESIÓN 23 · ANÁLISIS DE JORNADA</div><h1 class="p23a-title">Lectura del partido</h1><p class="p23a-sub">Proyección del modelo y lectura de probabilidades.</p><div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div></div><div class="p23a-score"><div class="p23a-metric"><small>PROYECCIÓN LOCAL</small><strong id="p23aHomePts">—</strong></div><div class="p23a-metric"><small>TOTAL ESPERADO</small><strong id="p23aTotal">—</strong></div><div class="p23a-metric"><small>PROYECCIÓN VISITA</small><strong id="p23aAwayPts">—</strong></div></div><section class="p23a-section"><h3>PROBABILIDAD DE RESULTADO</h3><div class="p23a-probs"><div class="p23a-prob"><small>LOCAL</small><b id="p23aProbHome">—</b></div><div class="p23a-prob"><small>EMPATE*</small><b id="p23aProbTie">—</b></div><div class="p23a-prob"><small>VISITANTE</small><b id="p23aProbAway">—</b></div></div><p class="p23a-state">*Probabilidad del modelo al cierre del tiempo reglamentario.</p></section><section class="p23a-section"><h3>LECTURA DEL MERCADO</h3><div class="p23a-market" id="p23aMarket"><strong>Cuotas de apertura y actuales:</strong> Esta información aparecerá cuando la fuente de mercado esté conectada. No se mostrarán cuotas estimadas ni datos inventados.</div></section><p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>`;calc.prepend(v);$('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');}
+ function render(s){if(!s)return;const valid=Number.isFinite(Number(s.expectedHome))&&Number.isFinite(Number(s.expectedAway));$('p23aHomePts').textContent=valid?Number(s.expectedHome).toFixed(1):'—';$('p23aAwayPts').textContent=valid?Number(s.expectedAway).toFixed(1):'—';$('p23aTotal').textContent=valid?Number(s.expectedTotal??(Number(s.expectedHome)+Number(s.expectedAway))).toFixed(1):'—';const ph=$('prob1')?.textContent,pt=$('probX')?.textContent,pa=$('prob2')?.textContent;$('p23aProbHome').textContent=ph||'—';$('p23aProbTie').textContent=pt||'—';$('p23aProbAway').textContent=pa||'—';$('p23aStatus').textContent=valid?'Proyección calculada por el modelo.':'No se recibió una proyección válida para este encuentro.';}
+ window.P23UpdateAnalysis=render;
+ window.P23OpenMatchAnalysis=async function(home,away){
+  ensureView();active={home,away};
+  $('p23aHome').innerHTML=logo(home)+`<b>${home}</b><small>LOCAL</small>`;
+  $('p23aAway').innerHTML=logo(away)+`<b>${away}</b><small>VISITANTE</small>`;
+  ['p23aHomePts','p23aAwayPts','p23aTotal','p23aProbHome','p23aProbTie','p23aProbAway'].forEach(id=>$(id).textContent='—');
+  $('p23aStatus').textContent='Consultando estadísticas y calculando proyección…';
+  window.P23ShowScreen('calc');
+  const hs=$('selectHomeTeam'),as=$('selectAwayTeam');
+  if(!hs||!as){$('p23aStatus').textContent='No está disponible la conexión con las estadísticas de los equipos.';return;}
+  const hv=[...hs.options].find(o=>o.value===home),av=[...as.options].find(o=>o.value===away);
+  if(!hv||!av){$('p23aStatus').textContent='Faltan estadísticas registradas para uno de los equipos. No se generará una proyección ficticia.';return;}
+  hs.value=home;as.value=away;
+  try{
+   // Load both team records deterministically before presenting the model result.
+   await loadTeamStats(home,'home');
+   await loadTeamStats(away,'away');
+   calculateModel();
+   const snap=window.P23QuantumModelSnapshot;
+   if(snap&&snap.homeName===home&&snap.awayName===away){render(snap);$('p23aStatus').textContent='Proyección calculada con las estadísticas registradas.';}
+   else $('p23aStatus').textContent='Las estadísticas se cargaron, pero el modelo no devolvió una proyección verificable.';
+  }catch(err){console.warn('P23 analysis:',err);$('p23aStatus').textContent='No fue posible calcular este encuentro. Verifica las estadísticas NBA registradas.';}
+ };
+ window.P23ShowScreen=function(screen){const h=$('p23Home'),c=$('p23Calculator'),r=$('p23History');if(h)h.hidden=screen!=='home';if(c)c.hidden=screen!=='calc';if(r)r.hidden=screen!=='history';document.querySelectorAll('#p23TopNav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));document.querySelectorAll('#p23Bottom button').forEach(b=>b.classList.toggle('active',b.dataset.screen===screen));if(screen==='history'&&typeof window.P23LoadHistory==='function')window.P23LoadHistory();window.scrollTo({top:0,behavior:'smooth'});};
+ document.addEventListener('DOMContentLoaded',()=>{ensureView();const legacy=$('p23Calculator');if(legacy){const children=[...legacy.children];children.forEach(el=>{if(el.id!=='p23AnalysisView'){el.id=el.id||('p23Legacy_'+Math.random().toString(36).slice(2));el.setAttribute('data-p23-legacy','1');}});} });
+ const oldShow=window.showScreen;window.addEventListener('load',()=>{ensureView();});
+ // Replace legacy screen transitions after the original shell has initialized.
+ const navObserver=new MutationObserver(()=>{if($('p23TopNav')&&$('p23Calculator')){ensureView();document.querySelectorAll('#p23TopNav button[data-screen="calc"],#p23Bottom button[data-screen="calc"],.p23-about-cta').forEach(b=>{b.onclick=e=>{e.preventDefault();window.P23ShowScreen('calc');};});}});navObserver.observe(document.body,{childList:true,subtree:true});
+ // Snapshot bridge: update the visible analysis card as soon as the model responds.
+ const prior=window.P23QuantumValueModelReady;window.P23QuantumValueModelReady=function(s){if(typeof prior==='function')try{prior(s)}catch(e){};if(s&&active.home===s.homeName&&active.away===s.awayName)render(s);};
+})();
+</script>
+
+<style id="p23-v7-cleanup">
+/* V7: consolidate old shell remnants without touching model logic */
+.compliance-footer .site-footer, .compliance-footer .compliance-logos {display:none!important}
+body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
+#p23SlateTools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;color:#91a2bd;font-size:11px}
+#p23RefreshSlate{border:1px solid #344765;border-radius:9px;background:#101f39;color:#e4c477;padding:8px 12px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+#p23RefreshSlate:disabled{opacity:.55;cursor:wait}
+.p23-game[data-stats="ready"] .p23-game-value{color:#a9c9b2}
+.p23-game[data-stats="missing"] .p23-game-value{color:#d5b779}
+.p23-game .p23-projection-state{display:block;margin-top:4px;font-size:10px;color:#91a2bd}
+#p23aStatus{line-height:1.5}
+@media(max-width:480px){#p23SlateTools{font-size:10px}#p23RefreshSlate{padding:8px 9px}}
+</style>
+<script id="p23-v7-batch-enhancements">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const teamCache=new Map();
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+ window.P23TeamStatsCache=window.P23TeamStatsCache||new Map();
+ async function preloadTeamStats(){
+  const client=window.supabaseClient||window.supabase;
+  if(!client||!client.from)return {available:false,loaded:0};
+  try{
+   const {data,error}=await client.from('nba_team_stats').select('*');
+   if(error)throw error;
+   (data||[]).forEach(r=>{if(r.team_name){teamCache.set(norm(r.team_name),true);window.P23TeamStatsCache.set(norm(r.team_name),r)}});
+   return {available:true,loaded:teamCache.size};
+  }catch(e){console.warn('P23 V7 team stats preload:',e);return {available:false,loaded:0,error:e}}
+ }
+ function decorateSlate(){
+  const host=$('p23GameList');if(!host)return;
+  host.querySelectorAll('.p23-game').forEach(card=>{
+   const btn=card.querySelector('.p23-analyze');if(!btn)return;
+   const h=btn.dataset.home,a=btn.dataset.away;
+   const ready=teamCache.has(norm(h))&&teamCache.has(norm(a));
+   card.dataset.stats=ready?'ready':(teamCache.size?'missing':'unknown');
+   const line=card.querySelector('.p23-game-value');
+   if(line){
+    let note=card.querySelector('.p23-projection-state');
+    if(!note){note=document.createElement('small');note.className='p23-projection-state';line.append(note)}
+    note.textContent=ready?'Estadísticas disponibles · proyección al abrir análisis':teamCache.size?'Estadísticas pendientes para este encuentro':'Verificación de estadísticas pendiente';
+   }
+  });
+ }
+ async function refresh(){
+  const b=$('p23RefreshSlate');if(b){b.disabled=true;b.textContent='ACTUALIZANDO…'}
+  try{
+   if(typeof window.P23ReloadSlate==='function')await window.P23ReloadSlate();
+   else {const retry=$('p23Retry');if(retry)retry.click();}
+   const result=await preloadTeamStats();decorateSlate();
+   const status=$('p23SlateStatus');if(status)status.innerHTML=result.available?`Cartelera ESPN · ${result.loaded} equipos con registro estadístico`:'Cartelera ESPN · no fue posible verificar estadísticas en Supabase';
+  }finally{if(b){b.disabled=false;b.textContent='↻ ACTUALIZAR JORNADA'}}
+ }
+ function install(){
+  const day=$('p23DayLine');if(day&&!$('p23SlateTools')){
+   const tools=document.createElement('div');tools.id='p23SlateTools';
+   tools.innerHTML='<span>Jornada NBA · datos consultados automáticamente</span><button id="p23RefreshSlate" type="button">↻ ACTUALIZAR JORNADA</button>';
+   day.after(tools);$('p23RefreshSlate').addEventListener('click',refresh);
+  }
+  const oldStatus=$('p23SlateStatus');if(oldStatus)oldStatus.textContent='Cartelera ESPN · estadísticas completas precargadas desde Supabase';
+  preloadTeamStats().then(()=>decorateSlate());
+  // Recheck after ESPN has populated the slate.
+  const host=$('p23GameList');if(host&&!host.dataset.v7Observed){host.dataset.v7Observed='1';new MutationObserver(()=>decorateSlate()).observe(host,{childList:true,subtree:true});}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,0),{once:true});else setTimeout(install,0);
+})();
+</script>
+
+<script id="p23-v8-team-cache">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+ function updateStatus(){
+  const status=$('p23SlateStatus');
+  const cache=window.P23TeamStatsCache;
+  if(status&&cache&&cache.size) status.textContent=`Cartelera ESPN · ${cache.size} fichas estadísticas completas precargadas · cálculo al abrir cada partido`;
+ }
+ function refreshBadges(){
+  const cache=window.P23TeamStatsCache;if(!cache)return;
+  document.querySelectorAll('#p23GameList .p23-game').forEach(card=>{
+   const btn=card.querySelector('.p23-analyze');if(!btn)return;
+   const ready=cache.has(norm(btn.dataset.home))&&cache.has(norm(btn.dataset.away));
+   card.dataset.stats=ready?'ready':'missing';
+   const line=card.querySelector('.p23-game-value');if(!line)return;
+   let note=line.querySelector('.p23-projection-state');
+   if(!note){note=document.createElement('small');note.className='p23-projection-state';line.append(note)}
+   note.textContent=ready?'Datos estadísticos precargados · análisis disponible':'Faltan estadísticas para completar este análisis';
+  });
+ }
+ function install(){
+  const cache=window.P23TeamStatsCache;
+  if(cache&&cache.size){updateStatus();refreshBadges()}
+  const host=$('p23GameList');
+  if(host&&!host.dataset.p23v8Watch){host.dataset.p23v8Watch='1';new MutationObserver(()=>refreshBadges()).observe(host,{childList:true,subtree:true})}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,250));else setTimeout(install,250);
+ const start=Date.now();const timer=setInterval(()=>{install();if((window.P23TeamStatsCache&&window.P23TeamStatsCache.size)||Date.now()-start>15000)clearInterval(timer)},500);
+})();
+</script>
+
+
+<script id="p23-v9-match-cache">
+(()=>{
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const cache=window.P23MatchProjectionCache=window.P23MatchProjectionCache||new Map();
+ const pending=window.P23MatchProjectionPending=window.P23MatchProjectionPending||new Map();
+ const originalOpen=window.P23OpenMatchAnalysis;
+ if(typeof originalOpen!=='function'||originalOpen.__p23v9)return;
+ const wrapped=async function(home,away){
+  const key=norm(home)+'|'+norm(away);
+  const prior=cache.get(key);
+  if(prior){window.P23CurrentMatchProjection=prior;}
+  const result=await originalOpen(home,away);
+  const snap=window.P23QuantumModelSnapshot;
+  if(snap&&norm(snap.homeName)===norm(home)&&norm(snap.awayName)===norm(away)){
+   const record={...snap,homeName:home,awayName:away,matchKey:key,source:'nba-vip-calculate',savedAt:new Date().toISOString()};
+   cache.set(key,record);window.P23CurrentMatchProjection=record;
+   const card=[...document.querySelectorAll('#p23GameList .p23-game')].find(el=>{const b=el.querySelector('.p23-analyze');return b&&norm(b.dataset.home)===norm(home)&&norm(b.dataset.away)===norm(away)});
+   if(card){let note=card.querySelector('.p23-projection-state');if(!note){note=document.createElement('small');note.className='p23-projection-state';card.querySelector('.p23-game-value')?.append(note)}if(note)note.textContent=`Proyección P23 guardada en esta sesión · ${Number(record.expectedHome).toFixed(1)} – ${Number(record.expectedAway).toFixed(1)} pts`;}
+  }
+  return result;
+ };
+ wrapped.__p23v9=true;window.P23OpenMatchAnalysis=wrapped;
+ const priorReady=window.P23QuantumModelReady;
+ window.P23QuantumModelReady=function(s){if(typeof priorReady==='function')priorReady(s);if(s&&s.homeName&&s.awayName){const key=norm(s.homeName)+'|'+norm(s.awayName);cache.set(key,{...s,matchKey:key,source:'nba-vip-calculate',savedAt:new Date().toISOString()});}};
+ window.P23GetProjectionCache=()=>Array.from(cache.values());
+})();
+</script>
+
+
+<script id="p23-v10-persistent-predictions">
+(()=>{
+ const table='nba_p23_predictions';
+ const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const saved=new Set();
+ function getClient(){return window.supabaseClient||null;}
+ function matchDate(home,away){
+  const btn=[...document.querySelectorAll('#p23GameList .p23-analyze')].find(b=>norm(b.dataset.home)===norm(home)&&norm(b.dataset.away)===norm(away));
+  const card=btn?.closest('.p23-game');
+  return card?.dataset.gameDate||card?.dataset.date||null;
+ }
+ async function persist(s){
+  if(!s||!s.homeName||!s.awayName||!Number.isFinite(Number(s.expectedHome))||!Number.isFinite(Number(s.expectedAway)))return;
+  const client=getClient();if(!client?.from)return;
+  const gameDate=matchDate(s.homeName,s.awayName)||new Date().toISOString().slice(0,10);
+  const key=[gameDate,norm(s.homeName),norm(s.awayName)].join('|');
+  if(saved.has(key))return;
+  const row={match_key:key,game_date:gameDate,home_team:s.homeName,away_team:s.awayName,projected_home:Number(s.expectedHome),projected_away:Number(s.expectedAway),projected_total:Number(s.expectedTotal??(Number(s.expectedHome)+Number(s.expectedAway))),captured_at:s.capturedAt||new Date().toISOString(),model_source:'nba-vip-calculate'};
+  const {data,error}=await client.rpc('p23_save_prediction',{p_match_key:row.match_key,p_game_date:row.game_date,p_home_team:row.home_team,p_away_team:row.away_team,p_projected_home:row.projected_home,p_projected_away:row.projected_away,p_projected_total:row.projected_total,p_captured_at:row.captured_at,p_model_source:row.model_source});
+  if(error){console.warn('P23: no se pudo guardar la proyección. Revisa la migración segura V12 y que exista una sesión autenticada.',error);return;}
+  saved.add(key);window.P23LastPersistedPrediction=row;
+ }
+ const prior=window.P23QuantumModelReady;
+ window.P23QuantumModelReady=function(s){if(typeof prior==='function')try{prior(s)}catch(e){console.warn(e)};persist(s).catch(e=>console.warn('P23 persistencia:',e));};
+ window.P23PersistPrediction=persist;
+})();
+</script>
+
+</body>
 </html>
+<style id="p23-elegant-compact-final">
+/* Posesión 23 — cabecera compacta, navegación única y tipografía ligera */
+:root{--p23-bg:#030b1d;--p23-panel:#0b1932;--p23-gold:#d7b568;--p23-muted:#91a1bb}
+html,body{width:100%;max-width:100%;overflow-x:hidden!important;background:#030b1d!important}
+body{padding-bottom:12px!important;font-family:Inter,Arial,sans-serif!important}
+body>header{position:relative!important;top:auto!important;background:rgba(3,11,29,.96)!important;border-bottom:1px solid #172844!important;box-shadow:none!important}
+body>header>div{width:100%!important;max-width:1180px!important;min-height:58px!important;height:auto!important;margin:0 auto!important;padding:7px clamp(12px,3vw,26px)!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important;gap:clamp(8px,2vw,22px)!important}
+.p23-header-brand{display:flex!important;align-items:center!important;flex:0 1 auto!important;min-width:0!important;gap:0!important}
+.p23-brand-copy{display:flex!important;align-items:center!important;gap:0!important;min-width:0!important}
+.p23-brand-kicker,.p23-brand-mark{display:none!important}
+.p23-brand-title{margin:0!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(13px,1.45vw,17px)!important;line-height:1!important;letter-spacing:-.35px!important;font-weight:750!important;white-space:nowrap!important;color:#e9edf5!important;text-shadow:none!important}
+.p23-brand-title:before{content:none!important;display:none!important}
+.p23-brand-title b{color:var(--p23-gold)!important;font-weight:650!important}
+.p23-brand-tagline{display:block!important;margin:3px 0 0!important;font-family:Inter,Arial,sans-serif!important;font-size:7px!important;line-height:1!important;letter-spacing:.22em!important;font-weight:500!important;color:#8191ad!important;white-space:nowrap!important}
+#p23TopNav{display:flex!important;flex:0 1 auto!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:clamp(8px,2.2vw,24px)!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important}
+#p23TopNav button{position:relative!important;display:block!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:10px 1px 11px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8797b1!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(8px,1vw,10px)!important;font-weight:600!important;letter-spacing:.075em!important;line-height:1!important;white-space:nowrap!important}
+#p23TopNav button.active{color:var(--p23-gold)!important;background:transparent!important;box-shadow:none!important}
+#p23TopNav button.active:after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:3px!important;height:1.5px!important;border-radius:2px!important;background:var(--p23-gold)!important}
+#p23Bottom{display:none!important}
+#p23Home,#p23Calculator,#p23History{width:100%!important;max-width:960px!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(13px,3vw,24px)!important;padding-right:clamp(13px,3vw,24px)!important;box-sizing:border-box!important}
+#p23Hero{padding:clamp(23px,4vw,36px) 2px 17px!important}
+#p23Hero h2{font-family:Inter,Arial,sans-serif!important;font-size:clamp(21px,3vw,29px)!important;font-weight:620!important;line-height:1.27!important;letter-spacing:-.65px!important;margin:0!important;color:#f1f4fa!important}
+#p23Hero h2 span{color:var(--p23-gold)!important;font-weight:650!important}
+#p23Hero p{font-family:Inter,Arial,sans-serif!important;font-size:12px!important;line-height:1.45!important;font-weight:400!important;letter-spacing:.01em!important;color:#94a4bd!important;margin:9px 0 0!important}
+#p23DayLine{font-size:11px!important;font-weight:600!important;letter-spacing:.065em!important;margin:19px 0 12px!important}
+#p23DayLine small{font-size:10px!important;padding:6px 9px!important;border-radius:8px!important}
+#p23GameList{gap:9px!important}
+.p23-game{min-height:100px!important;padding:11px 12px!important;border-radius:13px!important;box-shadow:0 3px 12px #0002!important}
+.p23-game-time{font-size:17px!important;font-weight:650!important}
+.p23-matchline{font-size:clamp(14px,2vw,19px)!important;font-weight:700!important;gap:7px!important}
+.p23-matchline img{width:29px!important;height:29px!important}
+.p23-records{font-size:11px!important;margin-top:6px!important}
+.p23-game-value{font-size:10px!important;margin-top:6px!important}
+.p23-analyze{font-size:10px!important;font-weight:650!important;padding:10px 12px!important;border-radius:8px!important;box-shadow:none!important}
+#p23SlateStatus{font-size:10px!important;margin:14px 0 22px!important}
+@media(max-width:560px){
+ body>header>div{min-height:54px!important;padding:6px 11px!important;gap:8px!important}
+ .p23-brand-title{font-size:13px!important;letter-spacing:-.4px!important}
+ .p23-brand-tagline{font-size:6px!important;letter-spacing:.17em!important}
+ #p23TopNav{gap:clamp(7px,2.3vw,13px)!important}
+ #p23TopNav button{font-size:8px!important;letter-spacing:.035em!important;padding:9px 0 10px!important}
+ #p23Hero{padding-top:22px!important}
+ .p23-game{grid-template-columns:51px minmax(0,1fr) 92px!important;gap:8px!important;min-height:94px!important;padding:9px!important}
+ .p23-game-time{grid-row:auto!important;font-size:15px!important}
+ .p23-match{grid-column:auto!important;min-width:0!important}
+ .p23-matchline{font-size:clamp(12px,3.2vw,15px)!important;gap:4px!important}
+ .p23-matchline img{width:23px!important;height:23px!important}
+ .p23-records{font-size:9px!important;white-space:normal!important;line-height:1.25!important}
+ .p23-game-value{font-size:9px!important;gap:4px!important;flex-wrap:wrap!important}
+ .p23-analyze{grid-column:auto!important;justify-self:stretch!important;padding:9px 5px!important;font-size:9px!important}
+}
+@media(max-width:360px){
+ body>header>div{padding-left:8px!important;padding-right:8px!important;gap:5px!important}
+ .p23-brand-title{font-size:11px!important}
+ .p23-brand-tagline{display:none!important}
+ #p23TopNav{gap:7px!important}
+ #p23TopNav button{font-size:7px!important}
+ .p23-game{grid-template-columns:43px minmax(0,1fr) 78px!important;gap:6px!important}
+ .p23-matchline{font-size:11px!important}
+ .p23-matchline img{width:19px!important;height:19px!important}
+}
+</style>
