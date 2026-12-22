@@ -6453,21 +6453,25 @@ body>header>div{width:100%!important;max-width:1180px!important;min-height:58px!
 </script>
 
 <style id="p23-identity-refinement-v40">
-/* Identidad Posesión 23: sobria, compacta y sin efectos de volumen. */
+/* Identidad Posesión 23: logotipo editorial inspirado en la referencia original. */
 :root{--p23-gold:#d8b66d}
 body>header{background:rgba(3,11,29,.97)!important;border-bottom:1px solid rgba(216,182,109,.12)!important;box-shadow:none!important}
-body>header>div{min-height:64px!important;padding-top:8px!important;padding-bottom:8px!important}
+body>header>div{min-height:82px!important;padding-top:10px!important;padding-bottom:10px!important}
 .p23-header-brand{gap:0!important;flex:0 1 auto!important}
-.p23-brand-copy{align-items:flex-start!important;gap:3px!important}
-.p23-brand-title{display:flex!important;align-items:baseline!important;gap:7px!important;margin:0!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(17px,2vw,22px)!important;font-weight:560!important;line-height:1!important;letter-spacing:.045em!important;color:#f4f5f7!important;text-shadow:none!important;white-space:nowrap!important}
+.p23-brand-copy{align-items:flex-start!important;gap:0!important}
+.p23-brand-title{display:flex!important;align-items:baseline!important;gap:9px!important;margin:0!important;font-family:Inter,Arial,sans-serif!important;font-size:clamp(29px,3.25vw,39px)!important;font-weight:650!important;line-height:.98!important;letter-spacing:.018em!important;color:#f4f5f7!important;text-shadow:none!important;white-space:nowrap!important}
 .p23-brand-title:before{content:none!important;display:none!important}
-.p23-brand-word{color:#f2f3f5!important;font-weight:560!important}
-.p23-brand-number{color:var(--p23-gold)!important;font-weight:520!important;letter-spacing:-.035em!important}
-.p23-brand-tagline{display:block!important;margin:4px 0 0!important;font-family:Inter,Arial,sans-serif!important;font-size:7px!important;line-height:1!important;font-weight:500!important;letter-spacing:.31em!important;color:#8997ad!important;white-space:nowrap!important}
+.p23-brand-word{color:#f4f5f7!important;font-weight:650!important;letter-spacing:.015em!important}
+.p23-brand-number{position:relative!important;display:inline-block!important;isolation:isolate!important;color:var(--p23-gold)!important;font-weight:650!important;letter-spacing:-.055em!important;padding:0 2px!important}
+/* Balón lineal en dorado, colocado detrás del 23 como en el emblema de referencia. */
+.p23-brand-number:before{content:"";position:absolute;z-index:-1;width:1.72em;height:1.72em;left:50%;top:-.78em;transform:translateX(-50%);opacity:.82;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23d8b66d' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='50' cy='50' r='43'/%3E%3Cpath d='M7 50h86M50 7v86M20 18c20 15 27 31 30 82M80 18C60 33 53 49 50 100M20 82c20-15 27-31 30-82M80 82C60 67 53 51 50 0'/%3E%3C/g%3E%3C/svg%3E")}
+.p23-brand-tagline{display:block!important;margin:7px 0 0!important;font-family:Inter,Arial,sans-serif!important;font-size:9px!important;line-height:1!important;font-weight:500!important;letter-spacing:.34em!important;color:#91a0b8!important;white-space:nowrap!important}
 .p23-brand-kicker,.p23-brand-mark,.p23-nba-mark{display:none!important}
-/* Marca de agua 23: apenas visible, integrada al fondo y detrás del contenido. */
+/* Marca de agua 23: trazos muy tenues, sin competir con la información. */
 body{position:relative!important;isolation:isolate!important}
-body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:5vw;top:25vh;font-family:Inter,Arial,sans-serif;font-size:clamp(230px,36vw,520px);font-weight:750;line-height:.8;letter-spacing:-.095em;color:transparent;-webkit-text-stroke:1px rgba(216,182,109,.055);opacity:.75;transform:rotate(-7deg);user-select:none}
-@media(max-width:560px){body>header>div{min-height:58px!important}.p23-brand-title{font-size:17px!important;gap:6px!important}.p23-brand-tagline{font-size:6px!important;letter-spacing:.25em!important}body:after{right:-4vw;top:31vh;font-size:260px}}
-@media(max-width:360px){.p23-brand-title{font-size:15px!important}.p23-brand-tagline{font-size:5px!important}}
+body:after{content:"23";position:fixed;z-index:-1;pointer-events:none;right:4vw;top:23vh;font-family:Inter,Arial,sans-serif;font-size:clamp(250px,38vw,540px);font-weight:700;line-height:.8;letter-spacing:-.10em;color:transparent;-webkit-text-stroke:1px rgba(216,182,109,.045);opacity:.9;transform:rotate(-7deg);user-select:none}
+#p23Hero{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+#p23Hero:after{content:"23";position:absolute;z-index:-1;right:2%;top:-24px;font-family:Inter,Arial,sans-serif;font-size:clamp(105px,17vw,190px);font-weight:700;letter-spacing:-.1em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(216,182,109,.035);pointer-events:none}
+@media(max-width:560px){body>header>div{min-height:68px!important}.p23-brand-title{font-size:clamp(25px,6.4vw,32px)!important;gap:7px!important}.p23-brand-number:before{width:1.58em;height:1.58em;top:-.7em}.p23-brand-tagline{font-size:7px!important;letter-spacing:.29em!important}body:after{right:-4vw;top:31vh;font-size:260px}}
+@media(max-width:360px){.p23-brand-title{font-size:23px!important}.p23-brand-tagline{font-size:6px!important}}
 </style>
