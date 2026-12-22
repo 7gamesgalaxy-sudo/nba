@@ -6436,7 +6436,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 #p23ManualMarketCapture .p23-mm-save{background:#d5b568;color:#101827}
 @media(max-width:620px){#p23ManualMarketCapture .p23-mm-grid{grid-template-columns:1fr 1fr}}
 </style>
-<script id="p23-market-reader-v48">
+<script id="p23-market-reader-v49">
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
@@ -6448,13 +6448,17 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   return {home:String(home||''),away:String(away||''),eventId:String(eventId||''),gameDate:String(gameDate||'')};
  }
  function nameMatch(r,c){
+  const id=String(c.eventId||'').trim();
+  const rowId=String(r.event_id||'').trim();
+  const keyParts=String(r.match_key||'').split('|').map(v=>v.trim());
+  // Primary key: when the calendar supplies an event_id, trust that exact ID.
+  // Do not reject a valid ID match because team labels differ between feeds.
+  if(id&&rowId&&rowId===id)return 120;
+  if(id&&keyParts.includes(id))return 110;
+  // Fallback for legacy captures that were saved without an event ID.
   const h=norm(c.home),a=norm(c.away),rh=norm(r.home_team),ra=norm(r.away_team),mn=norm(r.match_name);
-  if(h&&a&&rh&&ra){if(rh===h&&ra===a)return 100;if(rh===a&&ra===h)return 90;}
-  if(h&&a&&mn&&mn.includes(h)&&mn.includes(a))return 80;
-  // Older rows may not have home_team/away_team filled, but retain match_name.
-  const id=String(c.eventId||'');
-  if(id&&String(r.event_id||'')===id){if((rh&&rh!==h&&rh!==a)||(ra&&ra!==h&&ra!==a))return 0;return 70;}
-  if(id&&String(r.match_key||'').split('|').includes(id))return 60;
+  if(h&&a&&rh&&ra){if(rh===h&&ra===a)return 80;if(rh===a&&ra===h)return 70;}
+  if(h&&a&&mn&&mn.includes(h)&&mn.includes(a))return 60;
   return 0;
  }
  function ensurePanel(){
@@ -6503,8 +6507,8 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    const rows=ranked.map(x=>x.r);
    if(!rows.length){body.innerHTML=`<b>Supabase respondió correctamente, pero no se encontró una captura vinculada.</b><br>Partido consultado: ${esc(c.away)} @ ${esc(c.home)}.<br>Registros revisados: ${(data||[]).length}.`;window.P23MarketData=null;return;}
    render(rows,c);
-   console.info('[P23 market v48]',{match:c,records:rows.length,matchedBy:ranked[0].score});
-  }catch(e){console.error('[P23 market v48]',e);body.innerHTML=`<b>ERROR DE CONSULTA A SUPABASE</b><br>${esc(e?.message||e)}`;}
+   console.info('[P23 market v49]',{match:c,records:rows.length,matchedBy:ranked[0].score});
+  }catch(e){console.error('[P23 market v49]',e);body.innerHTML=`<b>ERROR DE CONSULTA A SUPABASE</b><br>${esc(e?.message||e)}`;}
  }
  window.P23LoadMarketForActiveMatch=loadMarket;window.P23V42LoadMarket=loadMarket;
  // Attach the match context at the actual ANALIZAR click, before any analysis wrapper runs.
