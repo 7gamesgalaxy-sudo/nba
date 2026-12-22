@@ -5756,26 +5756,39 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
  }
  async function loadSlate(){
   const host=$('p23GameList');if(!host)return;
-  const api='/api/espn-nba';
+  if(window.__p23SlateLoading)return;window.__p23SlateLoading=true;
+  const count=$('p23GameCount');
+  if(count)count.textContent='Actualizando jornada…';
+  host.innerHTML='<div class="p23-history-note">Consultando partidos de hoy…</div>';
+  const now=new Date();const date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),9000);
   try{
-   const response=await fetch(api,{cache:'no-store',headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Servicio de cartelera respondió '+response.status);
-   const data=await response.json(),events=data.events||[];
-   $('p23GameCount').textContent=events.length+' partidos';
-   if(!events.length){host.innerHTML='<div class="p23-history-note">ESPN no reporta partidos NBA para esta fecha.</div>';return}
-   host.innerHTML=events.map(ev=>{
-    const comp=ev.competitions?.[0],teams=comp?.competitors||[],home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');
-    if(!home||!away)return '';
-    const hAb=home.team.abbreviation||'',aAb=away.team.abbreviation||'',hName=fullNames[hAb]||home.team.displayName,aName=fullNames[aAb]||away.team.displayName;
-    const date=new Date(ev.date),state=ev.status?.type?.state,clock=localTime(date),hLogo=logoFile[hName],aLogo=logoFile[aName];
-    const logo=(name,file)=>file?`<img src="./assets/nba/${file}" alt="${name}">`:'';
-    const status=state==='in'?'EN VIVO':state==='post'?'FINAL':clock;
-    const records=[home.records?.[0]?.summary,away.records?.[0]?.summary].filter(Boolean);
-    return `<article class="p23-game"><div class="p23-game-time">${state==='post'?'FINAL':clock}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName}${away.records?.[0]?.summary?' '+away.records[0].summary:''} · ${hName}${home.records?.[0]?.summary?' '+home.records[0].summary:''}</div><div class="p23-game-value">${state==='post'?`Marcador final: ${away.score||0} - ${home.score||0}`:state==='in'?`En vivo · ${away.score||0} - ${home.score||0}`:'🏀 Temporada regular · Proyección disponible al analizar'}</div></div><button class="p23-analyze" data-home="${hName}" data-away="${aName}">ANALIZAR</button></article>`;
-   }).join('');
-   host.querySelectorAll('.p23-analyze').forEach(btn=>btn.addEventListener('click',()=>{
-    if(typeof window.P23OpenMatchAnalysis==='function') window.P23OpenMatchAnalysis(btn.dataset.home,btn.dataset.away);
-   }));
-  }catch(err){host.innerHTML='<div class="p23-history-note">La cartelera no respondió. Estamos intentando recuperar los partidos desde el servidor.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';const r=$('p23Retry');if(r)r.onclick=loadSlate;console.warn('ESPN scoreboard:',err)}
+   const response=await fetch('/api/espn-nba?date='+date,{cache:'no-store',headers:{'Accept':'application/json'},signal:controller.signal});
+   if(!response.ok)throw new Error('Servicio de cartelera respondió '+response.status);
+   const data=await response.json();
+   const events=Array.isArray(data.events)?data.events:[];
+   if(count)count.textContent=events.length+' partidos';
+   if(!events.length){host.innerHTML='<div class="p23-history-note">No hay partidos NBA programados para hoy.</div>';return}
+   const cards=[];
+   for(const ev of events){
+    const comp=ev.competitions&&ev.competitions[0],teams=comp&&comp.competitors||[];
+    const home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');if(!home||!away)continue;
+    const hAb=home.team&&home.team.abbreviation||'',aAb=away.team&&away.team.abbreviation||'';
+    const hName=fullNames[hAb]||(home.team&&home.team.displayName)||hAb,aName=fullNames[aAb]||(away.team&&away.team.displayName)||aAb;
+    const dateObj=new Date(ev.date),state=ev.status&&ev.status.type&&ev.status.type.state,clock=localTime(dateObj),hLogo=logoFile[hName],aLogo=logoFile[aName];
+    const logo=(name,file)=>file?`<img loading="lazy" decoding="async" src="./assets/nba/${file}" alt="${name}">`:'';
+    const timeLabel=state==='post'?'FINAL':clock;
+    const detail=state==='post'?`Marcador final: ${away.score||0} - ${home.score||0}`:state==='in'?`En vivo · ${away.score||0} - ${home.score||0}`:'🏀 Proyección disponible al analizar';
+    cards.push(`<article class="p23-game"><div class="p23-game-time">${timeLabel}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName} · ${hName}</div><div class="p23-game-value">${detail}</div></div><button class="p23-analyze" data-home="${String(hName).replace(/"/g,'&quot;')}" data-away="${String(aName).replace(/"/g,'&quot;')}">ANALIZAR</button></article>`);
+   }
+   host.innerHTML=cards.length?cards.join(''):'<div class="p23-history-note">No se encontraron enfrentamientos válidos para hoy.</div>';
+   host.querySelectorAll('.p23-analyze').forEach(btn=>btn.addEventListener('click',()=>{if(typeof window.P23OpenMatchAnalysis==='function')window.P23OpenMatchAnalysis(btn.dataset.home,btn.dataset.away)}));
+  }catch(err){
+   if(count)count.textContent='Cartelera temporalmente no disponible';
+   host.innerHTML='<div class="p23-history-note">No pudimos cargar la jornada. La página sigue disponible.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';
+   const retry=$('p23Retry');if(retry)retry.onclick=()=>{window.__p23SlateLoading=false;loadSlate()};
+   console.warn('ESPN scoreboard:',err);
+  }finally{clearTimeout(timer);window.__p23SlateLoading=false;}
  }
  function init(){try{buildShell();document.body.classList.add("p23-ready");loadSlate()}catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
@@ -6117,6 +6130,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
 })();
 </script>
 
+<style id="p23-v14-nonblocking">#p23GameList{contain:content;min-height:90px}.p23-history-note{overflow-wrap:anywhere}#p23GameList img{content-visibility:auto}</style>
 </body>
 </html>
 <style id="p23-elegant-compact-final">
