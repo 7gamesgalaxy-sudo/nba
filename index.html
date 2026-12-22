@@ -5743,16 +5743,35 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
    adminNav.dataset.bound='1';
    adminNav.addEventListener('click',async()=>{
     const panel=$('nbaAdminPanel');
-    if(!panel){alert('El panel de administración no está disponible en esta carga.');return;}
-    const opening=panel.classList.contains('hidden');
-    panel.classList.toggle('hidden',!opening);
+    if(!panel){alert('No se encontró el panel administrativo original.');return;}
+    // The original admin panel lives inside <main>, which the redesign moved
+    // into the hidden calculator screen. Reveal that ancestor before the panel.
+    if(typeof window.showScreen==='function') window.showScreen('calc');
+    const calc=$('p23Calculator');
+    if(calc) calc.hidden=false;
+    const main=panel.closest('main');
+    if(main){main.hidden=false;main.style.display='block';}
     const featured=$('nbaFeaturedSection');
     if(featured){featured.hidden=false;featured.style.display='block';}
-    if(opening){panel.scrollIntoView({behavior:'smooth',block:'start'});
-     try{const result=await window.supabaseClient?.auth?.getSession?.();
-      if(typeof window.showNbaAdmin==='function')window.showNbaAdmin(result?.data?.session||null);
-      else {const login=$('nbaAdminLogin');if(login)login.classList.remove('hidden');}
-     }catch(err){console.error('P23 admin access:',err);const login=$('nbaAdminLogin');if(login)login.classList.remove('hidden');}
+    panel.classList.remove('hidden');
+    panel.style.display='block';
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    try{
+      const client=window.supabaseClient||window.supabase;
+      const result=await client?.auth?.getSession?.();
+      if(typeof window.showNbaAdmin==='function') window.showNbaAdmin(result?.data?.session||null);
+      else {
+        const login=$('nbaAdminLogin');
+        if(login) login.classList.remove('hidden');
+        const status=$('nbaAdminStatus');
+        if(status) status.textContent='Acceso administrativo: inicia sesión con el correo autorizado.';
+      }
+    }catch(err){
+      console.error('P23 admin access:',err);
+      const login=$('nbaAdminLogin');
+      if(login) login.classList.remove('hidden');
+      const status=$('nbaAdminStatus');
+      if(status) status.textContent='No se pudo consultar la sesión. Revisa la conexión con Supabase.';
     }
    });
   }
