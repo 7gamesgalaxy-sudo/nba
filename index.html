@@ -6663,3 +6663,139 @@ body>header>div{width:100%!important;max-width:1180px!important;min-height:58px!
 #p23AnalysisView #p23aMarket{font-size:11px!important}
 @media(max-width:560px){#p23AnalysisView .p23-risk-cards{gap:7px!important}#p23AnalysisView .p23-risk-card{padding:12px 9px!important}#p23AnalysisView .p23-risk-odds div{font-size:12px!important}#p23AnalysisView .p23-simple-stats b{font-size:15px}}
 </style>
+
+
+<script id="p23-analysis-reference-v39">
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const num=v=>v===null||v===undefined||String(v).trim()===''?NaN:(Number.isFinite(Number(v))?Number(v):NaN);
+ const fmt=v=>Number.isFinite(num(v))?num(v).toFixed(1):'—';
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const money=v=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:2}).format(v);
+ const americanProfit=(stake,odds)=>{const o=num(String(odds??'').replace(/\s/g,''));if(!Number.isFinite(stake)||stake<=0||!Number.isFinite(o)||o===0)return null;return o>0?stake*o/100:stake*100/Math.abs(o)};
+ let chosen='';
+ function markup(){
+  const host=$('p23AnalysisView');if(!host)return false;
+  host.innerHTML=`
+   <button class="p23a-back" id="p23AnalysisBack">← VOLVER A HOY</button>
+   <div class="p23a-kicker">NBA · TEMPORADA REGULAR</div><h1 class="p23a-title">ANALIZAR</h1>
+   <div class="p23a-match"><div class="p23a-team" id="p23aHome"></div><div class="p23a-vs">VS</div><div class="p23a-team" id="p23aAway"></div></div>
+   <section class="p23v39-projection"><div class="p23v39-projection-title">TU PROYECCIÓN <small>MODELO P23</small></div>
+    <div class="p23v39-score"><div><small id="p23v39HomeCode">LOCAL</small><strong id="p23aHomePts">—</strong></div><span>–</span><div><small id="p23v39AwayCode">VISITA</small><strong id="p23aAwayPts">—</strong></div></div>
+    <div class="p23v39-proj-meta"><div><span>SPREAD</span><b id="p23aSpread">—</b></div><div><span>TOTAL</span><b id="p23aTotal">—</b><small>pts</small></div></div>
+   </section>
+   <section class="p23v39-value"><div class="p23v39-section-title"><span>◇</span> ¿VES VALOR? <small>FRENTE AL MERCADO</small></div>
+    <div class="p23v39-value-row" id="p23v39SpreadRow"><div class="p23v39-value-copy"><b>Spread real</b><small id="p23v39SpreadText">Esperando captura del mercado</small></div><span class="p23v39-badge neutral" id="p23v39SpreadBadge">SIN DATOS</span></div>
+    <div class="p23v39-value-row" id="p23v39TotalRow"><div class="p23v39-value-copy"><b>Total real</b><small id="p23v39TotalText">Esperando captura del mercado</small></div><span class="p23v39-badge neutral" id="p23v39TotalBadge">SIN DATOS</span></div>
+    <div class="p23v39-pick" id="p23v39Pick" hidden></div>
+   </section>
+   <section class="p23v39-calculator"><div class="p23v39-section-title"><span>▦</span> CALCULADORA <small>AJUSTA TU APUESTA</small></div>
+    <div class="p23v39-market-choice" id="p23v39MarketChoice" hidden><span>Calcular:</span><button type="button" data-p23-pick="spread">Spread</button><button type="button" data-p23-pick="total">Total</button></div>
+    <label class="p23v39-stake-label" for="p23StakeAmount">¿Cuánto apuestas?</label><div class="p23v39-stake-controls"><span>$</span><input id="p23StakeAmount" type="number" min="1" step="1" value="100"><small>MXN</small></div>
+    <div class="p23v39-outcomes"><div><small>SI GANAS</small><b id="p23PotentialProfit">—</b></div><div><small>SI PIERDES</small><b id="p23v39Loss">—</b></div></div>
+    <p class="p23v39-calc-note" id="p23v39CalcNote">Cuando P23 detecte una oportunidad, aquí verás cuánto podrías ganar.</p>
+   </section>
+   <p class="p23a-state" id="p23aStatus">Esperando proyección del modelo…</p>
+   <span id="p23aProbHome" hidden>—</span><span id="p23aProbAway" hidden>—</span><span id="p23TotalProjected" hidden>—</span><span id="p23SpreadProjected" hidden>—</span><span id="p23TotalMarket" hidden>—</span><span id="p23SpreadMarket" hidden>—</span>
+  `;
+  $('p23AnalysisBack').onclick=()=>window.P23ShowScreen('home');
+  host.querySelectorAll('[data-p23-pick]').forEach(b=>b.addEventListener('click',()=>{chosen=b.dataset.p23Pick;syncCalculator();}));
+  $('p23StakeAmount').addEventListener('input',syncCalculator);
+  return true;
+ }
+ function setBadge(id,state){const el=$(id);if(!el)return;el.className='p23v39-badge '+state;el.textContent=state==='yes'?'SÍ HAY VALOR':state==='no'?'NO HAY VALOR':'SIN DATOS';}
+ function projection(){const s=window.P23QuantumModelSnapshot;if(!s)return null;const h=num(s.expectedHome),a=num(s.expectedAway);if(!Number.isFinite(h)||!Number.isFinite(a))return null;return {home:s.homeName,away:s.awayName,h,a,total:num(s.expectedTotal)||h+a,margin:h-a};}
+ function renderProjection(s){if(!s)return;const h=num(s.expectedHome),a=num(s.expectedAway);if(!Number.isFinite(h)||!Number.isFinite(a))return;const margin=h-a,total=num(s.expectedTotal)||h+a;const homeCode=$('p23v39HomeCode'),awayCode=$('p23v39AwayCode');if(homeCode)homeCode.textContent=short(s.homeName);if(awayCode)awayCode.textContent=short(s.awayName);$('p23aHomePts').textContent=h.toFixed(1);$('p23aAwayPts').textContent=a.toFixed(1);$('p23aTotal').textContent=total.toFixed(1);$('p23aSpread').textContent=margin>=0?`${short(s.homeName)} -${Math.abs(margin).toFixed(1)}`:`${short(s.awayName)} -${Math.abs(margin).toFixed(1)}`;$('p23aStatus').textContent='Proyección lista.';analyzeMarkets();}
+ function short(name){const map={"Atlanta Hawks":"ATL","Boston Celtics":"BOS","Brooklyn Nets":"BKN","Charlotte Hornets":"CHA","Chicago Bulls":"CHI","Cleveland Cavaliers":"CLE","Dallas Mavericks":"DAL","Denver Nuggets":"DEN","Detroit Pistons":"DET","Golden State Warriors":"GSW","Houston Rockets":"HOU","Indiana Pacers":"IND","Los Angeles Clippers":"LAC","Los Angeles Lakers":"LAL","Memphis Grizzlies":"MEM","Miami Heat":"MIA","Milwaukee Bucks":"MIL","Minnesota Timberwolves":"MIN","New Orleans Pelicans":"NOP","New York Knicks":"NYK","Oklahoma City Thunder":"OKC","Orlando Magic":"ORL","Philadelphia 76ers":"PHI","Phoenix Suns":"PHX","Portland Trail Blazers":"POR","Sacramento Kings":"SAC","San Antonio Spurs":"SAS","Toronto Raptors":"TOR","Utah Jazz":"UTA","Washington Wizards":"WAS"};return map[name]||String(name||'').slice(0,3).toUpperCase();}
+ function analyzeMarkets(){const p=projection(),m=window.P23V36Market;if(!p||!m){setBadge('p23v39SpreadBadge','na');setBadge('p23v39TotalBadge','na');$('p23v39SpreadText').textContent='Sin línea de spread capturada';$('p23v39TotalText').textContent='Sin línea de total capturada';$('p23v39Pick').hidden=true;syncCalculator();return;}
+  const totalLine=num(m.current_line),totalGap=p.total-totalLine,totalOdds=totalGap>0?m.current_over_odds:m.current_under_odds;
+  const spreadLine=num(m.spread_home_line),spreadGap=p.margin+spreadLine,spreadHome=spreadGap>0,spreadOdds=spreadHome?m.spread_home_odds:m.spread_away_odds;
+  const validTotal=Number.isFinite(totalLine)&&String(totalOdds??'').trim()!==''&&num(totalOdds)!==0;
+  const validSpread=Number.isFinite(spreadLine)&&String(spreadOdds??'').trim()!==''&&num(spreadOdds)!==0;
+  const totalSide=totalGap>0?'OVER':'UNDER',spreadTeam=spreadHome?p.home:p.away,spreadPick=spreadHome?spreadLine:-spreadLine;
+  const totalValue=validTotal&&Math.abs(totalGap)>=2,spreadValue=validSpread&&Math.abs(spreadGap)>=2;
+  setBadge('p23v39TotalBadge',validTotal?(totalValue?'yes':'no'):'na');setBadge('p23v39SpreadBadge',validSpread?(spreadValue?'yes':'no'):'na');
+  $('p23v39TotalText').textContent=validTotal?`${totalSide} ${fmt(totalLine)} · ${safe(totalOdds)}`:'Sin línea de total capturada';
+  $('p23v39SpreadText').textContent=validSpread?`${short(spreadTeam)} ${spreadPick>0?'+':''}${fmt(spreadPick)} · ${safe(spreadOdds)}`:'Sin línea de spread capturada';
+  window.P23V39Picks={total:{valid:validTotal,value:totalValue,side:totalSide,line:totalLine,odds:totalOdds,gap:totalGap},spread:{valid:validSpread,value:spreadValue,team:spreadTeam,line:spreadPick,odds:spreadOdds,gap:spreadGap}};
+  const picks=window.P23V39Picks,first=spreadValue?'spread':totalValue?'total':'';if(!chosen||!picks[chosen]?.value)chosen=first;
+  const pickBox=$('p23v39Pick');if(first){const item=picks[first];pickBox.hidden=false;pickBox.innerHTML=`<span>RECOMENDACIÓN P23</span><b>${first==='total'?`${item.side} ${fmt(item.line)}`:`${short(item.team)} ${item.line>0?'+':''}${fmt(item.line)}`}</b><em>@ ${safe(item.odds)}</em>`;}else{pickBox.hidden=true;}
+  const choice=$('p23v39MarketChoice');choice.hidden=!(spreadValue&&totalValue);choice.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.p23Pick===chosen));syncCalculator();
+ }
+ function syncCalculator(){const picks=window.P23V39Picks||{},p=picks[chosen];const input=$('p23StakeAmount');if(!input)return;const stake=num(input.value),profit=p?.value?americanProfit(stake,p.odds):null;$('p23PotentialProfit').textContent=profit==null?'—':money(profit);$('p23v39Loss').textContent=Number.isFinite(stake)&&stake>0?`−${money(stake)}`:'—';$('p23v39CalcNote').textContent=p?.value?`P23 señala ${chosen==='total'?`${p.side} ${fmt(p.line)}`:`${short(p.team)} ${p.line>0?'+':''}${fmt(p.line)}`} a momio ${p.odds}.`:'No hay una jugada con valor claro para calcular en este momento.';}
+ function syncMarket(){analyzeMarkets();}
+ function install(){if(!$('p23AnalysisView'))return false;markup();const oldUpdate=window.P23UpdateAnalysis;window.P23UpdateAnalysis=function(s){if(typeof oldUpdate==='function')try{oldUpdate(s)}catch(e){}renderProjection(s||window.P23QuantumModelSnapshot);};
+  const oldLoad=window.P23LoadMarketForActiveMatch;window.P23LoadMarketForActiveMatch=async function(){if(typeof oldLoad==='function')await oldLoad();syncMarket();};
+  const oldOpen=window.P23OpenMatchAnalysis;if(oldOpen&&!oldOpen.__p23v39){const wrapped=async function(...args){chosen='';const result=await oldOpen.apply(this,args);const s=window.P23QuantumModelSnapshot;if(s&&s.homeName===args[0]&&s.awayName===args[1])renderProjection(s);await window.P23LoadMarketForActiveMatch?.();syncMarket();return result;};wrapped.__p23v39=true;window.P23OpenMatchAnalysis=wrapped;}
+  const s=window.P23QuantumModelSnapshot;if(s)renderProjection(s);syncMarket();return true;}
+ let installed=false;function tryInstall(){if(installed)return;installed=install();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tryInstall,{once:true});else tryInstall();
+ const mo=new MutationObserver(()=>{if(!installed)tryInstall();});mo.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+
+
+<style id="p23-analysis-reference-v39-style">
+#p23AnalysisView{max-width:620px!important;padding:7px 0 34px!important;font-family:Inter,Arial,sans-serif!important;color:#f4f6fb!important}
+#p23AnalysisView .p23a-back{font-size:11px!important;letter-spacing:.03em!important;color:#aab8d0!important;font-weight:550!important}
+#p23AnalysisView .p23a-kicker{display:none!important}
+#p23AnalysisView .p23a-title{font-size:clamp(24px,4vw,31px)!important;letter-spacing:.28em!important;text-align:center!important;font-weight:650!important;margin:8px 0 19px!important}
+#p23AnalysisView .p23a-title:after{content:"";display:block;width:48px;height:2px;background:#d8b66e;margin:9px auto 0;border-radius:3px}
+#p23AnalysisView .p23a-match{padding:17px 12px!important;border-radius:14px!important;box-shadow:none!important;grid-template-columns:1fr 38px 1fr!important;gap:5px!important;background:linear-gradient(145deg,#0c1b36,#071329)!important;border-color:#1c2d4a!important}
+#p23AnalysisView .p23a-team img{width:54px!important;height:54px!important;margin-bottom:7px!important}
+#p23AnalysisView .p23a-team b{font-size:14px!important;font-weight:750!important}
+#p23AnalysisView .p23a-team small{font-size:9px!important;letter-spacing:.17em!important;margin-top:4px!important}
+#p23AnalysisView .p23a-vs{font-size:17px!important;color:#657795!important}
+#p23AnalysisView .p23v39-projection{margin-top:17px!important;padding:14px 13px 12px!important;border:1px solid #1c2d4a!important;border-radius:15px!important;background:linear-gradient(145deg,#0a1932,#071329)!important}
+#p23AnalysisView .p23v39-projection-title{display:flex;align-items:center;justify-content:space-between;color:#e4c77e;font-size:11px;font-weight:800;letter-spacing:.17em}
+#p23AnalysisView .p23v39-projection-title small{font-size:9px;color:#8191aa;letter-spacing:.04em;font-weight:500}
+#p23AnalysisView .p23v39-score{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;text-align:center;padding:13px 0 12px}
+#p23AnalysisView .p23v39-score>div{display:grid;gap:2px}
+#p23AnalysisView .p23v39-score small{font-size:11px;color:#3ebc8a;font-weight:750;letter-spacing:.12em}
+#p23AnalysisView .p23v39-score>div:last-child small{color:#b27ae7}
+#p23AnalysisView .p23v39-score strong{font-size:clamp(34px,7vw,46px);line-height:1.05;color:#f6f7fb;font-weight:800;letter-spacing:-.04em}
+#p23AnalysisView .p23v39-score>span{font-size:22px;color:#7787a1}
+#p23AnalysisView .p23v39-proj-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#p23AnalysisView .p23v39-proj-meta>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;padding:9px 10px;border:1px solid #1d304d;border-radius:10px;background:#0a1730}
+#p23AnalysisView .p23v39-proj-meta span{font-size:9px;letter-spacing:.1em;color:#91a1b9}
+#p23AnalysisView .p23v39-proj-meta b{font-size:15px;color:#f0d28d;text-align:right}
+#p23AnalysisView .p23v39-proj-meta small{font-size:9px;color:#8999b0}
+#p23AnalysisView .p23v39-value{margin-top:18px}
+#p23AnalysisView .p23v39-section-title{display:flex;align-items:center;gap:8px;color:#e9edf6;font-size:12px;font-weight:800;letter-spacing:.16em;margin-bottom:10px}
+#p23AnalysisView .p23v39-section-title>span{color:#d8b66e;font-size:19px}
+#p23AnalysisView .p23v39-section-title>small{margin-left:auto;color:#8494ad;font-size:9px;letter-spacing:.04em;font-weight:500}
+#p23AnalysisView .p23v39-value-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin-top:7px;border:1px solid #1d304d;border-radius:11px;background:linear-gradient(145deg,#0b1931,#08152a)}
+#p23AnalysisView .p23v39-value-copy{display:grid;gap:3px;min-width:0}
+#p23AnalysisView .p23v39-value-copy b{font-size:13px;color:#edf1f8;font-weight:650}
+#p23AnalysisView .p23v39-value-copy small{font-size:11px;color:#a3b1c6}
+#p23AnalysisView .p23v39-badge{flex:none;padding:7px 10px;border-radius:8px;font-size:10px;font-weight:850;letter-spacing:.025em;white-space:nowrap}
+#p23AnalysisView .p23v39-badge.yes{background:rgba(17,128,83,.2);border:1px solid rgba(51,211,143,.35);color:#48d99a}
+#p23AnalysisView .p23v39-badge.no{background:rgba(145,43,53,.2);border:1px solid rgba(222,93,105,.3);color:#ed7b83}
+#p23AnalysisView .p23v39-badge.neutral{background:#14233b;border:1px solid #293b58;color:#9aaac0}
+#p23AnalysisView .p23v39-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:10px 12px;border:1px solid #28634c;border-radius:10px;background:rgba(13,78,54,.2)}
+#p23AnalysisView .p23v39-pick[hidden]{display:none!important}
+#p23AnalysisView .p23v39-pick span{font-size:9px;letter-spacing:.1em;color:#a6c8b8;flex-basis:100%}
+#p23AnalysisView .p23v39-pick b{font-size:16px;color:#f5f8fb}
+#p23AnalysisView .p23v39-pick em{font-size:12px;font-style:normal;font-weight:800;color:#4ed69a;background:#104b37;border-radius:6px;padding:4px 7px}
+#p23AnalysisView .p23v39-calculator{margin-top:18px;padding:13px;border:1px solid #1d304d;border-radius:14px;background:linear-gradient(145deg,#0a1932,#071329)}
+#p23AnalysisView .p23v39-market-choice{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:10px;color:#94a4bb}
+#p23AnalysisView .p23v39-market-choice[hidden]{display:none!important}
+#p23AnalysisView .p23v39-market-choice button{border:1px solid #2b3d59;border-radius:7px;padding:5px 9px;background:#0c1b34;color:#aebbd0;font-size:10px}
+#p23AnalysisView .p23v39-market-choice button.active{border-color:#d7b568;color:#f2d58f;background:#2b271c}
+#p23AnalysisView .p23v39-stake-label{display:block;font-size:11px;color:#b5c2d5;margin:7px 0 5px}
+#p23AnalysisView .p23v39-stake-controls{display:flex;align-items:center;gap:8px;border:1px solid #d0ad5d;border-radius:10px;padding:7px 10px;background:#09162b}
+#p23AnalysisView .p23v39-stake-controls>span{font-size:20px;color:#d7b568;font-weight:750}
+#p23AnalysisView .p23v39-stake-controls input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:24px;font-weight:800}
+#p23AnalysisView .p23v39-stake-controls small{font-size:10px;color:#8494ad;border-left:1px solid #293a55;padding-left:10px}
+#p23AnalysisView .p23v39-outcomes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+#p23AnalysisView .p23v39-outcomes>div{padding:9px 10px;border:1px solid #1e304c;border-radius:9px;background:#0a1730}
+#p23AnalysisView .p23v39-outcomes small{display:block;color:#93a4bd;font-size:9px;letter-spacing:.06em}
+#p23AnalysisView .p23v39-outcomes b{display:block;color:#43d493;font-size:19px;margin-top:3px}
+#p23AnalysisView .p23v39-outcomes>div:last-child b{color:#e47b83}
+#p23AnalysisView .p23v39-calc-note{font-size:10px;color:#8fa1ba;margin:9px 0 0;line-height:1.4}
+#p23AnalysisView .p23a-state{font-size:9px;color:#7586a0;margin-top:10px}
+@media(max-width:560px){#p23AnalysisView{padding-left:0!important;padding-right:0!important}#p23AnalysisView .p23a-match{padding:14px 8px!important}#p23AnalysisView .p23a-team img{width:46px!important;height:46px!important}#p23AnalysisView .p23v39-projection{padding:12px 10px}#p23AnalysisView .p23v39-badge{font-size:9px;padding:6px 7px}#p23AnalysisView .p23v39-value-row{padding:10px 9px}}
+</style>
