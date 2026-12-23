@@ -6,7 +6,10 @@ export const config = {
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
+    return res.status(405).json({
+      ok: false,
+      error: "Method not allowed"
+    });
   }
 
   const apiKey = process.env.BALLDONTLIE_API_KEY;
@@ -33,7 +36,11 @@ export default async function handler(req, res) {
   const TABLE = "nba_team_stats";
   const BASE_URL = supabaseUrl.replace(/\/+$/, "");
 
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  // ?dry_run=1 calcula sin modificar Supabase.
+  const DRY_RUN = req.query?.dry_run === "1";
+
+  const wait = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
 
   function normalizar(value) {
     return String(value || "")
@@ -44,20 +51,25 @@ export default async function handler(req, res) {
   }
 
   async function consultarSupabase(path, options = {}) {
-    const response = await fetch(`${BASE_URL}/rest/v1/${path}`, {
-      ...options,
-      headers: {
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-        "Content-Type": "application/json",
-        ...options.headers
-      },
-      signal: AbortSignal.timeout(20000)
-    });
+    const response = await fetch(
+      `${BASE_URL}/rest/v1/${path}`,
+      {
+        ...options,
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          "Content-Type": "application/json",
+          ...options.headers
+        },
+        signal: AbortSignal.timeout(20000)
+      }
+    );
 
     if (!response.ok) {
       const detail = await response.text();
-      throw new Error(`Supabase ${response.status}: ${detail}`);
+      throw new Error(
+        `Supabase ${response.status}: ${detail}`
+      );
     }
 
     return response;
@@ -69,9 +81,15 @@ export default async function handler(req, res) {
     let paginas = 0;
 
     do {
-      const url = new URL("https://api.balldontlie.io/v1/games");
+      const url = new URL(
+        "https://api.balldontlie.io/v1/games"
+      );
 
-      url.searchParams.append("seasons[]", String(SEASON));
+      url.searchParams.append(
+        "seasons[]",
+        String(SEASON)
+      );
+
       url.searchParams.set("season_type", "regular");
       url.searchParams.set("per_page", "100");
 
@@ -94,25 +112,30 @@ export default async function handler(req, res) {
       }
 
       const data = await response.json();
+
       partidos.push(...(data.data || []));
+
       cursor = data.meta?.next_cursor ?? null;
       paginas++;
 
-      if (paginas > 100) {
-        throw new Error("Se alcanzó el límite de seguridad de paginación");
+      if (paginas > 20) {
+        throw new Error(
+          "Se alcanzó el límite de seguridad de paginación."
+        );
       }
 
-      // Respetar el límite de solicitudes de las claves de prueba.
+      // Las claves de prueba tienen límite de solicitudes.
       if (cursor !== null) {
         await wait(12500);
       }
+
     } while (cursor !== null);
 
     return { partidos, paginas };
   }
 
   try {
-    // 1. Leer los 30 equipos existentes de la temporada.
+    // 1. Leer los 30 equipos existentes.
     const query = new URLSearchParams({
       select: "id,team_name,season",
       season: `eq.${SEASON_LABEL}`
@@ -126,37 +149,35 @@ export default async function handler(req, res) {
 
     if (!Array.isArray(equiposDB) || equiposDB.length !== 30) {
       throw new Error(
-        `Se esperaban 30 equipos en Supabase y se encontraron ${equiposDB?.length ?? 0}. No se modificó nada.`
+        `Se esperaban 30 equipos y se encontraron ${equiposDB?.length ?? 0}. No se modificó nada.`
       );
     }
 
-    // 2. Consultar todos los partidos de temporada regular.
+    // 2. Consultar partidos de temporada regular.
     const { partidos, paginas } = await consultarPartidos();
 
-    const finalizados = partidos.filter(p => {
-      const estado = String(p.status_state || "").toLowerCase();
-      const status = String(p.status || "").trim().toLowerCase();
-
-      return (
-        (estado === "final" || status === "final") &&
-        p.postseason !== true &&
-        !p.postponed
-      );
-    });
+    // Utilizar el estado oficial de ciclo de vida.
+    const finalizados = partidos.filter(p =>
+      p.status_state === "final" &&
+      p.postseason === false &&
+      p.postponed !== true
+    );
 
     if (finalizados.length === 0) {
       return res.status(200).json({
         ok: true,
-        mensaje: "Todavía no hay partidos finalizados para procesar.",
+        simulacion: DRY_RUN,
+        mensaje: "No hay partidos finalizados para procesar.",
         partidos_consultados: partidos.length
       });
     }
 
-    // 3. Preparar acumuladores para los equipos existentes.
+    // 3. Crear acumuladores.
     const acumulados = new Map();
+    const indiceEquipos = new Map();
 
     for (const equipo of equiposDB) {
-      acumulados.set(equipo.id, {
+      const item = {
         equipo,
         homeGames: 0,
         awayGames: 0,
@@ -168,31 +189,35 @@ export default async function handler(req, res) {
         homePointsAgainst: 0,
         awayPointsFor: 0,
         awayPointsAgainst: 0
-      });
+      };
+
+      acumulados.set(equipo.id, item);
+
+      const nombre = normalizar(equipo.team_name);
+
+      if (indiceEquipos.has(nombre)) {
+        throw new Error(
+          `Nombre de equipo duplicado en Supabase: ${equipo.team_name}`
+        );
+      }
+
+      indiceEquipos.set(nombre, item);
     }
 
-    // Permite reconocer tanto el nombre completo como el nombre corto.
-    const indiceEquipos = new Map();
-
-    for (const equipo of equiposDB) {
-      const key = acumulados.get(equipo.id);
-
-      // Los nombres se comparan contra los nombres de BALLDONTLIE.
-      indiceEquipos.set(normalizar(equipo.team_name), key);
-    }
-
-    // 4. Relacionar los nombres de los equipos de la API con Supabase.
+    // 4. Relacionar los equipos de BALLDONTLIE.
     function encontrarEquipo(apiTeam) {
       if (!apiTeam) return null;
 
       const candidatos = [
         apiTeam.full_name,
-        apiTeam.name,
         `${apiTeam.city || ""} ${apiTeam.name || ""}`.trim()
       ];
 
       for (const nombre of candidatos) {
-        const encontrado = indiceEquipos.get(normalizar(nombre));
+        const encontrado = indiceEquipos.get(
+          normalizar(nombre)
+        );
+
         if (encontrado) return encontrado;
       }
 
@@ -207,7 +232,16 @@ export default async function handler(req, res) {
 
       if (!local || !visitante) {
         throw new Error(
-          `No se pudo relacionar un equipo del partido ${partido.id}. No se modificó Supabase.`
+          `No se pudo identificar un equipo del partido ${partido.id}. No se modificó nada.`
+        );
+      }
+
+      if (
+        partido.home_team_score == null ||
+        partido.visitor_team_score == null
+      ) {
+        throw new Error(
+          `El partido ${partido.id} aparece finalizado, pero no tiene marcador completo.`
         );
       }
 
@@ -218,7 +252,9 @@ export default async function handler(req, res) {
         !Number.isFinite(puntosLocal) ||
         !Number.isFinite(puntosVisitante)
       ) {
-        continue;
+        throw new Error(
+          `Marcador inválido en el partido ${partido.id}.`
+        );
       }
 
       local.homeGames++;
@@ -235,32 +271,29 @@ export default async function handler(req, res) {
       } else if (puntosVisitante > puntosLocal) {
         visitante.awayWins++;
         local.homeLosses++;
+      } else {
+        throw new Error(
+          `Marcador empatado no válido en el partido ${partido.id}.`
+        );
       }
 
       partidosProcesados++;
     }
 
-    // 5. Validar que los 30 equipos tengan información antes de escribir.
+    // 5. Validar todos los equipos antes de escribir.
     const sinDatos = [];
+    const resultados = [];
 
     for (const item of acumulados.values()) {
       if (item.homeGames === 0 || item.awayGames === 0) {
         sinDatos.push(item.equipo.team_name);
+        continue;
       }
-    }
 
-    if (sinDatos.length > 0) {
-      throw new Error(
-        `No se encontraron partidos de local y visitante para: ${sinDatos.join(", ")}. No se modificó Supabase.`
-      );
-    }
+      resultados.push({
+        id: item.equipo.id,
+        team_name: item.equipo.team_name,
 
-    // 6. Actualizar únicamente columnas estadísticas.
-    // PACE, momios y líneas manuales quedan intactos.
-    let equiposActualizados = 0;
-
-    for (const item of acumulados.values()) {
-      const datos = {
         games_home: item.homeGames,
         games_away: item.awayGames,
 
@@ -272,52 +305,109 @@ export default async function handler(req, res) {
         points_for_home: Number(
           (item.homePointsFor / item.homeGames).toFixed(2)
         ),
+
         points_against_home: Number(
           (item.homePointsAgainst / item.homeGames).toFixed(2)
         ),
+
         points_for_away: Number(
           (item.awayPointsFor / item.awayGames).toFixed(2)
         ),
+
         points_against_away: Number(
           (item.awayPointsAgainst / item.awayGames).toFixed(2)
-        ),
+        )
+      });
+    }
 
-        updated_at: new Date().toISOString()
-      };
+    if (sinDatos.length > 0) {
+      throw new Error(
+        `Faltan partidos de local o visitante para: ${sinDatos.join(", ")}. No se modificó nada.`
+      );
+    }
 
+    if (resultados.length !== 30) {
+      throw new Error(
+        "La validación final no encontró exactamente 30 equipos."
+      );
+    }
+
+    // 6. MODO SIMULACIÓN: no escribir en Supabase.
+    if (DRY_RUN) {
+      return res.status(200).json({
+        ok: true,
+        simulacion: true,
+        mensaje: "Simulación completada. No se modificó Supabase.",
+        temporada: SEASON_LABEL,
+        partidos_consultados: partidos.length,
+        partidos_finalizados: finalizados.length,
+        partidos_procesados: partidosProcesados,
+        paginas_api: paginas,
+        equipos_calculados: resultados.length,
+        resultados
+      });
+    }
+
+    // 7. MODO REAL: actualizar solo columnas estadísticas.
+    // No se envían PACE, momios ni líneas manuales.
+    const actualizados = [];
+    const errores = [];
+
+    for (const datos of resultados) {
       const updateQuery = new URLSearchParams({
-        id: `eq.${item.equipo.id}`,
+        id: `eq.${datos.id}`,
         season: `eq.${SEASON_LABEL}`
       });
 
-      const updateResponse = await consultarSupabase(
-        `${TABLE}?${updateQuery.toString()}`,
-        {
-          method: "PATCH",
-          headers: {
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify(datos)
-        }
-      );
+      const payload = { ...datos };
 
-      if (!updateResponse.ok) {
-        throw new Error(
-          `No se pudo actualizar ${item.equipo.team_name}`
+      delete payload.id;
+      delete payload.team_name;
+
+      payload.updated_at = new Date().toISOString();
+
+      try {
+        await consultarSupabase(
+          `${TABLE}?${updateQuery.toString()}`,
+          {
+            method: "PATCH",
+            headers: {
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify(payload)
+          }
         );
-      }
 
-      equiposActualizados++;
+        actualizados.push(datos.team_name);
+
+      } catch (error) {
+        errores.push({
+          equipo: datos.team_name,
+          error: error.message
+        });
+
+        // Detenerse para no continuar con más equipos.
+        break;
+      }
+    }
+
+    if (errores.length > 0) {
+      return res.status(500).json({
+        ok: false,
+        mensaje: "Actualización incompleta. Revisar los equipos pendientes.",
+        temporada: SEASON_LABEL,
+        equipos_actualizados: actualizados.length,
+        actualizados,
+        errores
+      });
     }
 
     return res.status(200).json({
       ok: true,
+      simulacion: false,
       temporada: SEASON_LABEL,
-      partidos_consultados: partidos.length,
-      partidos_finalizados: finalizados.length,
       partidos_procesados: partidosProcesados,
-      paginas_api: paginas,
-      equipos_actualizados: equiposActualizados,
+      equipos_actualizados: actualizados.length,
       pace_y_lineas_manuales: "Sin modificaciones"
     });
 
