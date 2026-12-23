@@ -230,12 +230,22 @@ export default async function handler(req, res) {
       const local = encontrarEquipo(partido.home_team);
       const visitante = encontrarEquipo(partido.visitor_team);
 
-      if (!local || !visitante) {
-        throw new Error(
-          `No se pudo identificar un equipo del partido ${partido.id}. No se modificó nada.`
-        );
-      }
+     if (!local || !visitante) {
+  const describir = equipo => equipo ? {
+    id: equipo.id,
+    full_name: equipo.full_name,
+    city: equipo.city,
+    name: equipo.name
+  } : null;
 
+  throw new Error(JSON.stringify({
+    mensaje: "No se pudo identificar un equipo",
+    partido: partido.id,
+    local_api: describir(partido.home_team),
+    visitante_api: describir(partido.visitor_team),
+    equipos_supabase: equiposDB.map(e => e.team_name)
+  }));
+}
       if (
         partido.home_team_score == null ||
         partido.visitor_team_score == null
