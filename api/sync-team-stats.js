@@ -358,65 +358,54 @@ export default async function handler(req, res) {
 
     // 7. MODO REAL: actualizar solo columnas estadísticas.
     // No se envían PACE, momios ni líneas manuales.
-    const actualizados = [];
-    const errores = [];
+    
+    // 7. MODO REAL: actualización atómica de los 30 equipos.
+    // Supabase ejecuta todo en una transacción.
+    // Si un equipo falla, se revierte toda la operación.
 
-    for (const datos of resultados) {
-      const updateQuery = new URLSearchParams({
-        id: `eq.${datos.id}`,
-        season: `eq.${SEASON_LABEL}`
-      });
+    const filas = resultados.map(datos => ({
+      id: String(datos.id),
+      games_home: datos.games_home,
+      games_away: datos.games_away,
+      wins_home: datos.wins_home,
+      losses_home: datos.losses_home,
+      wins_away: datos.wins_away,
+      losses_away: datos.losses_away,
+      points_for_home: datos.points_for_home,
+      points_against_home: datos.points_against_home,
+      points_for_away: datos.points_for_away,
+      points_against_away: datos.points_against_away
+    }));
 
-      const payload = { ...datos };
-
-      delete payload.id;
-      delete payload.team_name;
-
-      payload.updated_at = new Date().toISOString();
-
-      try {
-        await consultarSupabase(
-          `${TABLE}?${updateQuery.toString()}`,
-          {
-            method: "PATCH",
-            headers: {
-              Prefer: "return=minimal"
-            },
-            body: JSON.stringify(payload)
-          }
-        );
-
-        actualizados.push(datos.team_name);
-
-      } catch (error) {
-        errores.push({
-          equipo: datos.team_name,
-          error: error.message
-        });
-
-        // Detenerse para no continuar con más equipos.
-        break;
+    const rpcResponse = await consultarSupabase(
+      "rpc/sync_nba_team_stats",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          p_rows: filas,
+          p_season: SEASON_LABEL
+        })
       }
-    }
+    );
 
-    if (errores.length > 0) {
-      return res.status(500).json({
-        ok: false,
-        mensaje: "Actualización incompleta. Revisar los equipos pendientes.",
-        temporada: SEASON_LABEL,
-        equipos_actualizados: actualizados.length,
-        actualizados,
-        errores
-      });
+    const resultadoRPC = await rpcResponse.json();
+
+    if (!resultadoRPC || resultadoRPC.ok !== true ||
+        resultadoRPC.equipos_actualizados !== 30) {
+      throw new Error(
+        "Supabase no confirmó la actualización de los 30 equipos."
+      );
     }
 
     return res.status(200).json({
       ok: true,
       simulacion: false,
+      mensaje: "Sincronización completada correctamente.",
       temporada: SEASON_LABEL,
       partidos_procesados: partidosProcesados,
-      equipos_actualizados: actualizados.length,
-      pace_y_lineas_manuales: "Sin modificaciones"
+      equipos_actualizados: resultadoRPC.equipos_actualizados,
+      pace_y_lineas_manuales: "Sin modificaciones",
+      transaccion: "Completada"
     });
 
   } catch (error) {
