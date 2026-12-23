@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>NBA Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>DIAGNÓSTICO V16 · Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">  
     <!-- Tailwind CSS -->
@@ -6382,18 +6382,18 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(211,181,112,.22)">
     <strong style="display:block;color:#e5c77f;font-size:12px;letter-spacing:.08em;margin-bottom:9px">HÁNDICAP · SPREAD</strong>
     <div class="p23-mm-grid">
-     <label>Línea hándicap del local<input id="p23MarketSpreadLine" type="number" step="0.5" placeholder="-3.5"></label>
+     <label id="p23MarketSpreadLineLabel">Hándicap del equipo LOCAL<input id="p23MarketSpreadLine" type="number" step="0.5" placeholder="Ej. -3.5 o +1.5"></label>
      <label>Cuota hándicap local<input id="p23MarketSpreadHomeOdds" type="text" placeholder="-110 o 1.91"></label>
      <label>Cuota hándicap visitante<input id="p23MarketSpreadAwayOdds" type="text" placeholder="-110 o 1.91"></label>
     </div>
-    <small style="display:block;color:#aebdd0;margin-top:7px">La línea se registra desde la perspectiva del equipo local. Cada guardado conserva una nueva captura con fecha y hora.</small>
+    <small id="p23MarketSpreadHelp" style="display:block;color:#aebdd0;margin-top:7px">IMPORTANTE: captura el hándicap que aparece junto al equipo LOCAL, respetando su signo. Ejemplo: si el local es WAS y la casa muestra WAS +1.5, escribe +1.5. Si el local es GSW y muestra GSW -3.5, escribe -3.5. El visitante se interpreta automáticamente con el signo contrario.</small>
    </div>
    <div class="p23-mm-actions"><button type="button" class="p23-mm-save" id="p23MarketSave">GUARDAR CAPTURA</button><button type="button" id="p23MarketClear" style="border:1px solid #46566d;color:#d7e0ed">LIMPIAR</button><span id="p23MarketStatus" role="status">Captura disponible para el administrador.</span></div>
    <p style="margin-top:8px">Mercados registrados: total de puntos (Over/Under) y hándicap (spread). El hándicap se guarda en spread_home_line, spread_home_odds y spread_away_odds.</p>`;
   host.append(card);
   populateMatchOptions();
   $('p23MarketClear').addEventListener('click',()=>{['p23MarketOpenLine','p23MarketOpenOver','p23MarketOpenUnder','p23MarketCurrentLine','p23MarketCurrentOver','p23MarketCurrentUnder','p23MarketSpreadLine','p23MarketSpreadHomeOdds','p23MarketSpreadAwayOdds'].forEach(id=>$(id).value='');$('p23MarketStatus').textContent='Campos limpios.';});
-  $('p23MarketMatch').addEventListener('change',()=>{const m=selectedMatch();const meta=$('p23MarketMatchMeta');if(meta)meta.textContent=m?`${m.away} @ ${m.home} · ESPN ID ${m.eventId} · ${m.gameDate||'fecha no disponible'}`:'Selecciona un partido de la cartelera.';});
+  $('p23MarketMatch').addEventListener('change',()=>{const m=selectedMatch();const meta=$('p23MarketMatchMeta');if(meta)meta.textContent=m?`${m.away} @ ${m.home} · ESPN ID ${m.eventId} · ${m.gameDate||'fecha no disponible'}`:'Selecciona un partido de la cartelera.';const label=$('p23MarketSpreadLineLabel');if(label){const input=$('p23MarketSpreadLine');label.firstChild.textContent=m?`Hándicap de ${m.home} (LOCAL) `:'Hándicap del equipo LOCAL ';if(input)input.placeholder=m?`Línea de ${m.home}`:'Ej. -3.5 o +1.5';}});
   $('p23MarketSave').addEventListener('click',save);
  }
  function norm(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')}
@@ -6506,12 +6506,18 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const mt=$('p23aMarketTotal'),ms=$('p23aMarketSpread');
   const projectedTotal=Number(window.P23QuantumModelSnapshot?.expectedTotal);const projectedHome=Number(window.P23QuantumModelSnapshot?.expectedHome);const projectedAway=Number(window.P23QuantumModelSnapshot?.expectedAway);const projectedMargin=projectedHome-projectedAway;
   const setVerdict=(id,edge,unit)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='SIN LECTURA';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${unit}`;};
-  const homeIsUnderdog=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)&&projectedHome<projectedAway;
-  const referenceTeam=homeIsUnderdog?c.home:c.away;
   const projectedSpreadLabel=$('p23aSpread')?.textContent||'';
-  const referenceCode=(projectedSpreadLabel.match(/^\s*([A-Z0-9]{2,4})\b/)||[])[1]||((window.P23TeamCodes&&window.P23TeamCodes[referenceTeam])||String(referenceTeam||'').trim().slice(0,3).toUpperCase());
-  const projectedReferenceHandicap=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)?Math.abs(projectedHome-projectedAway):NaN;
-  const openingReferenceHandicap=spreadOpen?.spread_home_line!=null?(homeIsUnderdog?Number(spreadOpen.spread_home_line):-Number(spreadOpen.spread_home_line)):NaN;
+  const referenceCode=(projectedSpreadLabel.match(/^\s*([A-Z0-9]{2,4})\b/)||[])[1]||'';
+  const teamCode=(team)=>((window.P23TeamCodes&&window.P23TeamCodes[team])||String(team||'').trim().slice(0,3).toUpperCase());
+  const homeCode=teamCode(c.home),awayCode=teamCode(c.away);
+  // Mantener el mismo equipo que muestra el spread proyectado y convertir
+  // la línea de apertura solo si ese equipo es el visitante.
+  // P23's projected spread is always expressed from the HOME team's perspective.
+  // The database field spread_home_line follows that same convention; do not flip its sign.
+  const referenceTeam=c.home;
+  const referenceIsHome=true;
+  const projectedReferenceHandicap=Number.isFinite(projectedHome)&&Number.isFinite(projectedAway)?(projectedAway-projectedHome):NaN;
+  const openingReferenceHandicap=spreadOpen?.spread_home_line!=null?Number(spreadOpen.spread_home_line):NaN;
   if(mt)mt.textContent=totalOpen?`PUNTOS ${totalOpen.opening_line??'—'}`:'PUNTOS —';
   if(ms){
    ms.textContent='';
@@ -6586,7 +6592,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
     const homeLine=Number(spreadNow.spread_home_line);
     const projectedHomeMargin=h-a;
     const homeIsProjectedFavorite=projectedHomeMargin>=0;
-    const selectedCoverMargin=homeIsProjectedFavorite?projectedHomeMargin-homeLine:(-projectedHomeMargin)-(-homeLine);
+    const selectedCoverMargin=homeIsProjectedFavorite?projectedHomeMargin+homeLine:(-projectedHomeMargin)-homeLine;
     const selectedOdds=homeIsProjectedFavorite?spreadNow.spread_home_odds:spreadNow.spread_away_odds;
     const pCover=normalOver(selectedCoverMargin,0,sigmaSpread);
     const candidate=evaluate(pCover,selectedOdds);
