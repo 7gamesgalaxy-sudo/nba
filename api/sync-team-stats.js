@@ -205,24 +205,22 @@ export default async function handler(req, res) {
     }
 
     // 4. Relacionar los equipos de BALLDONTLIE.
-    function encontrarEquipo(apiTeam) {
-      if (!apiTeam) return null;
+ function encontrarEquipo(apiTeam) {
+  if (!apiTeam) return null;
 
-      const candidatos = [
-        apiTeam.full_name,
-        `${apiTeam.city || ""} ${apiTeam.name || ""}`.trim()
-      ];
+  const nombre = normalizar(
+    `${apiTeam.city || ""} ${apiTeam.name || ""}`
+  );
 
-      for (const nombre of candidatos) {
-        const encontrado = indiceEquipos.get(
-          normalizar(nombre)
-        );
+  const alias = {
+    "laclippers": "losangelesclippers",
+    "lalakers": "losangeleslakers"
+  };
 
-        if (encontrado) return encontrado;
-      }
+  const nombreFinal = alias[nombre] || nombre;
 
-      return null;
-    }
+  return indiceEquipos.get(nombreFinal) || null;
+}
 
     let partidosProcesados = 0;
 
