@@ -6493,7 +6493,7 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const spreadRows=ordered.filter(r=>r.spread_home_line!=null||r.spread_home_odds!=null||r.spread_away_odds!=null);
   const totalOpen=earliest(totalRows,['opening_line','opening_over_odds','opening_under_odds']);
   const totalNow=latest(totalRows,['current_line','current_over_odds','current_under_odds']);
-  const spreadOpen=earliest(spreadRows,['spread_home_line','spread_home_odds','spread_away_odds']);
+  const spreadOpen=latest(spreadRows,['spread_home_line','spread_home_odds','spread_away_odds']);
   const spreadNow=latest(spreadRows,['spread_home_line','spread_home_odds','spread_away_odds']);
   const totalMarkup=totalRows.length
    ? `<div class="p23-v42-cut"><b>TOTAL DE PUNTOS</b><br>Apertura: ${esc(totalOpen?.opening_line)} · Over ${esc(totalOpen?.opening_over_odds)} · Under ${esc(totalOpen?.opening_under_odds)}<br><strong>Actual: ${esc(totalNow?.current_line)} · Over ${esc(totalNow?.current_over_odds)} · Under ${esc(totalNow?.current_under_odds)}</strong></div>`
@@ -6506,9 +6506,10 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
   const mt=$('p23aMarketTotal'),ms=$('p23aMarketSpread');
   const projectedTotal=Number(window.P23QuantumModelSnapshot?.expectedTotal);const projectedHome=Number(window.P23QuantumModelSnapshot?.expectedHome);const projectedAway=Number(window.P23QuantumModelSnapshot?.expectedAway);const projectedMargin=projectedHome-projectedAway;
   const setVerdict=(id,edge,unit)=>{const el=$(id);if(!el)return;if(!Number.isFinite(edge)){el.className='p23a-neutral';el.textContent='SIN LECTURA';return;}el.className=edge>=1?'p23a-value-positive':edge<=-1?'p23a-value-negative':'p23a-neutral';el.textContent=`${edge>0?'+':''}${edge.toFixed(1)} ${unit}`;};
-  const projectedSpreadLabel=$('p23aSpread')?.textContent||'';
-  const referenceCode=(projectedSpreadLabel.match(/^\s*([A-Z0-9]{2,4})\b/)||[])[1]||'';
   const teamCode=(team)=>((window.P23TeamCodes&&window.P23TeamCodes[team])||String(team||'').trim().slice(0,3).toUpperCase());
+  // El código y el escudo deben salir del mismo contexto activo, nunca del texto
+  // visible de un análisis anterior que puede seguir en el DOM durante el cambio.
+  const referenceCode=teamCode(c.home);
   const homeCode=teamCode(c.home),awayCode=teamCode(c.away);
   // Mantener el mismo equipo que muestra el spread proyectado y convertir
   // la línea de apertura solo si ese equipo es el visitante.
@@ -6611,7 +6612,11 @@ body > a[aria-label="Solicitar acceso VIP por WhatsApp"]{display:none!important}
    const {data,error}=await db.from('nba_p23_market_snapshots').select('id,match_name,market,captured_at,created_at,event_id,game_date,home_team,away_team,match_key,opening_line,opening_over_odds,opening_under_odds,current_line,current_over_odds,current_under_odds,spread_home_line,spread_home_odds,spread_away_odds').order('captured_at',{ascending:false}).limit(1000);
    if(error)throw error;
    const ranked=(data||[]).map(r=>({r,score:nameMatch(r,c)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||new Date(b.r.captured_at||b.r.created_at||0)-new Date(a.r.captured_at||a.r.created_at||0));
-   const rows=ranked.map(x=>x.r);
+   // No mezclar capturas exactas del evento con coincidencias débiles por nombre.
+   // Si hay event_id exacto, solo se usan esas filas; los fallbacks se usan
+   // únicamente cuando no existe una coincidencia de mayor prioridad.
+   const bestMatchScore=ranked[0]?.score??0;
+   const rows=ranked.filter(x=>x.score===bestMatchScore).map(x=>x.r);
    if(!rows.length){body.innerHTML=`<b>Supabase respondió correctamente, pero no se encontró una captura vinculada.</b><br>Partido consultado: ${esc(c.away)} @ ${esc(c.home)}.<br>Registros revisados: ${(data||[]).length}.`;window.P23MarketData=null;return;}
    render(rows,c);
    console.info('[P23 market v49]',{match:c,records:rows.length,matchedBy:ranked[0].score});
