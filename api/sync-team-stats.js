@@ -157,11 +157,11 @@ export default async function handler(req, res) {
     const { partidos, paginas } = await consultarPartidos();
 
     // Utilizar el estado oficial de ciclo de vida.
-    const finalizados = partidos.filter(p =>
-      p.status_state === "final" &&
-      p.postseason === false &&
-      p.postponed !== true
-    );
+ const finalizados = partidos.filter(p =>
+  String(p.status_state || "").toLowerCase() === "final" &&
+  p.postseason === false &&
+  p.postponed !== true
+);
 
     if (finalizados.length === 0) {
       return res.status(200).json({
