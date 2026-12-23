@@ -3763,15 +3763,65 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
     box-sizing:border-box;
     margin:4px 0 0;
   }
-    .p23-logo-clean,
+.p23-logo-clean,
 .p23-logo-clean h1,
 .p23-logo-clean p,
 .p23-logo-clean span {
-  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
   background: none !important;
   -webkit-text-fill-color: currentColor !important;
   text-shadow: none !important;
   transform: none !important;
+}
+
+.p23-logo-clean {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(11, 18, 32, 0.72) !important;
+  border: 1px solid rgba(243, 186, 47, 0.22);
+  backdrop-filter: blur(8px);
+}
+
+.p23-logo-clean .p23-word {
+  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f4f6f8 !important;
+}
+
+.p23-logo-clean .p23-23-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #f3ba2f !important;
+}
+
+.p23-logo-clean .p23-num {
+  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  font-size: clamp(19px, 2.1vw, 25px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f3ba2f !important;
+}
+
+.p23-logo-clean .p23-ball {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #f3ba2f !important;
+  opacity: 0.92;
+}
+
+.p23-logo-clean .p23-sub {
+  font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  color: #9aa6b8 !important;
+  line-height: 1;
 }
 </style>
 <style id="p23-admin-history-visibility">
@@ -3787,11 +3837,20 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
             <div class="p23-header-brand">
             <div class="p23-brand-copy">
 <a href="/" class="p23-logo-clean inline-flex flex-col select-none no-underline">
-  <h1 class="m-0 flex items-baseline gap-2.5 text-[22px] sm:text-[26px] font-bold tracking-[0.16em] uppercase leading-none">
-    <span class="text-[#F4F6F8]">POSESIÓN</span>
-    <span class="text-[#D4AF37] font-semibold tracking-[0.08em]">23</span>
+  <h1 class="m-0 flex items-center gap-2.5 uppercase leading-none">
+    <span class="p23-word">POSESIÓN</span>
+    <span class="p23-23-wrap">
+      <span class="p23-num">23</span>
+      <svg class="p23-ball" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="11.5" stroke="currentColor" stroke-width="1.4" />
+        <line x1="14" y1="2.5" x2="14" y2="25.5" stroke="currentColor" stroke-width="1.15" />
+        <line x1="2.5" y1="14" x2="25.5" y2="14" stroke="currentColor" stroke-width="1.15" />
+        <path d="M5.5 5.5C9.5 9.5 9.5 18.5 5.5 22.5" stroke="currentColor" stroke-width="1.15" />
+        <path d="M22.5 5.5C18.5 9.5 18.5 18.5 22.5 22.5" stroke="currentColor" stroke-width="1.15" />
+      </svg>
+    </span>
   </h1>
-  <p class="m-0 mt-1.5 text-[9px] sm:text-[10px] font-medium tracking-[0.34em] uppercase text-[#8A94A6] leading-none">
+  <p class="p23-sub m-0 uppercase">
     BASKETBALL ANALYTICS
     <span id="nbaAdminSecretTrigger" role="button" tabindex="0" aria-label="Acceso de administrador"></span>
   </p>
