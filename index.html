@@ -15,8 +15,8 @@
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap');
+        
         body {
             font-family: 'Inter', sans-serif;
             background-color: #102227;
@@ -3775,10 +3775,28 @@ body>header .p23-header-brand{display:flex!important;align-items:center!importan
     <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="p23-header-brand">
-                <div class="p23-brand-copy">
-                    <h1 class="p23-brand-title"><span class="p23-brand-word">POSESIÓN</span><b class="p23-brand-number">23</b></h1>
-                    <p class="p23-brand-tagline">BASKETBALL ANALYTICS<span id="nbaAdminSecretTrigger" role="button" tabindex="0" aria-label="Acceso de administración" title="" class="p23-secret-r cursor-pointer select-none" style="font-size:0;letter-spacing:0">.</span></p>
-                </div>
+            <div class="p23-brand-copy">
+                <a href="/" class="flex flex-col select-none group no-underline">
+                    <h1 class="flex items-center gap-2 text-white font-bold tracking-[0.14em] text-xl sm:text-2xl leading-none" style="font-family: 'Space Grotesk', sans-serif;">
+                        <span class="p23-brand-word uppercase">POSESIÓN</span>
+                        <span class="relative flex items-center gap-1.5 font-extrabold text-[#E2B438]">
+                            <b class="p23-brand-number">23</b>
+                            <!-- Ícono minimalista vanguardista de cancha / órbita -->
+                            <svg class="w-6 h-6 opacity-80 inline-block" viewBox="0 0 24 24" fill="none" stroke="#E2B438" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10" stroke-dasharray="1 1" class="opacity-30" />
+                                <circle cx="12" cy="12" r="7" />
+                                <line x1="12" y1="2" x2="12" y2="22" stroke-width="1" class="opacity-60" />
+                                <path d="M5 12 C 5 8, 19 8, 19 12" class="opacity-50" />
+                                <path d="M5 12 C 5 16, 19 16, 19 12" class="opacity-50" />
+                            </svg>
+                        </span>
+                    </h1>
+                    <p class="p23-brand-tagline text-[9px] sm:text-[10px] text-[#8A94A6] font-medium tracking-[0.35em] uppercase mt-1.5 flex items-center gap-1" style="font-family: 'Space Grotesk', sans-serif;">
+                        BASKETBALL ANALYTICS
+                        <span id="nbaAdminSecretTrigger" role="button" tabindex="0" aria-label="Acceso de administrador"></span>
+                    </p>
+                </a>
+            </div>
             </div>
         </div>
     </header>
