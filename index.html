@@ -669,7 +669,62 @@
             position: relative !important;
             z-index: 1 !important
         }
-    </style>
+    
+/* Final refinement: aligned actual/projection comparison and a fully warm light theme. */
+#p23History .p23h-cardtop-compare{display:grid!important;grid-template-columns:48px minmax(0,1fr) 54px!important;align-items:center!important;gap:12px!important;padding:13px 16px 11px 18px!important}
+#p23History .p23h-scoreboard{display:grid!important;grid-template-columns:minmax(0,1.7fr) minmax(62px,.62fr) minmax(62px,.62fr)!important;gap:5px 12px!important;align-items:center!important;min-width:0!important}
+#p23History .p23h-scorehead{display:contents!important}
+#p23History .p23h-scorehead span{color:var(--p23-muted)!important;font-size:10px!important;text-align:center!important;white-space:nowrap!important;padding-bottom:3px!important}
+#p23History .p23h-scorehead span:first-child{display:block!important}
+#p23History .p23h-score-row{display:contents!important}
+#p23History .p23h-score-row .p23h-team{justify-content:flex-start!important;text-align:left!important;min-width:0!important;font-size:clamp(10px,1.15vw,13px)!important}
+#p23History .p23h-score-row>strong,#p23History .p23h-score-row>b{display:block!important;text-align:center!important;white-space:nowrap!important;font-size:clamp(17px,2.2vw,22px)!important;font-weight:850!important;letter-spacing:-.04em!important;font-variant-numeric:tabular-nums!important;color:var(--p23-text)!important}
+#p23History .p23h-score-row>b{font-size:clamp(16px,2vw,20px)!important;color:var(--p23-muted)!important;font-weight:720!important}
+#p23History .p23h-cardfoot-single{display:flex!important;justify-content:flex-end!important;padding:7px 0 10px!important}
+#p23History .p23h-cardfoot-single span{text-align:right!important}
+#p23History .p23h-cardfoot-single b{font-size:12px!important}
+@media(max-width:620px){
+ #p23History .p23h-cardtop-compare{grid-template-columns:38px minmax(0,1fr) 39px!important;gap:6px!important;padding:11px 9px 9px 11px!important}
+ #p23History .p23h-scoreboard{grid-template-columns:minmax(0,1.5fr) minmax(39px,.55fr) minmax(43px,.62fr)!important;gap:5px 5px!important}
+ #p23History .p23h-scorehead span{font-size:8px!important}
+ #p23History .p23h-score-row .p23h-team{gap:4px!important;font-size:9px!important}
+ #p23History .p23h-team-logo{width:22px!important;height:22px!important}
+ #p23History .p23h-score-row>strong{font-size:16px!important}
+ #p23History .p23h-score-row>b{font-size:14px!important}
+ #p23History .p23h-result{font-size:8px!important}
+ #p23History .p23h-margin{margin-left:11px!important;margin-right:11px!important}
+}
+@media(max-width:390px){
+ #p23History .p23h-cardtop-compare{grid-template-columns:35px minmax(0,1fr) 34px!important;gap:5px!important}
+ #p23History .p23h-scoreboard{grid-template-columns:minmax(0,1.35fr) minmax(34px,.5fr) minmax(38px,.58fr)!important;gap:4px!important}
+ #p23History .p23h-score-row .p23h-team{font-size:8px!important}
+ #p23History .p23h-team-logo{width:19px!important;height:19px!important}
+ #p23History .p23h-score-row>strong{font-size:14px!important}
+ #p23History .p23h-score-row>b{font-size:13px!important}
+}
+/* El modo claro usa marfil/champagne también en métricas y en el gráfico editorial. */
+html[data-p23-theme="light"] .p23h-stats article{background:linear-gradient(145deg,#f5f1e8,#e9e3d6)!important;border:1px solid rgba(76,67,52,.16)!important;box-shadow:0 7px 18px rgba(68,57,39,.07)!important;color:#292a2b!important}
+html[data-p23-theme="light"] .p23h-stats article>span,html[data-p23-theme="light"] .p23h-stats small{color:#70634f!important}
+html[data-p23-theme="light"] .p23h-stats strong{color:#292a2b!important}
+html[data-p23-theme="light"] .p23h-meter{background:#d8d0c1!important}
+html[data-p23-theme="light"] .p23h-meter i{background:linear-gradient(90deg,#b49a70,#8b7655)!important}
+html[data-p23-theme="light"] .p23h-ring{background:conic-gradient(#8e9f83 var(--pct,0%),#ddd7c9 0)!important;box-shadow:0 0 0 1px rgba(104,116,91,.16)!important}
+html[data-p23-theme="light"] .p23h-ring:after{background:#f1eee6!important}
+html[data-p23-theme="light"] .p23-data-visual{background:radial-gradient(ellipse at 53% 48%,rgba(193,174,137,.20),transparent 39%),linear-gradient(112deg,#e7e0d1 0%,#dcd2bf 49%,#e9e2d5 100%)!important;border-color:rgba(92,78,55,.22)!important;box-shadow:0 16px 34px rgba(75,62,42,.10),inset 0 1px 0 rgba(255,255,255,.58)!important}
+html[data-p23-theme="light"] .p23-data-visual:before,html[data-p23-theme="light"] .p23-data-visual:after{border-color:rgba(111,94,65,.16)!important}
+html[data-p23-theme="light"] .p23-data-panel{background:rgba(248,244,235,.78)!important;border-color:rgba(104,87,58,.20)!important;box-shadow:0 8px 18px rgba(75,62,42,.08)!important}
+html[data-p23-theme="light"] .p23-data-panel small{color:#74664f!important}
+html[data-p23-theme="light"] .p23-data-panel b{color:#302d28!important}
+html[data-p23-theme="light"] .p23-data-panel em{color:#776c5c!important}
+html[data-p23-theme="light"] .p23-about-mark{color:rgba(116,98,68,.16)!important}
+html[data-p23-theme="light"] .p23-about-mark small{color:rgba(93,79,57,.72)!important}
+html[data-p23-theme="light"] .p23-mini-bars i{background:linear-gradient(180deg,#bca47c,#887354)!important}
+html[data-p23-theme="light"] .p23-mini-chart i{background:linear-gradient(180deg,rgba(173,143,97,.85),rgba(173,143,97,.20))!important}
+html[data-p23-theme="light"] #p23History .p23h-cardtop time{background:#e8e2d6!important;color:#5e584d!important;border-color:rgba(83,72,53,.18)!important}
+html[data-p23-theme="light"] #p23History .p23h-scorehead span{color:#666258!important}
+html[data-p23-theme="light"] #p23History .p23h-score-row>b{color:#666258!important}
+
+</style>
 
     <style id="nba-dark-matte-redesign">
         :root {
@@ -9208,7 +9263,7 @@ body>header>div{max-width:900px!important;padding:12px 18px!important;min-height
    const teamAbbr={"Atlanta Hawks":"atl","Boston Celtics":"bos","Brooklyn Nets":"bkn","Charlotte Hornets":"cha","Chicago Bulls":"chi","Cleveland Cavaliers":"cle","Dallas Mavericks":"dal","Denver Nuggets":"den","Detroit Pistons":"det","Golden State Warriors":"gs","Houston Rockets":"hou","Indiana Pacers":"ind","Los Angeles Clippers":"lac","Los Angeles Lakers":"lal","Memphis Grizzlies":"mem","Miami Heat":"mia","Milwaukee Bucks":"mil","Minnesota Timberwolves":"min","New Orleans Pelicans":"no","New York Knicks":"ny","Oklahoma City Thunder":"okc","Orlando Magic":"orl","Philadelphia 76ers":"phi","Phoenix Suns":"phx","Portland Trail Blazers":"por","Sacramento Kings":"sac","San Antonio Spurs":"sa","Toronto Raptors":"tor","Utah Jazz":"utah","Washington Wizards":"wsh"};
    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
    const teamLogo=name=>{const file=logoFile[name],abbr=teamAbbr[name];const local=file?`./assets/nba/${encodeURIComponent(file).replace(/%20/g,'%20')}`:'';const fallback=abbr?`https://a.espncdn.com/i/teamlogos/nba/500/${abbr}.png`:'';const src=local||fallback;return src?`<img class="p23h-team-logo" src="${src}" ${local&&fallback?`data-fallback="${fallback}"`:''} alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.hidden=true}">`:''};
-   const render=()=>{const f=$('p23HistoryFilter').value;const filtered=rows.filter(r=>f==='all'||(f==='win'?pick(r)===true:pick(r)===false));host.innerHTML=filtered.map(r=>{const ok=pick(r),date=new Date(r.game_date||r.created_at),home=r.home_team||'LOCAL',away=r.away_team||'VISITA',ph=Number(r.projected_home)||0,pa=Number(r.projected_away)||0,pm=ph-pa,markerX=Math.max(18,Math.min(202,110+pm*2.6)),shift=markerX-110,dev=Number(r.actual_home)+Number(r.actual_away)-Number(r.projected_total);const marginLabel=Math.abs(pm).toFixed(1)+' pts · '+(pm>=0?esc(home):esc(away));return `<article class="p23h-card p23h-card-pro ${ok===true?'win':ok===false?'loss':'pending'}"><div class="p23h-cardtop"><time>${isNaN(date)?'NBA':date.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}</time><div class="p23h-matchup"><div class="p23h-team p23h-home">${teamLogo(home)}<span>${esc(home)}</span></div><div class="p23h-score"><strong>${esc(r.actual_home)} – ${esc(r.actual_away)}</strong><small>MARCADOR REAL</small></div><div class="p23h-team p23h-away">${teamLogo(away)}<span>${esc(away)}</span></div></div><span class="p23h-result">${ok===null?'—':ok?'✓ WIN':'× LOSS'}</span></div><div class="p23h-margin"><div class="p23h-margin-head"><span>MARGEN PROYECTADO</span><b>${marginLabel}</b></div><svg class="p23h-margin-curve" viewBox="0 0 220 48" role="img" aria-label="Margen proyectado ${pm.toFixed(1)} puntos"><defs><linearGradient id="p23g-${esc(r.id||date.getTime())}" x1="0" x2="1"><stop offset="0" stop-color="#8eb9aa" stop-opacity=".12"/><stop offset="1" stop-color="#8eb9aa" stop-opacity=".72"/></linearGradient></defs><path d="M8 40 C45 40 57 13 110 8 C163 13 175 40 212 40 L212 44 L8 44 Z" transform="translate(${shift.toFixed(1)} 0)" fill="url(#p23g-${esc(r.id||date.getTime())})"/><path d="M8 40 C45 40 57 13 110 8 C163 13 175 40 212 40" transform="translate(${shift.toFixed(1)} 0)" fill="none" stroke="#79a997" stroke-width="1.4"/><path d="M110 5 V44" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="3 3"/><circle cx="${markerX.toFixed(1)}" cy="8" r="4" fill="#79a997" stroke="currentColor" stroke-width="1.4"/></svg><div class="p23h-margin-labels"><span>${esc(away)}</span><span>VENTAJA PROYECTADA</span><span>${esc(home)}</span></div></div><div class="p23h-cardfoot"><span>Proyección<br><b>${ph.toFixed(1)} – ${pa.toFixed(1)}</b></span><span>Marcador real<br><b>${esc(r.actual_home)} – ${esc(r.actual_away)}</b></span><span>Desviación total<br><b>${dev>0?'+':''}${dev.toFixed(1)} pts</b></span></div></article>`}).join('')||'No hay registros para este filtro.'};
+   const render=()=>{const f=$('p23HistoryFilter').value;const filtered=rows.filter(r=>f==='all'||(f==='win'?pick(r)===true:pick(r)===false));host.innerHTML=filtered.map(r=>{const ok=pick(r),date=new Date(r.game_date||r.created_at),home=r.home_team||'LOCAL',away=r.away_team||'VISITA',ph=Number(r.projected_home)||0,pa=Number(r.projected_away)||0,pm=ph-pa,markerX=Math.max(18,Math.min(202,110+pm*2.6)),shift=markerX-110,dev=Number(r.actual_home)+Number(r.actual_away)-Number(r.projected_total);const marginLabel=Math.abs(pm).toFixed(1)+' pts · '+(pm>=0?esc(home):esc(away));return `<article class="p23h-card p23h-card-pro ${ok===true?'win':ok===false?'loss':'pending'}"><div class="p23h-cardtop p23h-cardtop-compare"><time>${isNaN(date)?'NBA':date.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}</time><div class="p23h-scoreboard"><div class="p23h-scorehead"><span></span><span>Marcador real</span><span>Proyección</span></div><div class="p23h-score-row"><div class="p23h-team p23h-home">${teamLogo(home)}<span>${esc(home)}</span></div><strong>${esc(r.actual_home)}</strong><b>${ph.toFixed(1)}</b></div><div class="p23h-score-row"><div class="p23h-team p23h-away">${teamLogo(away)}<span>${esc(away)}</span></div><strong>${esc(r.actual_away)}</strong><b>${pa.toFixed(1)}</b></div></div><span class="p23h-result">${ok===null?'—':ok?'✓ WIN':'× LOSS'}</span></div><div class="p23h-margin"><div class="p23h-margin-head"><span>MARGEN PROYECTADO</span><b>${marginLabel}</b></div><svg class="p23h-margin-curve" viewBox="0 0 220 48" role="img" aria-label="Margen proyectado ${pm.toFixed(1)} puntos"><defs><linearGradient id="p23g-${esc(r.id||date.getTime())}" x1="0" x2="1"><stop offset="0" stop-color="#8eb9aa" stop-opacity=".12"/><stop offset="1" stop-color="#8eb9aa" stop-opacity=".72"/></linearGradient></defs><path d="M8 40 C45 40 57 13 110 8 C163 13 175 40 212 40 L212 44 L8 44 Z" transform="translate(${shift.toFixed(1)} 0)" fill="url(#p23g-${esc(r.id||date.getTime())})"/><path d="M8 40 C45 40 57 13 110 8 C163 13 175 40 212 40" transform="translate(${shift.toFixed(1)} 0)" fill="none" stroke="#79a997" stroke-width="1.4"/><path d="M110 5 V44" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="3 3"/><circle cx="${markerX.toFixed(1)}" cy="8" r="4" fill="#79a997" stroke="currentColor" stroke-width="1.4"/></svg><div class="p23h-margin-labels"><span>${esc(away)}</span><span>VENTAJA PROYECTADA</span><span>${esc(home)}</span></div></div><div class="p23h-cardfoot p23h-cardfoot-single"><span>Desviación total<br><b>${dev>0?'+':''}${dev.toFixed(1)} pts</b></span></div></article>`}).join('')||'No hay registros para este filtro.'};
    render();$('p23HistoryFilter').addEventListener('change',render,{once:false});
   }catch(e){host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Verifica que exista nba_p23_predictions y que Supabase permita su lectura.';console.warn('P23 history:',e)}
  }
