@@ -4573,7 +4573,7 @@
             border-radius: 0 !important;
             color: #fff !important;
             -webkit-text-fill-color: #fff !important;
-            -webkit-text-stroke: 3.25px #f4f7ff !important;
+            -webkit-text-stroke: 1.25px #f4f7ff !important;
             font-family: 'Orbitron',Arial,sans-serif !important;
             font-size: clamp(34px,4.1vw,52px) !important;
             font-weight: 1000 !important;
@@ -4845,7 +4845,7 @@
             border-radius: 0 !important;
             color: #fff !important;
             -webkit-text-fill-color: #fff !important;
-            -webkit-text-stroke: 3.25px #f4f7ff !important
+            -webkit-text-stroke: 1.25px #f4f7ff !important
         }
 
         header h1 span:not(#nbaAdminSecretTrigger).p23-brand-mark {
@@ -8370,15 +8370,44 @@ const SUPABASE_ANON_KEY = 'sb_publishable_rwklpjmWZyM9rpumvM75MQ_JDfk1AQG';
                                         }
 
                                         function initNbaFeaturedAdmin() {
-                                            const open=document.getElementById('nbaAdminSecretTrigger');
+                                            // El rediseño retiró el antiguo disparador secreto del encabezado.
+                                            // Recuperamos el acceso desde el número 23 de la marca, sin exponer
+                                            // los formularios ni relajar la validación del correo administrador.
+                                            const open=document.getElementById('nbaAdminSecretTrigger')
+                                                || document.querySelector('.p23-header-brand .brand-jersey-23');
                                             const toggleAdmin=async()=>{
                                                 const panel=document.getElementById('nbaAdminPanel');
+                                                if(!panel)return;
                                                 const willOpen=panel.classList.contains('hidden');
                                                 panel.classList.toggle('hidden',!willOpen);
-                                                if(willOpen){const {data}=await supabaseClient.auth.getSession();showNbaAdmin(data?.session || null);}
+                                                if(willOpen){
+                                                    const {data,error}=await supabaseClient.auth.getSession();
+                                                    if(error){setNbaAdminStatus('No se pudo verificar la sesión: '+error.message);return;}
+                                                    showNbaAdmin(data?.session || null);
+                                                    panel.scrollIntoView({behavior:'smooth',block:'start'});
+                                                }
                                             };
-                                            open.addEventListener('click',toggleAdmin);
-                                            open.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdmin();}});
+                                            if(open){
+                                                open.id='nbaAdminSecretTrigger';
+                                                open.setAttribute('role','button');
+                                                open.setAttribute('tabindex','0');
+                                                open.setAttribute('aria-label','Acceso administrativo');
+                                                open.style.cursor='pointer';
+                                                open.addEventListener('click',event=>{
+                                                    event.preventDefault();
+                                                    event.stopPropagation();
+                                                    toggleAdmin();
+                                                });
+                                                open.addEventListener('keydown',event=>{
+                                                    if(event.key==='Enter'||event.key===' '){
+                                                        event.preventDefault();
+                                                        event.stopPropagation();
+                                                        toggleAdmin();
+                                                    }
+                                                });
+                                            } else {
+                                                console.warn('P23: no se encontró el disparador de acceso administrativo.');
+                                            }
                                             document.getElementById('nbaSendLogin').addEventListener('click',async()=>{
                                                 const btn=document.getElementById('nbaSendLogin'); btn.disabled=true;
                                                 const {error}=await supabaseClient.auth.signInWithOtp({email:NBA_ADMIN_EMAIL,options:{emailRedirectTo:window.location.href,shouldCreateUser:false}});
@@ -14777,36 +14806,6 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                             letter-spacing: .07em !important
                         }
                 }
-            </style>
-
-
-            <style id="p23-v25-fix-day-count-specificity">
-                             /* Corrige la etiqueta de estado de la cartelera: gana en especificidad
-                a la regla heredada #p23DayLine small que conservaba el azul marino. */
-                             #p23DayLine #p23GameCount,
-                             #p23DayLine > small#p23GameCount {
-                                 background: #e7dece !important;
-                                 background-color: #e7dece !important;
-                                 color: #514638 !important;
-                                 border: 1px solid rgba(105, 83, 55, .24) !important;
-                                 box-shadow: 0 2px 6px rgba(73, 55, 31, .07) !important;
-                                 opacity: 1 !important;
-                                 text-shadow: none !important;
-                             }
-
-                                 #p23DayLine #p23GameCount *,
-                                 #p23DayLine > small#p23GameCount * {
-                                     color: #514638 !important;
-                                     opacity: 1 !important;
-                                 }
-
-                             html[data-p23-theme="dark"] #p23DayLine #p23GameCount,
-                             html[data-p23-theme="dark"] #p23DayLine > small#p23GameCount {
-                                 background: #d8cbb5 !important;
-                                 background-color: #d8cbb5 !important;
-                                 color: #40372c !important;
-                                 border-color: rgba(230, 215, 190, .30) !important;
-                             }
             </style>
 
 </body>
