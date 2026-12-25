@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>Posesión 23 | Estadísticas, Análisis y Proyecciones NBA</title>
+    <title>𝘕𝘉𝘈 𝘈𝘕𝗔𝗟𝗬𝙎𝙄𝙎 𝗣𝙊𝙎𝘌𝘚𝗜𝗢𝙉 𝟐𝟑  | Estadísticas, Análisis y Proyecciones NBA</title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">
     <!-- Tailwind CSS -->
@@ -6981,6 +6981,122 @@
     </script>
 
 
+
+<style id="p23-final-header-refinement">
+/* Header refinement: brand, navigation and theme control stay on one line */
+@import url('https://fonts.googleapis.com/css2?family=Jersey+25&display=swap');
+body>header>div{
+  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:clamp(7px,1.5vw,20px)!important;
+  min-height:72px!important;height:auto!important;padding:8px clamp(10px,2.4vw,26px)!important;
+}
+.p23-header-brand{flex:0 0 auto!important;min-width:max-content!important;}
+.p23-header-brand .brand-text-group{gap:2px!important;}
+.p23-header-brand .brand-title-row{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;}
+.p23-header-brand .brand-name{
+  font-family:Inter,Arial,sans-serif!important;font-size:10px!important;line-height:1.25!important;
+  font-weight:800!important;letter-spacing:.24em!important;color:#fff!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.55)!important;opacity:1!important;
+}
+.p23-header-brand .brand-jersey-23{display:block!important;line-height:0!important;}
+.p23-header-brand .brand-jersey-23 svg{
+  width:66px!important;height:47px!important;overflow:visible!important;
+}
+/* Jordan-inspired: tall, squared, athletic jersey numerals; delicate layered outlines */
+.p23-header-brand .brand-jersey-23 svg text{
+  font-family:'Jersey 25','Impact','Arial Narrow',sans-serif!important;
+  font-weight:400!important;letter-spacing:-1.5px!important;
+}
+.p23-header-brand .brand-jersey-23 svg text:nth-child(1){
+  stroke:#050b16!important;stroke-width:6!important;stroke-linejoin:miter!important;fill:#e4002b!important;
+}
+.p23-header-brand .brand-jersey-23 svg text:nth-child(2){
+  stroke:#f3f5f8!important;stroke-width:2.2!important;stroke-linejoin:miter!important;fill:#e4002b!important;
+}
+.p23-header-brand .brand-jersey-23 svg text:nth-child(3){fill:#e4002b!important;}
+#p23TopNav{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;
+  max-width:none!important;flex-flow:row nowrap!important;align-items:center!important;
+  justify-content:center!important;gap:clamp(1px,.45vw,6px)!important;
+  margin:0!important;padding:4px!important;overflow:visible!important;
+}
+#p23TopNav button{
+  flex:1 1 auto!important;min-width:0!important;padding:10px clamp(5px,.95vw,15px)!important;
+  font-size:clamp(8px,.82vw,10px)!important;letter-spacing:.055em!important;
+  font-weight:700!important;white-space:nowrap!important;
+}
+#p23TopNav #p23AdminNavButton{
+  flex:0 0 auto!important;margin-left:clamp(3px,.7vw,10px)!important;
+  padding:10px clamp(9px,1.3vw,18px)!important;
+}
+#p23ThemeToggle{
+  flex:0 0 28px!important;width:28px!important;height:28px!important;
+  margin:0!important;font-size:14px!important;
+}
+/* Keep the selected item legible without a heavy glow */
+#p23TopNav button.active{
+  box-shadow:0 2px 7px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+/* Light mode: high-contrast wordmark and restrained Bulls-style visitor numeral */
+html[data-p23-theme="light"] .p23-header-brand .brand-name{
+  color:#202329!important;text-shadow:none!important;font-weight:850!important;
+}
+html[data-p23-theme="light"] .p23-header-brand .brand-jersey-23 svg text:nth-child(1){
+  stroke:#ce1141!important;stroke-width:6!important;fill:#111318!important;
+}
+html[data-p23-theme="light"] .p23-header-brand .brand-jersey-23 svg text:nth-child(2){
+  stroke:#f0ece3!important;stroke-width:2.1!important;fill:#111318!important;
+}
+html[data-p23-theme="light"] .p23-header-brand .brand-jersey-23 svg text:nth-child(3){fill:#111318!important;}
+html[data-p23-theme="light"] #p23TopNav button{color:#555b64!important;}
+html[data-p23-theme="light"] #p23TopNav button.active{
+  color:#202329!important;background:#f5f2eb!important;
+  box-shadow:0 2px 7px rgba(46,42,34,.12),inset 0 1px 0 rgba(255,255,255,.85)!important;
+}
+html[data-p23-theme="light"] #p23ThemeToggle{color:#30343a!important;}
+/* Contrast correction for small supporting labels in the bone theme */
+html[data-p23-theme="light"] #p23DayLine,
+html[data-p23-theme="light"] #p23DayLine *{color:#343941!important;opacity:1!important;}
+html[data-p23-theme="light"] #p23SlateStatus,
+html[data-p23-theme="light"] #p23Home .text-gray-400,
+html[data-p23-theme="light"] #p23Home .text-slate-400{color:#62666c!important;opacity:1!important;}
+@media(max-width:700px){
+  body>header>div{
+    display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+    justify-content:space-between!important;gap:5px!important;
+    min-height:62px!important;padding:7px 9px!important;
+  }
+  .p23-header-brand{flex:0 0 auto!important;min-width:47px!important;}
+  .p23-header-brand .brand-name{font-size:9px!important;letter-spacing:.18em!important;}
+  .p23-header-brand .brand-jersey-23 svg{width:49px!important;height:36px!important;}
+  #p23TopNav{
+    flex:1 1 auto!important;width:auto!important;min-width:0!important;
+    margin:0!important;padding:3px!important;gap:1px!important;
+    border-radius:11px!important;
+  }
+  #p23TopNav button{
+    flex:1 1 0!important;width:auto!important;min-width:0!important;
+    padding:9px 2px!important;font-size:clamp(7px,1.95vw,9px)!important;
+    letter-spacing:0!important;font-weight:750!important;
+  }
+  #p23TopNav #p23AdminNavButton{
+    flex:0 0 auto!important;margin-left:2px!important;
+    padding:9px 7px!important;font-size:clamp(7px,1.9vw,9px)!important;
+  }
+  #p23ThemeToggle{flex:0 0 25px!important;width:25px!important;height:25px!important;margin-left:1px!important;font-size:12px!important;}
+  #p23Hero{padding-top:22px!important;}
+}
+@media(max-width:360px){
+  body>header>div{gap:3px!important;padding-left:6px!important;padding-right:6px!important;}
+  .p23-header-brand{min-width:42px!important;}
+  .p23-header-brand .brand-name{font-size:8px!important;letter-spacing:.14em!important;}
+  .p23-header-brand .brand-jersey-23 svg{width:44px!important;height:33px!important;}
+  #p23TopNav button{font-size:6.8px!important;padding:8px 1px!important;}
+  #p23TopNav #p23AdminNavButton{padding:8px 5px!important;}
+  #p23ThemeToggle{width:23px!important;height:23px!important;flex-basis:23px!important;}
+}
+</style>
+
 </head>
 <body class="min-h-screen pb-12">
 
@@ -7013,9 +7129,9 @@
                                     <span class="brand-name">POSESIÓN</span>
                                     <span class="brand-jersey-23" aria-label="23">
                                         <svg width="38" height="26" viewBox="0 0 110 74" fill="none">
-                                            <text x="55" y="58" text-anchor="middle" font-family="'Graduate', 'Impact', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#CE1141" stroke-width="14" stroke-linejoin="round" fill="#CE1141">23</text>
-                                            <text x="55" y="58" text-anchor="middle" font-family="'Graduate', 'Impact', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" fill="#FFFFFF">23</text>
-                                            <text x="55" y="58" text-anchor="middle" font-family="'Graduate', 'Impact', 'Arial Black', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="#0B0F19">23</text>
+                                            <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#CE1141" stroke-width="14" stroke-linejoin="round" fill="#CE1141">23</text>
+                                            <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" fill="#FFFFFF">23</text>
+                                            <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="#0B0F19">23</text>
                                         </svg>
                                     </span>
 
