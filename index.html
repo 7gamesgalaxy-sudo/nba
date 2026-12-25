@@ -7513,6 +7513,102 @@
         }
     </style>
 
+
+    <style id="p23-vip-contact-direct-v2">
+        #nbaVipAccess .p23-vip-request {
+            margin-top: 14px;
+            padding: 14px 15px;
+            border: 1px solid rgba(184,149,85,.28);
+            border-radius: 14px;
+            background: linear-gradient(145deg,rgba(184,149,85,.07),rgba(5,10,18,.2))
+        }
+
+        #nbaVipAccess .p23-vip-request-heading {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin-bottom: 9px
+        }
+
+            #nbaVipAccess .p23-vip-request-heading strong {
+                font-size: 13px;
+                color: var(--text-main,#e5e7eb);
+                letter-spacing: .03em
+            }
+
+            #nbaVipAccess .p23-vip-request-heading span, #nbaVipAccess .p23-vip-request-note {
+                font-size: 10px;
+                line-height: 1.55;
+                color: var(--text-muted,#9ca3af)
+            }
+
+        #nbaVipAccess .p23-vip-request-steps {
+            margin: 8px 0;
+            padding-left: 20px;
+            display: grid;
+            gap: 5px;
+            font-size: 11px;
+            line-height: 1.55;
+            color: var(--text-muted,#c0c5cc)
+        }
+
+            #nbaVipAccess .p23-vip-request-steps a {
+                color: var(--accent-gold,#c4a66a);
+                font-weight: 700;
+                text-decoration: underline
+            }
+
+        #nbaVipAccess .p23-vip-request-data {
+            font-size: 10px;
+            line-height: 1.6;
+            color: var(--text-muted,#aeb5bf);
+            margin: 9px 0
+        }
+
+        #nbaVipAccess .p23-vip-contact-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px
+        }
+
+        #nbaVipAccess .p23-vip-contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 13px;
+            border: 1px solid rgba(184,149,85,.42);
+            border-radius: 9px;
+            background: rgba(184,149,85,.10);
+            color: var(--text-main,#e5e7eb) !important;
+            font-size: 11px;
+            font-weight: 800;
+            text-decoration: none
+        }
+
+            #nbaVipAccess .p23-vip-contact-btn:hover {
+                background: rgba(184,149,85,.19)
+            }
+
+        #nbaVipAccess .p23-vip-request-note {
+            margin-top: 10px
+        }
+
+        @media(max-width:640px) {
+            #nbaVipAccess .p23-vip-request {
+                padding: 12px
+            }
+
+            #nbaVipAccess .p23-vip-contact-actions {
+                display: grid;
+                grid-template-columns: 1fr
+            }
+
+            #nbaVipAccess .p23-vip-contact-btn {
+                width: 100%
+            }
+        }
+    </style>
 </head>
 <body class="min-h-screen pb-12">
 
@@ -7883,10 +7979,24 @@
             </div>
             <div id="nbaVipSignedIn" class="hidden flex flex-wrap items-center justify-between gap-3"><div><p id="nbaVipUserEmail" class="text-sm font-bold text-white"></p><p id="nbaVipMembershipText" class="text-[11px] text-gray-400 mt-1"></p></div><button id="nbaVipLogout" type="button" class="border border-white/20 text-gray-200 bg-black/20">CERRAR SESIÓN</button></div>
             <p id="nbaVipMessage" class="text-[11px] text-gray-300 mt-3" role="status" aria-live="polite">Los mercados VIP aparecen bloqueados hasta validar tu membresía.</p>
-            <div class="p23-vip-contact">
-                <span>¿Necesitas autorización?</span>
-                <a href="https://wa.me/528713798231?text=Hola%2C%20quiero%20solicitar%20acceso%20VIP%20a%20Posesi%C3%B3n%2023." target="_blank" rel="noopener noreferrer">WhatsApp</a>
-                <a href="https://t.me/Games7ga" target="_blank" rel="noopener noreferrer">Telegram</a>
+            <div class="p23-vip-request" aria-label="Solicitud de beneficios VIP">
+                <div class="p23-vip-request-heading">
+                    <strong>¿Quieres activar tus beneficios VIP?</strong>
+                    <span>La validación es personal y manual. No necesitas escribirle a un bot.</span>
+                </div>
+                <ol class="p23-vip-request-steps">
+                    <li>Crea tu cuenta en Posesión 23 o inicia sesión con tu correo.</li>
+                    <li>Regístrate en una casa patrocinadora desde <a href="https://poryfut.com/" target="_blank" rel="noopener noreferrer">Poryfut</a> y cumple los requisitos de verificación y depósito que indique el operador.</li>
+                    <li>Envía por <strong>un solo medio</strong> tus comprobantes de registro y depósito confirmado.</li>
+                    <li>Espera la revisión. Cuando se autorice, tu acceso a Posesión 23 se activará en esta misma cuenta.</li>
+                </ol>
+                <p class="p23-vip-request-data">Incluye en tu mensaje: correo de tu cuenta Posesión 23, usuario de Telegram, casa patrocinadora y si solicitas <strong>Posesión 23</strong>, <strong>canal privado Quantum 7</strong> o <strong>ambos</strong>. No envíes contraseñas, códigos ni datos bancarios; oculta cualquier dato sensible en las capturas.</p>
+                <div class="p23-vip-contact p23-vip-contact-actions">
+                    <a class="p23-vip-contact-btn" href="https://wa.me/528713798231?text=Hola%2C%20quiero%20solicitar%20mis%20beneficios%20VIP.%0A%0ACorreo%20de%20Posesi%C3%B3n%2023%3A%20%5Bescribe%20aqu%C3%AD%5D%0AUsuario%20de%20Telegram%3A%20%5Bescribe%20aqu%C3%AD%5D%0ACasa%20patrocinadora%3A%20%5Bescribe%20aqu%C3%AD%5D%0ABeneficio%3A%20Posesi%C3%B3n%2023%20%2F%20Canal%20Quantum%207%20%2F%20Ambos.%0AAdjunto%20mis%20comprobantes%20de%20registro%20y%20dep%C3%B3sito%20confirmado." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                    <a class="p23-vip-contact-btn" href="https://t.me/Games7ga" target="_blank" rel="noopener noreferrer">Telegram @Games7ga</a>
+                    <a class="p23-vip-contact-btn" href="mailto:7games.galaxy@gmail.com?subject=Solicitud%20de%20beneficios%20VIP%20-%20Posesi%C3%B3n%2023&body=Hola%2C%20quiero%20solicitar%20mis%20beneficios%20VIP.%0A%0ACorreo%20de%20Posesi%C3%B3n%2023%3A%20%5Bescribe%20aqu%C3%AD%5D%0AUsuario%20de%20Telegram%3A%20%5Bescribe%20aqu%C3%AD%5D%0ACasa%20patrocinadora%3A%20%5Bescribe%20aqu%C3%AD%5D%0ABeneficio%3A%20Posesi%C3%B3n%2023%20%2F%20Canal%20Quantum%207%20%2F%20Ambos.%0AAdjuntar%20comprobantes%20de%20registro%20y%20dep%C3%B3sito%20confirmado.">Correo</a>
+                </div>
+                <p class="p23-vip-request-note">Acceso sin cuota de suscripción; sujeto a validación y a las condiciones de cada casa patrocinadora. Solo mayores de 18 años. Las apuestas implican riesgo y no garantizan ganancias.</p>
             </div>
         </section>
 
@@ -9328,7 +9438,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                   function lockVipSections(locked){
                     locked=!!locked&&!window.P23FreeMatchActive;
                     const selectors=['#nbaMainDashboard > div:first-child .grid.grid-cols-3.gap-3.mb-6','#nbaOuPanel','#nbaAnalyticsCharts > div:nth-child(2)'];
-                    selectors.forEach(sel=>{const el=document.querySelector(sel);if(!el)return;el.classList.toggle('nba-vip-locked',locked);let content=el.querySelector(':scope > .nba-vip-content');let overlay=el.querySelector(':scope > .nba-vip-lock-overlay');if(locked){if(!content){content=document.createElement('div');content.className='nba-vip-content';while(el.firstChild && !el.firstChild.classList?.contains('nba-vip-lock-overlay'))content.appendChild(el.firstChild);el.appendChild(content);}if(!overlay){overlay=document.createElement('div');overlay.className='nba-vip-lock-overlay';overlay.innerHTML='<div><div style="font-size:22px;margin-bottom:5px">🔒</div><strong style="display:block;color:#f3d69b;font-size:12px;letter-spacing:.08em">MERCADO VIP</strong><span style="display:block;color:#d1d5db;font-size:10px;margin-top:5px">Inicia sesión con una membresía activa para desbloquearlo.</span></div>';el.appendChild(overlay);}}else{if(content){while(content.firstChild)el.insertBefore(content.firstChild,content);content.remove();}overlay?.remove();}});
+                    selectors.forEach(sel=>{const el=document.querySelector(sel);if(!el)return;el.classList.toggle('nba-vip-locked',locked);let content=el.querySelector(':scope > .nba-vip-content');let overlay=el.querySelector(':scope > .nba-vip-lock-overlay');if(locked){if(!content){content=document.createElement('div');content.className='nba-vip-content';while(el.firstChild && !el.firstChild.classList?.contains('nba-vip-lock-overlay'))content.appendChild(el.firstChild);el.appendChild(content);}if(!overlay){overlay=document.createElement('div');overlay.className='nba-vip-lock-overlay';overlay.innerHTML='<div><div style="font-size:22px;margin-bottom:5px">🔒</div><strong style="display:block;color:#f3d69b;font-size:12px;letter-spacing:.08em">MERCADO VIP</strong><span style="display:block;color:#d1d5db;font-size:10px;margin-top:5px">Inicia sesión y solicita la validación de tu membresía por WhatsApp, Telegram o correo.</span></div>';el.appendChild(overlay);}}else{if(content){while(content.firstChild)el.insertBefore(content.firstChild,content);content.remove();}overlay?.remove();}});
                   }
                   window.P23ApplyVipLocks=()=>lockVipSections(!vipActive);
                   async function refresh(session){
@@ -9344,7 +9454,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                     window.P23VipActive=vipActive;
                     window.dispatchEvent(new CustomEvent('p23-vip-status',{detail:vipActive}));
                     if(vipActive){$('nbaVipStatus').textContent='VIP ACTIVO';$('nbaVipStatus').className='text-[10px] font-bold px-3 py-2 rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-300';$('nbaVipMembershipText').textContent='Tu membresía está activa. ¡Bienvenido!';message('Acceso VIP validado por Supabase.');}
-                    else{$('nbaVipStatus').textContent='VIP PENDIENTE';$('nbaVipStatus').className='text-[10px] font-bold px-3 py-2 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-200';$('nbaVipMembershipText').textContent='Tu cuenta existe, pero todavía no tiene una membresía activa o ya venció.';message(error?'No se pudo consultar la membresía. Verifica que ejecutaste el SQL NBA VIP.':'Cuenta conectada; la membresía aún no está activa. Solicita autorización por WhatsApp.');}
+                    else{$('nbaVipStatus').textContent='VIP PENDIENTE';$('nbaVipStatus').className='text-[10px] font-bold px-3 py-2 rounded-full border border-amber-400/40 bg-amber-500/10 text-amber-200';$('nbaVipMembershipText').textContent='Tu cuenta existe, pero todavía no tiene una membresía activa o ya venció.';message(error?'No se pudo consultar la membresía. Verifica que ejecutaste el SQL NBA VIP.':'Cuenta conectada; la membresía aún no está activa. Envía tus comprobantes por WhatsApp, Telegram o correo para solicitar la validación.');}
                     lockVipSections(!vipActive);
                   }
                   if(!client){message('No se pudo cargar Supabase. Revisa tu conexión.',true);return;}
@@ -9364,7 +9474,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                     if(error){message(error.message,true);return;}
                     if(data.session){
                       await refresh(data.session);
-                      message('¡Cuenta creada! Ya puedes solicitar tu acceso VIP por WhatsApp. Tu membresía se activará cuando el administrador te autorice.');
+                      message('¡Cuenta creada! Envía tus comprobantes por WhatsApp, Telegram o correo. Tu membresía se activará cuando el administrador valide tu solicitud.');
                     }else{
                       message('¡Cuenta creada! Revisa tu correo y confirma el registro. Al abrir el enlace regresarás a esta calculadora NBA.');
                     }
@@ -14884,3 +14994,4 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
 
 </body>
 </html>
+ 
