@@ -7988,6 +7988,7 @@
     </style>
 
     <style id="p23a-compact-market-visual-fix">
+        
         #p23AnalysisView .p23a-market-row {
             display: flex !important;
             align-items: center !important;
@@ -7998,6 +7999,15 @@
             padding: 12px 14px !important;
             margin: 7px 0 !important;
             box-sizing: border-box !important;
+            border-radius: 12px !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.88), rgba(9, 15, 28, 0.94)) !important;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+
+        #p23AnalysisView .p23a-market-row.p23a-row-positive {
+            border-color: rgba(52, 211, 153, 0.28) !important;
+            box-shadow: inset 3px 0 0 #34d399, 0 8px 24px -18px rgba(16, 185, 129, 0.55) !important;
         }
 
         #p23AnalysisView .p23a-market-copy {
@@ -8012,77 +8022,98 @@
                 display: none !important;
             }
 
-        /* Contenedor del sparkline más amplio y limpio */
+        /* Sparkline oculto en filas de mercado */
         #p23AnalysisView .p23a-trend {
-            display: block !important;
-            width: 64px !important;
-            height: 28px !important;
-            min-width: 64px !important;
-            max-width: 64px !important;
-            flex: 0 0 64px !important;
-            overflow: visible !important;
-            background: transparent !important;
+            display: none !important;
         }
 
-            /* Trazo base + animación de dibujado */
-            #p23AnalysisView .p23a-trend path {
-                fill: none !important;
-                stroke-width: 2.3 !important;
-                stroke-linecap: round !important;
-                stroke-linejoin: round !important;
-                stroke-dasharray: 120;
-                stroke-dashoffset: 120;
-                animation: p23DrawTrend 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            }
-
-            /* Verde (Hay valor) con resplandor neón */
-            #p23AnalysisView .p23a-trend.trend-good path {
-                stroke: #34d399 !important;
-                filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.7)) drop-shadow(0 0 9px rgba(16, 185, 129, 0.35)) !important;
-            }
-
-            /* Rojo (Riesgo elevado) */
-            #p23AnalysisView .p23a-trend.trend-bad path {
-                stroke: #f87171 !important;
-                filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.65)) drop-shadow(0 0 8px rgba(239, 68, 68, 0.3)) !important;
-            }
-
-            /* Amarillo (Precaución) */
-            #p23AnalysisView .p23a-trend.trend-caution path {
-                stroke: #fbbf24 !important;
-                filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.65)) drop-shadow(0 0 8px rgba(245, 158, 11, 0.3)) !important;
-            }
-
-            /* Si en algún momento agregas un <circle> al final de la línea */
-            #p23AnalysisView .p23a-trend.trend-good circle {
-                fill: #a7f3d0 !important;
-                filter: drop-shadow(0 0 5px #10b981) !important;
-            }
-
-        @keyframes p23DrawTrend {
-            to {
-                stroke-dashoffset: 0;
-            }
-        }
-
-        /* En tema claro quitamos el resplandor para que se vea nítido */
-        html[data-p23-theme="light"] #p23AnalysisView .p23a-trend path {
-            filter: none !important;
-        }
-
-        html[data-p23-theme="light"] #p23AnalysisView .p23a-trend.trend-good path {
-            stroke: #059669 !important;
-        }
-
-        #p23AnalysisView .p23a-market-row > span {
+        /* Badges de veredicto */
+        #p23AnalysisView .p23a-market-row > span[id*="Verdict"],
+        #p23AnalysisView .p23a-market-row > .p23a-verdict {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 7px !important;
+            padding: 6px 12px !important;
+            border-radius: 999px !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            line-height: 1 !important;
+            backdrop-filter: blur(8px) !important;
+            border: 1px solid transparent !important;
+            max-width: none !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
             flex: 0 0 auto !important;
             white-space: nowrap !important;
         }
+
+            #p23AnalysisView .p23a-market-row > span[id*="Verdict"]::before {
+                content: "" !important;
+                width: 6px !important;
+                height: 6px !important;
+                border-radius: 50% !important;
+                flex-shrink: 0 !important;
+            }
+
+        #p23AnalysisView .p23a-market-row > span.p23a-positive {
+            color: #6ee7b7 !important;
+            background: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(52, 211, 153, 0.36) !important;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.18) !important;
+        }
+
+            #p23AnalysisView .p23a-market-row > span.p23a-positive::before {
+                background: #34d399 !important;
+                box-shadow: 0 0 8px #34d399 !important;
+            }
+
+        #p23AnalysisView .p23a-market-row > span:not(.p23a-positive):not(.p23a-caution) {
+            color: #fca5a5 !important;
+            background: rgba(239, 68, 68, 0.13) !important;
+            border-color: rgba(248, 113, 113, 0.32) !important;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.12) !important;
+        }
+
+            #p23AnalysisView .p23a-market-row > span:not(.p23a-positive):not(.p23a-caution)::before {
+                background: #f87171 !important;
+                box-shadow: 0 0 8px #f87171 !important;
+            }
+
+        #p23AnalysisView .p23a-market-row > span.p23a-caution {
+            color: #fde68a !important;
+            background: rgba(245, 158, 11, 0.14) !important;
+            border-color: rgba(251, 191, 36, 0.34) !important;
+        }
+
+            #p23AnalysisView .p23a-market-row > span.p23a-caution::before {
+                background: #fbbf24 !important;
+                box-shadow: 0 0 8px #fbbf24 !important;
+            }
+
+        html[data-p23-theme="light"] #p23AnalysisView .p23a-market-row {
+            background: #ffffff !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+
+            html[data-p23-theme="light"] #p23AnalysisView .p23a-market-row > span.p23a-positive {
+                color: #065f46 !important;
+                background: rgba(16, 185, 129, 0.12) !important;
+                border-color: rgba(5, 150, 105, 0.3) !important;
+            }
+
+            html[data-p23-theme="light"] #p23AnalysisView .p23a-market-row > span:not(.p23a-positive):not(.p23a-caution) {
+                color: #991b1b !important;
+                background: rgba(239, 68, 68, 0.1) !important;
+                border-color: rgba(220, 38, 38, 0.28) !important;
+            }
 
         #p23AnalysisView .p23a-market-note {
             display: none !important;
         }
     </style>
+    
 
 </head>
 <body class="min-h-screen pb-12">
