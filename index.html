@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="kkSAkgxEbV6WfK-O0ESl5ZSUjSwxlZdMoXoZq-Bzc0g" />
-    <title>ＮＢＡ Posesión 23 | Estadísticas, Análisis y Proyecciones </title>
+    <title>𝙉𝘽𝘼 𝙋𝙤𝙨𝙚𝙨𝙞𝙤𝙣 𝟮𝟯 | Estadísticas, Análisis y Proyecciones </title>
     <meta name="description" content="Posesión 23: plataforma de análisis NBA con estadísticas, proyecciones de puntos, probabilidades de resultados y mercados Over/Under para estudiar cada partido.">
     <meta name="keywords" content="Posesión 23, Quantum Sports 7, NBA, estadísticas NBA, pronósticos NBA, proyecciones NBA, análisis de baloncesto, Over Under NBA">
     <!-- Tailwind CSS -->
@@ -7798,8 +7798,189 @@
             --wm-seam: #f5f2eb;
             color: var(--wm-ink) !important;
         }
-    </style>
+        .brand-title-row,
+        .brand-name.p23-wordmark-hoop,
+        .p23-wordmark {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            white-space: nowrap !important;
+            width: auto !important;
+            height: auto !important;
+            gap: 0;
+            line-height: 1 !important;
+        }
 
+        .p23-wm-part {
+            display: inline-block !important;
+            font-family: 'Oswald', 'Impact', 'Arial Narrow', sans-serif !important;
+            font-weight: 700 !important;
+            font-style: italic !important;
+            font-size: 40px !important;
+            line-height: 1 !important;
+            color: #F8FAFC !important;
+        }
+
+        .p23-wm-o {
+            display: inline-flex !important;
+            align-items: center !important;
+            width: 38px !important;
+            height: 36px !important;
+            margin: 0 2px !important;
+            flex-shrink: 0 !important;
+        }
+
+        .p23-o-svg {
+            display: block !important;
+            width: 38px !important;
+            height: 36px !important;
+            overflow: visible !important;
+        }
+
+        /* Mantiene el 23 proporcional a la palabra */
+        .brand-jersey-23 {
+            display: inline-flex !important;
+            align-items: center !important;
+            margin-left: 10px !important;
+            flex-shrink: 0 !important;
+        }
+
+            .brand-jersey-23 svg {
+                width: 68px !important;
+                height: 46px !important;
+            }
+        .hoop-ring-back {
+            stroke: rgba(255, 106, 0, 0.35) !important;
+        }
+
+        .hoop-ring {
+            stroke: #FF6A00 !important;
+        }
+
+        .hoop-net {
+            stroke: rgba(248, 250, 252, 0.72) !important;
+        }
+
+        .hoop-ball {
+            fill: #FF6A00 !important;
+            stroke: #111827 !important;
+            stroke-width: 1.4 !important;
+        }
+
+        .hoop-ball-seam {
+            stroke: #111827 !important;
+        }
+        .p23-wm-o {
+            width: 48px !important;
+            height: 42px !important;
+            margin: 0 5px 0 3px !important;
+        }
+
+        .p23-o-svg {
+            width: 48px !important;
+            height: 42px !important;
+        }
+
+        .hoop-ring {
+            stroke: #FF6A00 !important;
+        }
+
+        .hoop-net {
+            stroke: rgba(248, 250, 252, 0.88) !important;
+        }
+        .p23-wordmark {
+            position: relative !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            padding: 0 6px 0 2px !important;
+        }
+        /* Wordmark POSESIÓN + 23 limpio y sin conflictos */
+        header .brand-logo {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+        }
+
+        header .brand-icon {
+            flex-shrink: 0 !important;
+        }
+
+        header .brand-text-group {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            min-width: 0 !important;
+        }
+
+        header .brand-title-row {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+            min-width: 0 !important;
+        }
+
+        header .p23-wordmark {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+        }
+
+        header .p23-wm-part {
+            display: inline-block !important;
+            font-family: 'Oswald', 'Impact', 'Arial Narrow', sans-serif !important;
+            font-weight: 700 !important;
+            font-style: italic !important;
+            font-size: clamp(17px, 2.1vw, 29px) !important;
+            letter-spacing: 0.04em !important;
+            line-height: 1 !important;
+            color: #F8FAFC !important;
+            white-space: nowrap !important;
+            text-shadow: 0 2px 0 rgba(5, 9, 20, 0.85) !important;
+        }
+
+        header .brand-jersey-23 {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-shrink: 0 !important;
+        }
+
+            header .brand-jersey-23 svg {
+                display: block !important;
+                width: 43px !important;
+                height: 29px !important;
+            }
+
+        header .brand-tagline {
+            display: block !important;
+            white-space: nowrap !important;
+            line-height: 1.1 !important;
+        }
+
+        @media (max-width: 640px) {
+            header .brand-logo {
+                gap: 6px !important;
+            }
+
+            header .p23-wm-part {
+                font-size: 17px !important;
+            }
+
+            header .brand-jersey-23 svg {
+                width: 34px !important;
+                height: 23px !important;
+            }
+
+            header .brand-tagline {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
 <body class="min-h-screen pb-12">
 
@@ -7809,7 +7990,7 @@
 
 
             <div class="p23-header-brand">
-                <a href="/" class="brand-logo" aria-label="Posesión 23 Inicio">
+                <a href="#top" class="brand-logo" aria-label="Posesión 23 Inicio">
                     <div class="brand-icon">
                         <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="2" y="2" width="28" height="28" rx="8" fill="#131826" stroke="url(#brandGrad)" stroke-width="1.75" />
@@ -7827,30 +8008,43 @@
                     </div>
 
                     <div class="brand-text-group">
+
                         <div class="brand-title-row">
-                            <span class="brand-name p23-wordmark-hoop" aria-label="POSESIÓN">
-                                <span class="p23-wm-part">POSESI</span>
-                                <span class="p23-wm-hoop" aria-hidden="true">
-                                    <svg viewBox="0 0 64 56" width="1.18em" height="1.03em" focusable="false">
-                                        <path class="hoop-trail" d="M 8 28 Q 25 8 44 10" fill="none" stroke-linecap="round" />
-                                        <g class="hoop-net" fill="none" stroke-width="1.35">
-                                            <path d="M 16 26 L 23 50 M 24 26 L 29 50 M 32 26 L 32 51 M 40 26 L 35 50 M 48 26 L 41 50" />
-                                            <path d="M 18 33 Q 32 37 46 33 M 20 40 Q 32 44 44 40 M 22 46 Q 32 49 42 46" />
-                                        </g>
-                                        <circle class="hoop-ring" cx="32" cy="34" r="15.5" fill="none" stroke-width="6.2" />
-                                        <g transform="translate(49, 12)">
-                                            <circle class="hoop-ball" cx="0" cy="0" r="9.2" />
-                                            <path class="hoop-ball-seam" d="M -9.2 0 L 9.2 0 M 0 -9.2 L 0 9.2 M -6.5 -6.5 Q 0 0 -6.5 6.5 M 6.5 -6.5 Q 0 0 6.5 6.5" fill="none" stroke-width="1.15" />
-                                        </g>
-                                    </svg>
-                                </span>
-                                <span class="p23-wm-part">N</span>
+                            <span class="p23-wordmark">
+                                <span class="p23-wm-part">POSESIÓN</span>
                             </span>
+                            
                             <span class="brand-jersey-23" aria-label="23">
-                                <svg width="38" height="26" viewBox="0 0 110 74" fill="none">
-                                    <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#CE1141" stroke-width="14" stroke-linejoin="round" fill="#CE1141">23</text>
-                                    <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" fill="#FFFFFF">23</text>
-                                    <text x="55" y="58" text-anchor="middle" font-family="'Jersey 25', 'Impact', 'Arial Narrow', sans-serif" font-weight="900" font-size="60" letter-spacing="2" fill="#0B0F19">23</text>
+                                <svg width="110" height="74" viewBox="0 0 220 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <filter id="sticker-shadow" x="-10%" y="-10%" width="125%" height="130%">
+                                            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.28" />
+                                        </filter>
+                                    </defs>
+
+                                    <!-- 1. Halo blanco tipo sticker -->
+                                    <g filter="url(#sticker-shadow)" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="2">
+                                        <!-- 2 -->
+                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" fill="#FFFFFF" />
+                                        <!-- 3 -->
+                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" fill="#FFFFFF" />
+                                    </g>
+
+                                    <!-- 2. Contorno negro -->
+                                    <g stroke="#09090B" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="2" fill="none">
+                                        <!-- 2 -->
+                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
+                                        <!-- 3 -->
+                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
+                                    </g>
+
+                                    <!-- 3. Relleno rojo -->
+                                    <g fill="#FF1212">
+                                        <!-- 2 -->
+                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
+                                        <!-- 3 -->
+                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
+                                    </g>
                                 </svg>
                             </span>
 
