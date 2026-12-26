@@ -7732,6 +7732,33 @@
             #p23VipGate .p23-vip-gate-actions {
                 grid-template-columns: 1fr
             }
+
+            /* Solo modo claro: color del texto de abajo en botones VIP bloqueados */
+            html[data-p23-theme="light"] #p23GameList .p23-vip-locked-button .p23-lock-sub {
+                color: #5c4311 !important;
+                font-weight: 700 !important;
+            }
+            /* Solo modo oscuro: legibilidad en botones bloqueados de #p23GameList */
+            html[data-p23-theme="dark"] #p23GameList .p23-vip-locked-button {
+                min-width: 118px !important;
+                padding: 8px 10px !important;
+                gap: 3px !important;
+                background: rgba(30, 41, 59, 0.94) !important;
+                border-color: rgba(212, 175, 55, 0.45) !important;
+            }
+
+                html[data-p23-theme="dark"] #p23GameList .p23-vip-locked-button .p23-lock-main {
+                    color: #f8fafc !important;
+                    font-size: 11px !important;
+                    line-height: 1.15 !important;
+                }
+
+                html[data-p23-theme="dark"] #p23GameList .p23-vip-locked-button .p23-lock-sub {
+                    color: #e2e8f0 !important;
+                    font-size: 9px !important;
+                    line-height: 1.2 !important;
+                    letter-spacing: 0.03em !important;
+                }
         }
 
         .p23-header-brand .brand-name.p23-wordmark-hoop {
@@ -10984,7 +11011,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                             ensureVipGate();
                                             host.querySelectorAll('.p23-analyze[data-game-index]').forEach(button=>{
                                              const locked=Number(button.dataset.gameIndex)!==0&&!window.P23VipActive;
-                                             button.innerHTML=locked?'<span class="p23-lock-main">🔒 DESBLOQUEA GRATIS</span><span class="p23-lock-sub">REGISTRO EN CASA PATROCINADORA</span>':'ANALIZAR';
+                                             button.innerHTML=locked?'<span class="p23-lock-main">🔒 VER GRATIS</span><span class="p23-lock-sub">ACCEDE SOLO CON 1 REGISTRO</span>':'ANALIZAR';
                                              button.classList.toggle('p23-vip-locked-button',locked);
                                              button.setAttribute('aria-label',locked?'Accede gratis a los análisis VIP. Consulta los requisitos.':'Analizar partido');
                                             });
