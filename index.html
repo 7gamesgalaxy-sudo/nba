@@ -8112,6 +8112,12 @@
         #p23AnalysisView .p23a-market-note {
             display: none !important;
         }
+        /* Quita la flecha ">" agregada por CSS en el botón de las tarjetas */
+        button.p23-analyze::after,
+        button.p23-analyze::before {
+            content: none !important;
+            display: none !important;
+        }
     </style>
     
 
@@ -10209,7 +10215,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                             if(best.ev>=.05 && best.edge>=.03 && !marketMoveAgainst && Math.abs(modelLineGap)>=1.5)
                                               return {kind:'good',title:'SEÑAL DE VALOR POTENCIAL',text:'La probabilidad del modelo supera la probabilidad justa del mercado y el precio produce EV positivo con margen relevante. Es una discrepancia medible, no una garantía; debe validarse con el historial de calibración del modelo.'};
                                             if(marketMoveAgainst && best.ev>0)
-                                              return {kind:'bad',title:'RIESGO ELEVADO · MERCADO EN CONTRA',text:'El cálculo del modelo muestra EV positivo, pero el movimiento observable de la línea va en sentido contrario. La divergencia merece cautela y una revisión externa del contexto antes de considerar cualquier ventaja.'};
+                                              return {kind:'bad',title:'NO HAY VALOR',text:'El cálculo del modelo muestra EV positivo, pero el movimiento observable de la línea va en sentido contrario. La divergencia merece cautela y una revisión externa del contexto antes de considerar cualquier ventaja.'};
                                             if(best.ev>=.02 && best.edge>=.015)
                                               return {kind:'warn',title:'VALOR MODERADO · REVISAR',text:'Hay una ventaja estimada pequeña o condicionada. El margen no es suficientemente amplio para ignorar incertidumbre, noticias de última hora o cambios posteriores del mercado.'};
                                             if(best.ev>0)
@@ -10885,7 +10891,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                           const headerInner=header.querySelector(':scope > div');
                                           const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
                                           const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
-                                          nav.innerHTML='<button type="button" class="active" data-screen="home">HOY</button><button type="button" data-screen="calc">ANALIZAR</button><button type="button" data-screen="history">HISTORIAL</button><button type="button" id="p23AdminNavButton" aria-label="Entrar o crear cuenta">ENTRAR</button>';
+                                             nav.innerHTML ='<button type="button" class="active" data-screen="home">𝗛𝗢𝗬</button><button type="button" data-screen="calc">𝗔𝗡𝗔𝗟𝗜𝗭𝗔𝗥</button><button type="button" data-screen="history">𝗛𝗜𝗦𝗧𝗢𝗥𝗜𝗔𝗟</button><button type="button" id="p23AdminNavButton" aria-label="Entrar o crear cuenta">➜]🚪</button>';
                                           headerInner.append(nav);
                                           const adminNav=$('p23AdminNavButton');
                                           if(adminNav && !adminNav.dataset.bound){
@@ -10898,7 +10904,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                             }
                                            });
                                           }
-                                          const home=document.createElement('section');home.id='p23Home';home.innerHTML=`<div id="p23Hero"><h2>Hoy hay partidos.<br>Te digo dónde está el <span>valor.</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p class="p23-about-lead">Inteligencia aplicada al baloncesto. Análisis independiente basado en datos, contexto competitivo y lectura de mercado.</p><p>POSESIÓN 23 integra estadísticas de rendimiento, proyecciones propias y referencias del mercado para ofrecer una lectura más completa de cada encuentro. El objetivo no es anticipar certezas: es identificar escenarios, medir probabilidades y distinguir cuándo los números respaldan una oportunidad.</p><div class="p23-about-visual p23-data-visual" role="img" aria-label="Visualización conceptual de baloncesto, análisis estadístico, distribución de puntos y lectura de mercado"><div class="p23-court-lines"></div><div class="p23-data-grid"></div><div class="p23-visual-orbit p23-orbit-one"></div><div class="p23-visual-orbit p23-orbit-two"></div><div class="p23-data-ball" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#5b2c16" stroke-width="2.4"/><path d="M50 2 C31 22 31 78 50 98 M50 2 C69 22 69 78 50 98 M2 50 C22 31 78 31 98 50 M2 50 C22 69 78 69 98 50" fill="none" stroke="#5b2c16" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="p23-data-panel p23-data-panel-left"><small>PACE INDEX</small><b>POSSESSION</b><span class="p23-mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span><em>RITMO DE JUEGO</em></div><div class="p23-data-panel p23-data-panel-right"><small>MODEL OUTPUT</small><b>PROJECTION</b><span class="p23-mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em>LECTURA DE DATOS</em></div><div class="p23-about-mark">23<small>DATOS · MODELOS · MERCADO</small></div><div class="p23-visual-caption"><span>POSESIÓN 23</span><b>LECTURA CUANTITATIVA DEL JUEGO</b></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Metodología</div><ul><li>✓ Estadística contextualizada</li><li>✓ Proyecciones y escenarios</li><li>✓ Evaluación frente al mercado</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Principios</div><ul><li>× No prometemos resultados</li><li>× No presentamos certezas</li><li>× No ocultamos la incertidumbre</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">EXPLORAR ANÁLISIS <span>→</span></button></section>`;
+                                             const home = document.createElement('section'); home.id = 'p23Home'; home.innerHTML =`<div id="p23Hero"><h2>𝗛𝗼𝘆 𝗵𝗮𝘆 𝗽𝗮𝗿𝘁𝗶𝗱𝗼𝘀.<br>𝗧𝗲 𝗱𝗶𝗴𝗼 𝗱𝗼𝗻𝗱𝗲 𝗲𝘀𝘁𝗮 𝗲𝗹<span>𝗩𝗔𝗟𝗢𝗥</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p class="p23-about-lead">Inteligencia aplicada al baloncesto. Análisis independiente basado en datos, contexto competitivo y lectura de mercado.</p><p>POSESIÓN 23 integra estadísticas de rendimiento, proyecciones propias y referencias del mercado para ofrecer una lectura más completa de cada encuentro. El objetivo no es anticipar certezas: es identificar escenarios, medir probabilidades y distinguir cuándo los números respaldan una oportunidad.</p><div class="p23-about-visual p23-data-visual" role="img" aria-label="Visualización conceptual de baloncesto, análisis estadístico, distribución de puntos y lectura de mercado"><div class="p23-court-lines"></div><div class="p23-data-grid"></div><div class="p23-visual-orbit p23-orbit-one"></div><div class="p23-visual-orbit p23-orbit-two"></div><div class="p23-data-ball" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="none" stroke="#5b2c16" stroke-width="2.4"/><path d="M50 2 C31 22 31 78 50 98 M50 2 C69 22 69 78 50 98 M2 50 C22 31 78 31 98 50 M2 50 C22 69 78 69 98 50" fill="none" stroke="#5b2c16" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="p23-data-panel p23-data-panel-left"><small>PACE INDEX</small><b>POSSESSION</b><span class="p23-mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></span><em>RITMO DE JUEGO</em></div><div class="p23-data-panel p23-data-panel-right"><small>MODEL OUTPUT</small><b>PROJECTION</b><span class="p23-mini-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><em>LECTURA DE DATOS</em></div><div class="p23-about-mark">23<small>DATOS · MODELOS · MERCADO</small></div><div class="p23-visual-caption"><span>POSESIÓN 23</span><b>LECTURA CUANTITATIVA DEL JUEGO</b></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Metodología</div><ul><li>✓ Estadística contextualizada</li><li>✓ Proyecciones y escenarios</li><li>✓ Evaluación frente al mercado</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Principios</div><ul><li>× No prometemos resultados</li><li>× No presentamos certezas</li><li>× No ocultamos la incertidumbre</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">EXPLORAR ANÁLISIS <span>→</span></button></section>`;
                                           header.after(home);
                                           const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);
                                           // El panel administrativo vivía dentro de nbaFeaturedSection, que el rediseño oculta.
@@ -10965,7 +10971,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                             const logo=(name,file)=>{const ab=({ 'Atlanta Hawks':'atl','Boston Celtics':'bos','Brooklyn Nets':'bkn','Charlotte Hornets':'cha','Chicago Bulls':'chi','Cleveland Cavaliers':'cle','Dallas Mavericks':'dal','Denver Nuggets':'den','Detroit Pistons':'det','Golden State Warriors':'gs','Houston Rockets':'hou','Indiana Pacers':'ind','Los Angeles Clippers':'lac','Los Angeles Lakers':'lal','Memphis Grizzlies':'mem','Miami Heat':'mia','Milwaukee Bucks':'mil','Minnesota Timberwolves':'min','New Orleans Pelicans':'no','New York Knicks':'ny','Oklahoma City Thunder':'okc','Orlando Magic':'orl','Philadelphia 76ers':'phi','Phoenix Suns':'phx','Portland Trail Blazers':'por','Sacramento Kings':'sac','San Antonio Spurs':'sa','Toronto Raptors':'tor','Utah Jazz':'utah','Washington Wizards':'wsh'})[name]||'';const fallback=ab?`https://a.espncdn.com/i/teamlogos/nba/500/${ab}.png`:'';return `<img loading="lazy" decoding="async" src="${file?`./assets/nba/${file}`:fallback}" data-fallback="${fallback}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}" alt="${name}">`;};
                                             const timeLabel=state==='post'?'FINAL':clock;
                                             const detail=state==='post'?`Marcador final: ${away.score||0} - ${home.score||0}`:state==='in'?`En vivo · ${away.score||0} - ${home.score||0}`:'🏀 Proyección disponible al analizar';
-                                            cards.push(`<article class="p23-game"><div class="p23-game-time">${timeLabel}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName} · ${hName}</div><div class="p23-game-value">${detail}</div></div><button class="p23-analyze" data-game-index="${gameIndex}" data-home="${String(hName).replace(/"/g,'&quot;')}" data-away="${String(aName).replace(/"/g,'&quot;')}" data-event-id="${String(ev.id).replace(/"/g,'&quot;')}" data-game-date="${String(ev.date||'').slice(0,10)}">${gameIndex===0?'ANALIZAR':'🔒 VIP'}</button></article>`);
+                                            cards.push(`<article class="p23-game"><div class="p23-game-time">${timeLabel}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName} · ${hName}</div><div class="p23-game-value">${detail}</div></div><button class="p23-analyze" data-game-index="${gameIndex}" data-home="${String(hName).replace(/"/g,'&quot;')}" data-away="${String(aName).replace(/"/g,'&quot;')}" data-event-id="${String(ev.id).replace(/"/g,'&quot;')}" data-game-date="${String(ev.date||'').slice(0,10)}">${gameIndex===0?'VER PRONOSTICO':'🔒 VIP'}</button></article>`);
                                            }
                                            host.innerHTML=cards.length?cards.join(''):'<div class="p23-history-note">No se encontraron enfrentamientos válidos para hoy.</div>';
                                            const ensureVipGate=()=>{
@@ -10978,7 +10984,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                             ensureVipGate();
                                             host.querySelectorAll('.p23-analyze[data-game-index]').forEach(button=>{
                                              const locked=Number(button.dataset.gameIndex)!==0&&!window.P23VipActive;
-                                             button.innerHTML=locked?'<span class="p23-lock-main">🔒 ACCEDE GRATIS</span><span class="p23-lock-sub">REGISTRO EN CASA PATROCINADORA</span>':'ANALIZAR';
+                                             button.innerHTML=locked?'<span class="p23-lock-main">🔒 DESBLOQUEA GRATIS</span><span class="p23-lock-sub">REGISTRO EN CASA PATROCINADORA</span>':'ANALIZAR';
                                              button.classList.toggle('p23-vip-locked-button',locked);
                                              button.setAttribute('aria-label',locked?'Accede gratis a los análisis VIP. Consulta los requisitos.':'Analizar partido');
                                             });
@@ -15370,7 +15376,22 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                     background: repeating-linear-gradient(0deg,rgba(100,66,35,.035) 0 1px,transparent 1px 44px), repeating-linear-gradient(90deg,rgba(255,246,224,.20) 0 2px,transparent 2px 112px), linear-gradient(95deg,#c9a477 0%,#d8b88d 23%,#c49a6b 48%,#dfc39b 72%,#cba779 100%) !important;
                     box-shadow: 0 13px 30px rgba(76,55,32,.14),inset 0 1px 0 rgba(255,255,255,.38) !important;
                 }
+                /* Solo modo oscuro: botón ANALIZAR en tarjetas (#p23Home) */
+                html[data-p23-theme="dark"] button.p23-analyze:not(:disabled):not([aria-disabled="true"]) {
+                    color: #0b1120 !important;
+                    font-weight: 700 !important;
+                }
 
+                /* Estado apagado / bloqueado solo en modo oscuro */
+                html[data-p23-theme="dark"] button.p23-analyze:disabled,
+                html[data-p23-theme="dark"] button.p23-analyze[aria-disabled="true"],
+                html[data-p23-theme="dark"] button.p23-analyze.is-disabled,
+                html[data-p23-theme="dark"] button.p23-analyze.disabled {
+                    color: #e2e8f0 !important;
+                    background-color: rgba(30, 41, 59, 0.92) !important;
+                    border-color: rgba(148, 163, 184, 0.35) !important;
+                    opacity: 0.9 !important;
+                }
                     .p23-data-visual:before {
                         z-index: 0 !important;
                         inset: 12px !important;
@@ -15815,7 +15836,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                      paint('p23aMarketSpreadVerdict','good'); trend('p23aSpreadTrend','good');
                      text('p23aMarketSpread','El modelo detecta una ventaja.');
                     }else{
-                     text('p23aMarketSpreadVerdict','SIN VALOR');
+                     text('p23aMarketSpreadVerdict','NO HAY VALOR');
                      paint('p23aMarketSpreadVerdict','bad'); trend('p23aSpreadTrend','bad');
                      text('p23aMarketSpread','No hay ventaja suficiente.');
                     }
