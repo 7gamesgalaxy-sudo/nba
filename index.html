@@ -15629,23 +15629,33 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                  };
                  const text=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
                  const safeNum=v=>v!==null&&v!==undefined&&String(v).trim()!==''&&Number.isFinite(Number(v));
-                 function updateSummary(row){
-                  if(!row)return;
-                  const open=Number(row.opening_line),current=Number(row.current_line);
-                  text('p23aMarketTotal',`Apertura ${safeNum(row.opening_line)?open.toFixed(1):'—'} · Actual ${safeNum(row.current_line)?current.toFixed(1):'—'} · O ${row.current_over_odds??'—'} / U ${row.current_under_odds??'—'}`);
-                  const spread=row.spread_home_line;
-                  if(safeNum(spread)){
-                   text('p23aMarketSpread',`Línea local ${Number(spread)>0?'+':''}${Number(spread).toFixed(1)} · sin momios de spread`);
-                   text('p23aMarketSpreadVerdict','LÍNEA REGISTRADA');
+                 function updateSummary(totalRow,spreadRow){
+                  if(totalRow){
+                   const open=Number(totalRow.opening_line),current=Number(totalRow.current_line);
+                   text('p23aMarketTotal',`Apertura ${safeNum(totalRow.opening_line)?open.toFixed(1):'—'} · Actual ${safeNum(totalRow.current_line)?current.toFixed(1):'—'} · O ${totalRow.current_over_odds??'—'} / U ${totalRow.current_under_odds??'—'}`);
                   }else{
-                   text('p23aMarketSpread','Esta captura solo contiene mercado total; no hay spread registrado.');
+                   text('p23aMarketTotal','Sin captura de mercado total.');
+                  }
+                  if(spreadRow){
+                   const open=Number(spreadRow.opening_line),current=Number(spreadRow.current_line);
+                   const homeOdds=spreadRow.current_over_odds??spreadRow.spread_home_odds??'—';
+                   const awayOdds=spreadRow.current_under_odds??spreadRow.spread_away_odds??'—';
+                   const home=Number(spreadRow.projected_home),away=Number(spreadRow.projected_away);
+                   const localMargin=safeNum(home)&&safeNum(away)?home-away:null;
+                   const gap=localMargin!==null&&safeNum(current)?localMargin+current:null;
+                   const gapText=gap===null?'':' · Brecha modelo/mercado '+(gap>0?'+':'')+gap.toFixed(1)+' pts';
+                   text('p23aMarketSpread',`Apertura ${safeNum(spreadRow.opening_line)?(open>0?'+':'')+open.toFixed(1):'—'} · Actual ${safeNum(spreadRow.current_line)?(current>0?'+':'')+current.toFixed(1):'—'} · Momios local ${homeOdds} / visitante ${awayOdds}${gapText}`);
+                   text('p23aMarketSpreadVerdict',gap===null?'LÍNEA CAPTURADA':'CAPTURA VINCULADA · BRECHA INFORMATIVA');
+                  }else{
+                   text('p23aMarketSpread','No se encontró una captura de spread para este partido.');
                    text('p23aMarketSpreadVerdict','SIN CAPTURA');
                   }
                  }
                  function apply(){
                   const row=window.P23LatestMarketCapture;
+                  const spreadRow=window.P23LatestSpreadCapture;
+                  updateSummary(row,spreadRow);
                   if(!row)return;
-                  updateSummary(row);
                   const ready=$('qvaModelStatus')?.classList.contains('ready');
                   if(!ready)return;
                   let filled=true;
