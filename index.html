@@ -7609,6 +7609,132 @@
             }
         }
     </style>
+
+    <style id="p23-vip-game-gate-style">
+        #p23GameList .p23-vip-locked-button {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 2px !important;
+            min-width: 94px !important;
+            padding: 7px 9px !important;
+            line-height: 1.1 !important;
+            white-space: normal !important;
+            border: 1px solid rgba(184,149,85,.58) !important;
+            background: linear-gradient(145deg,rgba(184,149,85,.16),rgba(184,149,85,.07)) !important;
+            color: var(--text-main,#e7e2d7) !important;
+            opacity: 1 !important
+        }
+
+            #p23GameList .p23-vip-locked-button .p23-lock-main {
+                font-size: 11px;
+                font-weight: 850;
+                letter-spacing: .02em
+            }
+
+            #p23GameList .p23-vip-locked-button .p23-lock-sub {
+                font-size: 8px;
+                font-weight: 700;
+                letter-spacing: .045em;
+                color: #c5aa76
+            }
+
+        #p23VipGate {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(2,6,12,.78);
+            backdrop-filter: blur(7px)
+        }
+
+            #p23VipGate.is-open {
+                display: flex
+            }
+
+            #p23VipGate .p23-vip-gate-card {
+                width: min(100%,470px);
+                padding: 22px;
+                border: 1px solid rgba(184,149,85,.42);
+                border-radius: 19px;
+                background: linear-gradient(155deg,#17202b,#0b111a 72%);
+                box-shadow: 0 24px 80px rgba(0,0,0,.5);
+                color: #e8edf3
+            }
+
+            #p23VipGate h3 {
+                font-size: 19px;
+                font-weight: 850;
+                letter-spacing: .02em;
+                margin: 0 0 7px
+            }
+
+            #p23VipGate p {
+                font-size: 12px;
+                line-height: 1.65;
+                color: #b8c1cc;
+                margin: 0 0 12px
+            }
+
+            #p23VipGate .p23-vip-gate-highlight {
+                padding: 11px 12px;
+                border: 1px solid rgba(184,149,85,.25);
+                border-radius: 11px;
+                background: rgba(184,149,85,.08);
+                color: #e6d5b2;
+                font-size: 11px;
+                line-height: 1.6;
+                margin: 12px 0
+            }
+
+            #p23VipGate .p23-vip-gate-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                margin-top: 14px
+            }
+
+                #p23VipGate .p23-vip-gate-actions a, #p23VipGate .p23-vip-gate-close {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    min-height: 40px;
+                    padding: 9px 10px;
+                    border-radius: 10px;
+                    font-size: 11px;
+                    font-weight: 800;
+                    text-decoration: none
+                }
+
+                #p23VipGate .p23-vip-gate-actions a {
+                    background: rgba(184,149,85,.13);
+                    border: 1px solid rgba(184,149,85,.4);
+                    color: #ead8b4
+                }
+
+            #p23VipGate .p23-vip-gate-close {
+                width: 100%;
+                margin-top: 9px;
+                background: rgba(255,255,255,.06);
+                border: 1px solid rgba(255,255,255,.12);
+                color: #cbd5e1
+            }
+
+        @media(max-width:390px) {
+            #p23VipGate .p23-vip-gate-card {
+                padding: 18px
+            }
+
+            #p23VipGate .p23-vip-gate-actions {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+
 </head>
 <body class="min-h-screen pb-12">
 
@@ -10433,11 +10559,19 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                     cards.push(`<article class="p23-game"><div class="p23-game-time">${timeLabel}<small>${state==='in'?'EN VIVO':state==='post'?'NBA':'HORA MX'}</small></div><div class="p23-match"><div class="p23-matchline">${logo(aName,aLogo)}<span>${aAb}</span><span class="at">@</span><span>${hAb}</span>${logo(hName,hLogo)}</div><div class="p23-records">${aName} · ${hName}</div><div class="p23-game-value">${detail}</div></div><button class="p23-analyze" data-game-index="${gameIndex}" data-home="${String(hName).replace(/"/g,'&quot;')}" data-away="${String(aName).replace(/"/g,'&quot;')}" data-event-id="${String(ev.id).replace(/"/g,'&quot;')}" data-game-date="${String(ev.date||'').slice(0,10)}">${gameIndex===0?'ANALIZAR':'🔒 VIP'}</button></article>`);
                    }
                    host.innerHTML=cards.length?cards.join(''):'<div class="p23-history-note">No se encontraron enfrentamientos válidos para hoy.</div>';
+                   const ensureVipGate=()=>{
+                    if(document.getElementById('p23VipGate'))return;
+                    const gate=document.createElement('div');gate.id='p23VipGate';gate.setAttribute('role','dialog');gate.setAttribute('aria-modal','true');gate.setAttribute('aria-labelledby','p23VipGateTitle');
+                    gate.innerHTML=`<div class="p23-vip-gate-card"><div style="font-size:10px;font-weight:850;letter-spacing:.16em;color:#c5aa76;margin-bottom:8px">POSESIÓN 23 · ACCESO VIP</div><h3 id="p23VipGateTitle">Desbloquea los análisis VIP gratis</h3><p>Este partido forma parte de los beneficios VIP. <strong style="color:#f0dfbd">No tienes que pagar una suscripción a Posesión 23.</strong></p><div class="p23-vip-gate-highlight">1. Regístrate en una casa patrocinadora desde <a href="https://poryfut.com/" target="_blank" rel="noopener" style="color:#e8c98e;font-weight:800">Poryfut.com</a>.<br>2. Completa la verificación y el depósito que solicite esa casa.<br>3. Envíanos la captura de registro y del depósito confirmado.<br>4. Revisamos tu solicitud manualmente y activamos tus beneficios si cumple los requisitos.</div><p>La validación es manual. Puedes solicitar Posesión 23 VIP, el canal privado Quantum 7 o ambos.</p><div class="p23-vip-gate-actions"><a href="https://wa.me/528713798231?text=Hola%2C%20quiero%20solicitar%20mis%20beneficios%20VIP%20de%20Posesi%C3%B3n%2023.%20%C2%BFQu%C3%A9%20debo%20enviar%3F" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/Games7ga" target="_blank" rel="noopener">Telegram</a><a href="mailto:7games.galaxy@gmail.com?subject=Solicitud%20de%20acceso%20VIP%20Posesi%C3%B3n%2023">Correo</a><a href="https://poryfut.com/" target="_blank" rel="noopener">Ver casas patrocinadoras</a></div><button type="button" class="p23-vip-gate-close">Cerrar</button></div>`;
+                    document.body.appendChild(gate);gate.addEventListener('click',e=>{if(e.target===gate||e.target.closest('.p23-vip-gate-close'))gate.classList.remove('is-open');});document.addEventListener('keydown',e=>{if(e.key==='Escape')gate.classList.remove('is-open');});
+                   };
                    const updateVipButtons=()=>{
+                    ensureVipGate();
                     host.querySelectorAll('.p23-analyze[data-game-index]').forEach(button=>{
                      const locked=Number(button.dataset.gameIndex)!==0&&!window.P23VipActive;
-                     button.textContent=locked?'🔒 VIP':'ANALIZAR';
+                     button.innerHTML=locked?'<span class="p23-lock-main">🔒 ACCEDE GRATIS</span><span class="p23-lock-sub">REGISTRO EN CASA PATROCINADORA</span>':'ANALIZAR';
                      button.classList.toggle('p23-vip-locked-button',locked);
+                     button.setAttribute('aria-label',locked?'Accede gratis a los análisis VIP. Consulta los requisitos.':'Analizar partido');
                     });
                    };
                    window.addEventListener('p23-vip-status',updateVipButtons);
@@ -10445,13 +10579,8 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                    host.querySelectorAll('.p23-analyze[data-game-index]').forEach(btn=>btn.addEventListener('click',()=>{
                     const isFree=Number(btn.dataset.gameIndex)===0;
                     if(!isFree&&!window.P23VipActive){
-                     window.P23FreeMatchActive=false;
-                     if(window.P23ApplyVipLocks)window.P23ApplyVipLocks();
-                     const access=document.getElementById('nbaVipAccess');
-                     if(typeof window.P23ShowScreen==='function')window.P23ShowScreen('calc');
-                     if(access){access.scrollIntoView({behavior:'smooth',block:'center'});}
-                     const msg=document.getElementById('nbaVipMessage');
-                     if(msg)msg.textContent='Este partido es VIP. Inicia sesión y solicita tu autorización para desbloquear todos los análisis.';
+                     const gate=document.getElementById('p23VipGate');
+                     if(gate)gate.classList.add('is-open');
                      return;
                     }
                     window.P23FreeMatchActive=isFree;
@@ -14994,4 +15123,3 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
 
 </body>
 </html>
- 
