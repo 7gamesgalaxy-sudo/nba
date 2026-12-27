@@ -8649,6 +8649,156 @@
         }
     </style>
 </head>
+
+
+<style id="p23-pipeline-css">
+    #p23About .p23-pipeline-card,
+    .p23-pipeline-card {
+        margin: 18px 0 20px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.45);
+        font-family: inherit;
+    }
+
+    html[data-p23-theme="light"] #p23About .p23-pipeline-card,
+    html[data-p23-theme="light"] .p23-pipeline-card {
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    .p23-pipe-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-header {
+        border-bottom-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .p23-pipe-badge {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-badge {
+        color: #475569;
+    }
+
+    .p23-pipe-version {
+        font-size: 9.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        padding: 2px 7px;
+        border-radius: 5px;
+        background: rgba(16, 185, 129, 0.14);
+        color: #34d399;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-version {
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+    }
+
+    .p23-pipe-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .p23-pipe-row {
+        display: grid;
+        grid-template-columns: 24px 1fr auto;
+        align-items: start;
+        gap: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(30, 41, 59, 0.45);
+        border: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-row {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+    .p23-pipe-row--accent {
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.06);
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-row--accent {
+        background: #f0fdf4;
+        border-color: #86efac;
+    }
+
+    .p23-pipe-num {
+        font-size: 11px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: #64748b;
+        padding-top: 1px;
+    }
+
+    .p23-pipe-title {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.25;
+        color: #f1f5f9;
+        margin-bottom: 3px;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-title {
+        color: #0f172a;
+    }
+
+    .p23-pipe-desc {
+        font-size: 11px;
+        line-height: 1.38;
+        color: #94a3b8;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-desc {
+        color: #475569;
+    }
+
+    .p23-pipe-tag {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 3px 6px;
+        border-radius: 5px;
+        background: rgba(148, 163, 184, 0.12);
+        color: #cbd5e1;
+        white-space: nowrap;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-tag {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .p23-pipe-tag--edge {
+        background: rgba(16, 185, 129, 0.18);
+        color: #34d399;
+    }
+
+    html[data-p23-theme="light"] .p23-pipe-tag--edge {
+        background: #059669;
+        color: #ffffff;
+    }
+</style>
+
 <body class="min-h-screen pb-12">
 
     <!-- Header -->
@@ -11423,8 +11573,144 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                     border-radius: 2px 2px 0 0;
                     background: linear-gradient(180deg, #eab308, rgba(234, 179, 8, 0.22));
                 }
-        }
+
+            
+
+            html[data-p23-theme="light"] .p23-pipeline-card {
+                background: #ffffff;
+                border: 1px solid rgba(15, 23, 42, 0.12);
+                box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.18);
+            }
+
+            .p23-pipe-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding-bottom: 10px;
+                margin-bottom: 12px;
+                border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-header {
+                border-bottom-color: rgba(15, 23, 42, 0.08);
+            }
+
+            .p23-pipe-badge {
+                font-size: 9.5px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                color: #94a3b8;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-badge {
+                color: #475569;
+            }
+
+            .p23-pipe-version {
+                font-size: 9.5px;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+                padding: 2px 7px;
+                border-radius: 5px;
+                background: rgba(16, 185, 129, 0.14);
+                color: #34d399;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-version {
+                background: #ecfdf5;
+                color: #047857;
+                border: 1px solid #a7f3d0;
+            }
+
+            .p23-pipe-steps {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .p23-pipe-row {
+                display: grid;
+                grid-template-columns: 24px 1fr auto;
+                align-items: start;
+                gap: 10px;
+                padding: 10px;
+                border-radius: 10px;
+                background: rgba(30, 41, 59, 0.45);
+                border: 1px solid rgba(148, 163, 184, 0.08);
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-row {
+                background: #f8fafc;
+                border-color: #e2e8f0;
+            }
+
+            .p23-pipe-row--accent {
+                border-color: rgba(16, 185, 129, 0.35);
+                background: rgba(16, 185, 129, 0.06);
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-row--accent {
+                background: #f0fdf4;
+                border-color: #86efac;
+            }
+
+            .p23-pipe-num {
+                font-size: 11px;
+                font-weight: 800;
+                font-variant-numeric: tabular-nums;
+                color: #64748b;
+                padding-top: 1px;
+            }
+
+            .p23-pipe-title {
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.25;
+                color: #f1f5f9;
+                margin-bottom: 3px;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-title {
+                color: #0f172a;
+            }
+
+            .p23-pipe-desc {
+                font-size: 11px;
+                line-height: 1.38;
+                color: #94a3b8;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-desc {
+                color: #475569;
+            }
+
+            .p23-pipe-tag {
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.05em;
+                padding: 3px 6px;
+                border-radius: 5px;
+                background: rgba(148, 163, 184, 0.12);
+                color: #cbd5e1;
+                white-space: nowrap;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-tag {
+                background: #e2e8f0;
+                color: #334155;
+            }
+
+            .p23-pipe-tag--edge {
+                background: rgba(16, 185, 129, 0.18);
+                color: #34d399;
+            }
+
+            html[data-p23-theme="light"] .p23-pipe-tag--edge {
+                background: #059669;
+                color: #ffffff;
+            }
     </style>
+        
 
 
 
@@ -11492,53 +11778,37 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                                                                            });
                                                                                           }
                                                                                              const home = document.createElement('section'); home.id = 'p23Home'; home.innerHTML =`<div id="p23Hero"><h2>𝗛𝗼𝘆 𝗵𝗮𝘆 𝗽𝗮𝗿𝘁𝗶𝗱𝗼𝘀.<br>𝗧𝗲 𝗱𝗶𝗴𝗼 𝗱𝗼𝗻𝗱𝗲 𝗲𝘀𝘁𝗮 𝗲𝗹<span>𝗩𝗔𝗟𝗢𝗥</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p class="p23-about-lead">Inteligencia aplicada al baloncesto. Análisis independiente basado en datos, contexto competitivo y lectura de mercado.</p><p>POSESIÓN 23 integra estadísticas de rendimiento, proyecciones propias y referencias del mercado para ofrecer una lectura más completa de cada encuentro. El objetivo no es anticipar certezas: es identificar escenarios, medir probabilidades y distinguir cuándo los números respaldan una oportunidad.</p>
-
-                                                  <div class="p23-about-visual p23-data-visual p23-brief-diagram" role="img" aria-label="Visualización conceptual de baloncesto, análisis estadístico, distribución de puntos y lectura de mercado">
-                                                  <div class="p23-court-lines"></div>
-                                                  <div class="p23-data-grid"></div>
-                                                  <div class="p23-visual-orbit p23-orbit-one"></div>
-                                                  <div class="p23-visual-orbit p23-orbit-two"></div>
-
-                                                  <div class="p23-brief-top">
-                                                    <span class="p23-brief-tag">TERMINAL · MODELO NBA</span>
-                                                    <span class="p23-brief-live">PACE · RTG · MERCADO</span>
-                                                  </div>
-
-                                                  <div class="p23-brief-grid">
-                                                    <div class="p23-data-panel p23-data-panel-left p23-brief-panel">
-                                                      <small>PACE INDEX</small>
-                                                      <b>POSSESSION</b>
-                                                      <span class="p23-mini-bars" aria-hidden="true">
-                                                        <i style="--h:36%"></i><i style="--h:54%"></i><i style="--h:48%"></i>
-                                                        <i style="--h:72%"></i><i style="--h:64%"></i><i style="--h:88%"></i>
-                                                      </span>
-                                                      <em>RITMO DE JUEGO</em>
-                                                    </div>
-
-                                                    <div class="p23-data-ball p23-brief-center" aria-hidden="true">
-                                                      <svg viewBox="0 0 100 100" focusable="false" aria-hidden="true">
-                                                        <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-opacity=".45"/>
-                                                        <path d="M50 2 C31 22 31 78 50 98 M50 2 C69 22 69 78 50 98 M2 50 C22 31 78 31 98 50 M2 50 C22 69 78 69 98 50" fill="none" stroke="#d4af37" stroke-width="2.1" stroke-linecap="round"/>
-                                                      </svg>
-                                                      <span class="p23-wm-23">23</span>
-                                                    </div>
-
-                                                    <div class="p23-data-panel p23-data-panel-right p23-brief-panel">
-                                                      <small>MODEL OUTPUT</small>
-                                                      <b>PROJECTION</b>
-                                                      <span class="p23-mini-chart" aria-hidden="true">
-                                                        <i style="--h:26%"></i><i style="--h:40%"></i><i style="--h:55%"></i><i style="--h:49%"></i>
-                                                        <i style="--h:66%"></i><i style="--h:74%"></i><i style="--h:85%"></i><i style="--h:94%"></i>
-                                                      </span>
-                                                      <em>LECTURA DE DATOS</em>
-                                                    </div>
-                                                  </div>
-
-                                                  <div class="p23-about-mark">23<small>DATOS · MODELOS · MERCADO</small></div>
-                                                  <div class="p23-visual-caption">
-                                                    <span>POSESIÓN 23</span>
-                                                    <b>LECTURA CUANTITATIVA DEL JUEGO</b>
-                                                  </div>
+<div class="p23-pipeline-card" role="region" aria-label="Arquitectura del modelo estadístico Posesión 23">
+  <div class="p23-pipe-header">
+    <span class="p23-pipe-badge">ARQUITECTURA DEL MODELO</span>
+    <span class="p23-pipe-version">MOTOR v2.3</span>
+  </div>
+  <div class="p23-pipe-steps">
+    <div class="p23-pipe-row">
+      <div class="p23-pipe-num">01</div>
+      <div class="p23-pipe-info">
+        <div class="p23-pipe-title">Variables de Ritmo y Eficiencia</div>
+        <div class="p23-pipe-desc">Pace ajustado, ORtg / DRtg local-visita, fatiga B2B y bajas confirmadas.</div>
+      </div>
+      <div class="p23-pipe-tag">INPUTS</div>
+    </div>
+    <div class="p23-pipe-row">
+      <div class="p23-pipe-num">02</div>
+      <div class="p23-pipe-info">
+        <div class="p23-pipe-title">Distribución Probabilística</div>
+        <div class="p23-pipe-desc">Simulación de margen esperado y desviación estándar por posesión.</div>
+      </div>
+      <div class="p23-pipe-tag">N(&mu;, &sigma;&sup2;)</div>
+    </div>
+    <div class="p23-pipe-row p23-pipe-row--accent">
+      <div class="p23-pipe-num">03</div>
+      <div class="p23-pipe-info">
+        <div class="p23-pipe-title">Filtro de Valor vs. Consenso</div>
+        <div class="p23-pipe-desc">Comparación contra apertura/cierre para aislar ventaja estadística real.</div>
+      </div>
+      <div class="p23-pipe-tag p23-pipe-tag--edge">+EV / EDGE</div>
+    </div>
+  </div>
 </div>
 
                                                                                            <div class="p23-about-values">
