@@ -48,6 +48,15 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    // LÍDERES NBA: clasificación automática por puntos por partido.
+    if (action === 'leaders') {
+      if (req.method !== 'GET') return res.status(405).json({ error: 'Usa GET para consultar líderes.' });
+      const requested = Number(req.query.limit || 30);
+      const limit = Number.isInteger(requested) ? Math.max(1, Math.min(50, requested)) : 30;
+      const params = new URLSearchParams({ stat: 'pts', limit: String(limit) });
+      return res.status(200).json(await bigBalls(API_BASE + '/nba/leaders?' + params.toString()));
+    }
+
     // BUSCAR JUGADORES
     if (action === 'search') {
       if (req.method !== 'GET') {
