@@ -27,7 +27,7 @@
       const id = String(playerId || '').trim();
       if (!id) throw new Error('Falta el identificador del jugador.');
       return requestJson('/api/player-lab?action=averages&playerId=' + encodeURIComponent(id), signal, 'Promedios del jugador');
-    },\n    async getNbaPlayerGameLog(playerId, season, signal) {
+    },    async getNbaPlayerGameLog(playerId, season, signal) {
       const id = String(playerId || '').trim();
       if (!id) throw new Error('Falta el identificador del jugador.');
       const params = new URLSearchParams({ action: 'gamelog' });
