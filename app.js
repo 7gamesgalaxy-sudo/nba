@@ -35,71 +35,67 @@
   }catch(e){host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Verifica que exista nba_p23_predictions y que Supabase permita su lectura.';console.warn('P23 history:',e)}
  }
 
-/* PLAYER LAB — Top 30 automático con puntos, rebotes y asistencias. */
+/* PLAYER LAB — Top 30 por puntos + promedios individuales de temporada. */
 function initPlayerLab(){
  const results=$('p23PlayerResults'),status=$('p23PlayerStatus'),refresh=$('p23PlayerRefresh');
  if(!results||!status||!refresh)return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const rows=p=>p?.data?.leaders||p?.leaders||p?.data?.players||p?.players||(Array.isArray(p)?p:[]);
+ const rows=p=>p?.data?.leaders||p?.leaders||p?.data?.players||p?.players||(Array.isArray(p?.data)?p.data:Array.isArray(p)?p:[]);
  const playerId=x=>String(x?.player?.id ?? x?.player_id ?? x?.id ?? '');
- const val=(map,id)=>{const row=id?map.get(id):null;return row&&row.value!=null?Number(row.value):null};
- const fmt=v=>v==null||!Number.isFinite(v)?'—':v.toFixed(1);
-
-async function loadLeaders(){
-  if(!window.P23Api?.getNbaPlayerLeaders){
-   status.textContent='No está disponible P23Api para consultar líderes NBA.';
-   results.innerHTML='<div class="p23-history-note">Falta <code>window.P23Api.getNbaPlayerLeaders</code>.</div>';
-   return;
+ const fmt=v=>{const n=Number(v);return v==null||v===''||!Number.isFinite(n)?'—':n.toFixed(1)};
+ const nameOf=x=>x?.player?.name||x?.player_name||x?.name||'Jugador NBA';
+ const seasonAverage=payload=>{
+  const list=Array.isArray(payload?.data)?payload.data:Array.isArray(payload?.averages)?payload.averages:payload?.data?[payload.data]:payload?[payload]:[];
+  if(!list.length)return null;
+  const seasonNow=Number(new Date().getFullYear());
+  return list.find(x=>Number(x.season)===seasonNow)||list.slice().sort((a,b)=>Number(b.season||0)-Number(a.season||0))[0];
+ };
+ async function loadLeaders(){
+  if(!window.P23Api?.getNbaPlayerLeaders||!window.P23Api?.getNbaPlayerSeasonAverages){
+   status.textContent='No está disponible la conexión de PLAYER LAB.';
+   results.innerHTML='<div class="p23-history-note">Falta una función de P23Api para consultar estadísticas.</div>';return;
   }
-  refresh.disabled=true;status.textContent='Actualizando líderes NBA…';
-  results.innerHTML='<div class="p23pl-loading">Cargando la clasificación…</div>';
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
-  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  const pName=x=>x?.player?.name||x?.player_name||x?.name||'';
-  const idx=list=>{
-   const idMap=new Map(),nameMap=new Map();
-   list.forEach(x=>{
-    const id=playerId(x),k=norm(pName(x));
-    if(id&&!idMap.has(id))idMap.set(id,x);
-    if(k&&!nameMap.has(k))nameMap.set(k,x);
-   });
-   return{idMap,nameMap};
-  };
-  const getStat=(m,id,name)=>{
-   const row=(id&&m.idMap.get(id))||(name&&m.nameMap.get(norm(name)))||null;
-   const n=row&&row.value!=null?Number(row.value):null;
-   return Number.isFinite(n)?n:null;
-  };
+  refresh.disabled=true;status.textContent='Cargando TOP 30 y promedios individuales…';
+  results.innerHTML='<div class="p23pl-loading">Consultando estadísticas de los jugadores…</div>';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
   try{
-   const [points,rebounds,assists]=await Promise.all([
-    window.P23Api.getNbaPlayerLeaders('pts',30,controller.signal),
-    window.P23Api.getNbaPlayerLeaders('reb',30,controller.signal),
-    window.P23Api.getNbaPlayerLeaders('ast',30,controller.signal)
-   ]);
-   const pts=rows(points),reb=rows(rebounds),ast=rows(assists);
-   if(!pts.length)throw new Error('El proveedor no devolvió líderes de puntos.');
-   const rIdx=idx(reb),aIdx=idx(ast);
-   const players=pts.slice(0,30);
-   results.innerHTML='<div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>'+
-    players.map((p,i)=>{
-     const id=playerId(p);
-     const name=pName(p)||'Jugador NBA';
-     const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';
-     return '<tr><td><b class="p23pl-rank">'+(p.rank||i+1)+'</b></td><td><strong>'+esc(name)+'</strong></td><td>'+esc(team)+'</td><td><b>'+fmt(Number(p.value))+'</b></td><td>'+fmt(getStat(rIdx,id,name))+'</td><td>'+fmt(getStat(aIdx,id,name))+'</td><td>'+esc(p.games_played??'—')+'</td></tr>';
-    }).join('')+'</tbody></table></div><p class="p23pl-foot">Clasificación por puntos por partido · rebotes y asistencias por partido. Fuente: Big Balls Data.</p>';
-   status.textContent='TOP '+players.length+' · actualizado con datos de la NBA.';results.dataset.loaded='1';
+   const points=await window.P23Api.getNbaPlayerLeaders('pts',30,controller.signal);
+   const players=rows(points).slice(0,30);
+   if(!players.length)throw new Error('El proveedor no devolvió líderes de puntos.');
+   const averages=new Map();let cursor=0,completed=0;
+   // Máximo cinco consultas simultáneas; cada promedio queda cacheado en el proxy.
+   async function worker(){
+    while(cursor<players.length){
+     const p=players[cursor++],id=playerId(p);
+     if(!id){completed++;continue;}
+     try{
+      const payload=await window.P23Api.getNbaPlayerSeasonAverages(id,controller.signal);
+      const avg=seasonAverage(payload);
+      if(avg)averages.set(id,avg);
+     }catch(err){console.warn('[PlayerLab] Promedios no disponibles para',nameOf(p),err);}
+     completed++;
+     status.textContent=`Cargando promedios individuales… ${completed}/${players.length}`;
+    }
+   }
+   await Promise.all(Array.from({length:Math.min(5,players.length)},worker));
+   results.innerHTML='<div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>'+players.map((p,i)=>{
+    const id=playerId(p),avg=averages.get(id)||null;
+    const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';
+    const pts=avg?.pts??p.value;
+    const gp=avg?.games_played??avg?.gp??p.games_played??p.gp;
+    return `<tr><td><b class="p23pl-rank">${esc(p.rank||i+1)}</b></td><td><strong>${esc(nameOf(p))}</strong></td><td>${esc(team)}</td><td><b>${fmt(pts)}</b></td><td>${fmt(avg?.reb)}</td><td>${fmt(avg?.ast)}</td><td>${esc(gp??'—')}</td></tr>`;
+   }).join('')+'</tbody></table></div><p class="p23pl-foot">TOP 30 por puntos · PTS, REB, AST y GP corresponden a los promedios individuales de temporada. Fuente: Big Balls Data.</p>';
+   const found=averages.size;
+   status.textContent=`TOP ${players.length} · ${found} de ${players.length} jugadores con promedios individuales.`;
+   results.dataset.loaded='1';
   }catch(e){
-   console.error('[PlayerLab]',e);
-   delete results.dataset.loaded;
+   console.error('[PlayerLab]',e);delete results.dataset.loaded;
    const msg=e?.name==='AbortError'?'La consulta tardó demasiado. Toca la flecha para intentar de nuevo.':(e?.message||'No se pudo cargar la clasificación.');
-   status.textContent=msg;
-   results.innerHTML='<div class="p23-history-note">'+esc(msg)+'</div>';
+   status.textContent=msg;results.innerHTML='<div class="p23-history-note">'+esc(msg)+'</div>';
   }finally{clearTimeout(timer);refresh.disabled=false;}
  }
-
  if(refresh.dataset.bound!=='1'){
-  refresh.dataset.bound='1';
-  refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
+  refresh.dataset.bound='1';refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
  }
  if(!results.dataset.loaded)loadLeaders();
 }
