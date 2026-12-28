@@ -24,12 +24,23 @@ module.exports = async function handler(req, res) {
   }
 
   async function bigBalls(url) {
-    const response = await fetch(url, {
-      headers: {
-        Authorization: 'Bearer ' + apiKey,
-        Accept: 'application/json'
-      }
-    });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    let response;
+    try {
+      response = await fetch(url, {
+        headers: {
+          Authorization: 'Bearer ' + apiKey,
+          Accept: 'application/json'
+        },
+        signal: controller.signal
+      });
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('La consulta NBA tardó demasiado. Intenta actualizar de nuevo.');
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
 
     const raw = await response.text();
     let data;
@@ -53,7 +64,8 @@ module.exports = async function handler(req, res) {
       if (req.method !== 'GET') return res.status(405).json({ error: 'Usa GET para consultar líderes.' });
       const requested = Number(req.query.limit || 30);
       const limit = Number.isInteger(requested) ? Math.max(1, Math.min(50, requested)) : 30;
-      const params = new URLSearchParams({ stat: 'pts', limit: String(limit) });
+      const stat = ['pts', 'reb', 'ast'].includes(String(req.query.stat || 'pts')) ? String(req.query.stat || 'pts') : 'pts';
+      const params = new URLSearchParams({ stat, limit: String(limit) });
       return res.status(200).json(await bigBalls(API_BASE + '/nba/leaders?' + params.toString()));
     }
 
