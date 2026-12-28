@@ -1,10 +1,43 @@
-
 // Posesión 23 — PLAYER LAB
 // Proxy seguro para Big Balls Data y almacenamiento en Supabase.
 
 const { createClient } = require('@supabase/supabase-js');
 
 const API_BASE = 'https://api.bigballsdata.com/v1';
+const CACHE_TTL_MS = 30 * 60 * 1000; // 30 min
+
+function getServiceSupabase() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+}
+
+async function readLeadersCache(cacheKey) {
+  const sb = getServiceSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from('player_lab_cache')
+    .select('payload, updated_at')
+    .eq('cache_key', cacheKey)
+    .maybeSingle();
+  if (error || !data?.payload) return null;
+  const ageMs = Date.now() - new Date(data.updated_at).getTime();
+  return { payload: data.payload, fresh: ageMs < CACHE_TTL_MS, updatedAt: data.updated_at };
+}
+
+async function writeLeadersCache(cacheKey, payload) {
+  const sb = getServiceSupabase();
+  if (!sb) return;
+  await sb
+    .from('player_lab_cache')
+    .upsert(
+      { cache_key: cacheKey, payload, updated_at: new Date().toISOString() },
+      { onConflict: 'cache_key' }
+    );
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -23,9 +56,9 @@ module.exports = async function handler(req, res) {
     return res.status(503).json({ error: 'Falta BIGBALLSDATA_API_KEY.' });
   }
 
-  async function bigBalls(url) {
+  async function bigBalls(url, timeoutMs = 12000) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     let response;
     try {
       response = await fetch(url, {
@@ -66,7 +99,23 @@ module.exports = async function handler(req, res) {
       const limit = Number.isInteger(requested) ? Math.max(1, Math.min(50, requested)) : 30;
       const stat = ['pts', 'reb', 'ast'].includes(String(req.query.stat || 'pts')) ? String(req.query.stat || 'pts') : 'pts';
       const params = new URLSearchParams({ stat, limit: String(limit) });
-      return res.status(200).json(await bigBalls(API_BASE + '/nba/leaders?' + params.toString()));
+
+      const cacheKey = `nba_leaders_${stat}_${limit}`;
+      const cached = await readLeadersCache(cacheKey);
+      if (cached?.fresh) {
+        return res.status(200).json({ ...cached.payload, cached: true, updatedAt: cached.updatedAt });
+      }
+
+      try {
+        const freshData = await bigBalls(API_BASE + '/nba/leaders?' + params.toString(), 8000);
+        await writeLeadersCache(cacheKey, freshData);
+        return res.status(200).json(freshData);
+      } catch (err) {
+        if (cached?.payload) {
+          return res.status(200).json({ ...cached.payload, stale: true, updatedAt: cached.updatedAt });
+        }
+        throw err;
+      }
     }
 
     // BUSCAR JUGADORES
