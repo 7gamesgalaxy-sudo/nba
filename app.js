@@ -1411,17 +1411,38 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                                                                                   }catch(e){host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Verifica que exista nba_p23_predictions y que Supabase permita su lectura.';console.warn('P23 history:',e)}
                                                                                                  }
                                                                                                  
-/* PLAYER LAB — búsqueda NBA y últimos 19 partidos. */
+/* PLAYER LAB — clasificación automática de los 30 líderes NBA. */
 function initPlayerLab(){
- const input=$('p23PlayerSearch'),button=$('p23PlayerSearchBtn');if(!input||!button||button.dataset.bound)return;button.dataset.bound='1';
- const status=$('p23PlayerStatus'),results=$('p23PlayerResults'),detail=$('p23PlayerDetail');
+ const results=$('p23PlayerResults'),status=$('p23PlayerStatus'),refresh=$('p23PlayerRefresh');
+ if(!results||!status||!refresh)return;
+ if(refresh.dataset.bound==='1'){if(!results.dataset.loaded)loadLeaders();return;}
+ refresh.dataset.bound='1';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const arr=(p,keys)=>{if(Array.isArray(p))return p;for(const k of keys)if(Array.isArray(p?.[k]))return p[k];if(p?.data&&typeof p.data==='object')for(const k of keys)if(Array.isArray(p.data[k]))return p.data[k];return p?.data&&Array.isArray(p.data)?p.data:[]};
- const val=(o,keys)=>{for(const k of keys)if(o?.[k]!=null)return o[k];return null};
- const num=(o,keys)=>{const n=Number(val(o,keys));return Number.isFinite(n)?n:0};
- async function search(){const q=input.value.trim();if(q.length<2){status.textContent='Escribe al menos dos letras del jugador.';return}button.disabled=true;status.textContent='Buscando jugadores…';results.innerHTML='';detail.hidden=true;try{const payload=await window.P23Api.searchNbaPlayers(q);const players=arr(payload,['players','results','data']).slice(0,12);if(!players.length){status.textContent='No encontramos jugadores con ese nombre.';return}status.textContent=players.length+' resultados. Selecciona un jugador.';results.innerHTML=players.map((p,i)=>{const name=val(p,['full_name','fullName','name','display_name'])||'Jugador NBA',team=val(p,['team_name','team','teamName','team_abbreviation'])||'NBA';return '<button type="button" class="p23pl-result" data-index="'+i+'"><span><b>'+esc(name)+'</b><small>'+esc(team)+'</small></span><i>VER ESTADÍSTICAS →</i></button>'}).join('');results.querySelectorAll('[data-index]').forEach(btn=>btn.addEventListener('click',()=>loadPlayer(players[Number(btn.dataset.index)])));}catch(e){status.textContent=e.message||'No se pudo buscar jugadores.'}finally{button.disabled=false}}
- async function loadPlayer(p){const id=val(p,['id','player_id','playerId','uuid']),name=val(p,['full_name','fullName','name','display_name'])||'Jugador NBA';if(!id){status.textContent='El proveedor no devolvió un identificador válido.';return}status.textContent='Consultando los últimos 19 partidos de '+name+'…';detail.hidden=true;try{const payload=await window.P23Api.getNbaPlayerGameLog(id,2026);const logs=arr(payload,['games','game_logs','gamelogs','results','data']).filter(g=>g.postseason!==true).sort((a,b)=>String(val(b,['game_date','date','gameDate'])||'').localeCompare(String(val(a,['game_date','date','gameDate'])||''))).slice(0,19);if(!logs.length)throw new Error('No hay registros de temporada regular disponibles.');const avg=k=>logs.reduce((s,g)=>s+num(g,k),0)/logs.length;const pts=avg(['pts','points']),reb=avg(['reb','rebounds']),ast=avg(['ast','assists']),threes=avg(['fg3m','three_pointers_made','threePointersMade']),pra=pts+reb+ast;$('p23PlayerName').textContent=name;$('p23PlayerMeta').textContent=[val(p,['team_name','team','teamName','team_abbreviation'])||'NBA','Temporada 2026'].join(' · ');$('p23PlayerMetrics').innerHTML=[['PUNTOS',pts],['REBOTES',reb],['ASISTENCIAS',ast],['TRIPLES',threes],['PRA',pra]].map(([label,v])=>'<article><small>'+label+'</small><b>'+v.toFixed(1)+'</b><span>MEDIA · '+logs.length+' JUEGOS</span></article>').join('');$('p23PlayerLogs').innerHTML=logs.map(g=>{const date=val(g,['game_date','date','gameDate'])||'—',opp=val(g,['opponent_abbr','opponent','opponentAbbreviation'])||'—',pnt=num(g,['pts','points']),r=num(g,['reb','rebounds']),a=num(g,['ast','assists']),t=num(g,['fg3m','three_pointers_made','threePointersMade']);return '<tr><td>'+esc(String(date).slice(0,10))+'</td><td>'+esc(opp)+'</td><td>'+pnt+'</td><td>'+r+'</td><td>'+a+'</td><td>'+t+'</td><td><b>'+(pnt+r+a)+'</b></td></tr>'}).join('');detail.hidden=false;status.textContent='Datos cargados correctamente · '+logs.length+' partidos recientes.';}catch(e){status.textContent=e.message||'No se pudieron cargar las estadísticas.'}}
- button.addEventListener('click',search);input.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+ const list=p=>{if(Array.isArray(p))return p;for(const k of ['leaders','players','results'])if(Array.isArray(p?.[k]))return p[k];if(Array.isArray(p?.data))return p.data;if(p?.data&&typeof p.data==='object'){for(const k of ['leaders','players','results'])if(Array.isArray(p.data[k]))return p.data[k];}return []};
+ const pick=(p,keys)=>{for(const k of keys)if(p?.[k]!==undefined&&p[k]!==null)return p[k];return null};
+ const fmt=v=>{const n=Number(v);return v===null||v===undefined||v===''||!Number.isFinite(n)?'—':n.toFixed(1)};
+ async function loadLeaders(){
+  refresh.disabled=true;status.textContent='Cargando los 30 líderes NBA…';results.innerHTML='<div class="p23pl-loading">Consultando estadísticas de la liga…</div>';
+  try{
+   const payload=await window.P23Api.getNbaPlayerLeaders(30);
+   const players=list(payload).slice(0,30);
+   if(!players.length)throw new Error('El proveedor no devolvió la clasificación de jugadores.');
+   results.innerHTML='<div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>'+
+    players.map((p,i)=>{
+     const name=pick(p,['player_name','full_name','fullName','name','display_name'])||'Jugador NBA';
+     const team=pick(p,['team_abbreviation','team','team_name','teamName'])||'—';
+     const stats=p.stats||p.per_game||p.averages||p;
+     const pts=pick(p,['value','pts','points','ppg'])??pick(stats,['pts','points','ppg']);
+     const reb=pick(stats,['reb','rebounds','rpg']),ast=pick(stats,['ast','assists','apg']);
+     const gp=pick(p,['games_played','games','gp'])??pick(stats,['games_played','gp']);
+     return '<tr><td><b class="p23pl-rank">'+(i+1)+'</b></td><td><strong>'+esc(name)+'</strong></td><td>'+esc(team)+'</td><td><b>'+fmt(pts)+'</b></td><td>'+fmt(reb)+'</td><td>'+fmt(ast)+'</td><td>'+esc(gp??'—')+'</td></tr>';
+    }).join('')+'</tbody></table></div><p class="p23pl-foot">Líderes por puntos por partido · datos del proveedor NBA. “—” indica que esa estadística no vino en la respuesta.</p>';
+   status.textContent='TOP '+players.length+' NBA · ordenados por puntos por partido.';results.dataset.loaded='1';
+  }catch(e){results.innerHTML='';status.textContent=e.message||'No se pudo cargar la clasificación NBA.';}
+  finally{refresh.disabled=false;}
+ }
+ refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
+ loadLeaders();
 }
 
 function buildShell(){
@@ -1538,8 +1559,8 @@ function buildShell(){
                                                                                                   }
                                                                                                   const playerLab=document.createElement('section');playerLab.id='p23PlayerLab';playerLab.hidden=true;playerLab.innerHTML=`
 <div class="p23pl-head"><div><small>PLAYER PERFORMANCE · DATA LAB</small><h2>PLAYER <span>LAB</span></h2><p>Estadísticas individuales basadas en los últimos 19 partidos.</p></div><b>23</b></div>
-<div class="p23pl-search"><label for="p23PlayerSearch">BUSCAR JUGADOR NBA</label><div><input id="p23PlayerSearch" type="search" placeholder="Ej. Nikola Jokic" autocomplete="off"><button id="p23PlayerSearchBtn" type="button">BUSCAR</button></div><p id="p23PlayerStatus" role="status">Busca un jugador para consultar sus estadísticas.</p></div>
-<div id="p23PlayerResults" class="p23pl-results" aria-live="polite"></div>
+<div class="p23pl-search"><div><small>TOP 30 · LÍDERES DE LA NBA</small><p id="p23PlayerStatus" role="status">Cargando clasificación oficial por puntos por partido…</p></div><button id="p23PlayerRefresh" type="button">↻ ACTUALIZAR</button></div>
+<div id="p23PlayerResults" class="p23pl-results p23pl-leaderboard" aria-live="polite"></div>
 <div id="p23PlayerDetail" class="p23pl-detail" hidden><div class="p23pl-player-title"><div><small>ANÁLISIS INDIVIDUAL</small><h3 id="p23PlayerName">—</h3><p id="p23PlayerMeta">NBA · Temporada 2026</p></div><span>19 JUEGOS</span></div>
 <div class="p23pl-metrics" id="p23PlayerMetrics"></div><div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>FECHA</th><th>RIVAL</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th></tr></thead><tbody id="p23PlayerLogs"></tbody></table></div><p class="p23pl-foot">Datos de temporada regular. Las estadísticas son descriptivas y no garantizan resultados.</p></div>`;hist.after(playerLab);
 const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>ANÁLISIS</button><button data-screen="players"><span>◉</span>JUGADORES</button><button data-screen="history"><span>◷</span>HISTORIAL</button><button data-screen="login"><span>♙</span>ENTRAR</button>';document.body.append(bottom);
