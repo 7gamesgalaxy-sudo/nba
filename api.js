@@ -18,9 +18,11 @@
     async getEspnNbaScoreboard(date, signal) {
       return requestJson('/api/espn-nba?date=' + encodeURIComponent(date), signal, 'Servicio de cartelera');
     },
-    async getNbaPlayerLeaders(limit = 30, signal) {
+    async getNbaPlayerLeaders(stat = 'pts', limit = 30, signal) {
+      const allowed = ['pts', 'reb', 'ast'];
+      const category = allowed.includes(String(stat)) ? String(stat) : 'pts';
       const count = Math.max(1, Math.min(50, Number(limit) || 30));
-      return requestJson('/api/player-lab?action=leaders&limit=' + count, signal, 'Líderes NBA');
+      return requestJson('/api/player-lab?action=leaders&stat=' + category + '&limit=' + count, signal, 'Líderes NBA');
     },
     async searchNbaPlayers(name, signal) {
       const cleanName = String(name || '').trim();
