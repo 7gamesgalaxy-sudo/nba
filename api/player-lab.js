@@ -5,6 +5,11 @@ const { createClient } = require('@supabase/supabase-js');
 
 const API_BASE = 'https://api.bigballsdata.com/v1';
 const CACHE_TTL_MS = 30 * 60 * 1000; // 30 min
+const LEADERS_TIMEOUT_MS = 14000;
+
+// Caché en memoria por instancia warm (evita duplicar llamadas simultáneas)
+const memoryCache = new Map();
+const inflightLeaders = new Map();
 
 function getServiceSupabase() {
   const url = process.env.SUPABASE_URL;
@@ -16,25 +21,44 @@ function getServiceSupabase() {
 }
 
 async function readLeadersCache(cacheKey) {
+  const now = Date.now();
+  const mem = memoryCache.get(cacheKey);
+  if (mem && now - mem.updatedAtMs < CACHE_TTL_MS) {
+    return { payload: mem.payload, fresh: true, updatedAt: new Date(mem.updatedAtMs).toISOString() };
+  }
+
   const sb = getServiceSupabase();
-  if (!sb) return null;
-  const { data, error } = await sb
-    .from('player_lab_cache')
-    .select('payload, updated_at')
-    .eq('cache_key', cacheKey)
-    .maybeSingle();
-  if (error || !data?.payload) return null;
-  const ageMs = Date.now() - new Date(data.updated_at).getTime();
-  return { payload: data.payload, fresh: ageMs < CACHE_TTL_MS, updatedAt: data.updated_at };
+  if (sb) {
+    const { data, error } = await sb
+      .from('player_lab_cache')
+      .select('payload, updated_at')
+      .eq('cache_key', cacheKey)
+      .maybeSingle();
+
+    if (!error && data?.payload) {
+      const updatedAtMs = new Date(data.updated_at).getTime();
+      const ageMs = now - updatedAtMs;
+      memoryCache.set(cacheKey, { payload: data.payload, updatedAtMs });
+      return { payload: data.payload, fresh: ageMs < CACHE_TTL_MS, updatedAt: data.updated_at };
+    }
+  }
+
+  if (mem) {
+    return { payload: mem.payload, fresh: false, updatedAt: new Date(mem.updatedAtMs).toISOString() };
+  }
+  return null;
 }
 
 async function writeLeadersCache(cacheKey, payload) {
+  const nowIso = new Date().toISOString();
+  memoryCache.set(cacheKey, { payload, updatedAtMs: Date.now() });
+
   const sb = getServiceSupabase();
   if (!sb) return;
   await sb
     .from('player_lab_cache')
     .upsert(
-      { cache_key: cacheKey, payload, updated_at: new Date().toISOString() },
+      { cache_key: cacheKey, payload, updated_at: nowIso },
       { onConflict: 'cache_key' }
     );
 }
@@ -69,7 +93,9 @@ module.exports = async function handler(req, res) {
         signal: controller.signal
       });
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('La consulta NBA tardó demasiado. Intenta actualizar de nuevo.');
+      if (error.name === 'AbortError') {
+        throw new Error('La consulta NBA tardó demasiado. Intenta actualizar de nuevo.');
+      }
       throw error;
     } finally {
       clearTimeout(timer);
@@ -92,12 +118,16 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    // LÍDERES NBA: clasificación automática por puntos por partido.
+    // LÍDERES NBA: clasificación automática por stat (pts, reb, ast).
     if (action === 'leaders') {
-      if (req.method !== 'GET') return res.status(405).json({ error: 'Usa GET para consultar líderes.' });
+      if (req.method !== 'GET') {
+        return res.status(405).json({ error: 'Usa GET para consultar líderes.' });
+      }
+
       const requested = Number(req.query.limit || 30);
       const limit = Number.isInteger(requested) ? Math.max(1, Math.min(50, requested)) : 30;
-      const stat = ['pts', 'reb', 'ast'].includes(String(req.query.stat || 'pts')) ? String(req.query.stat || 'pts') : 'pts';
+      const rawStat = String(req.query.stat || 'pts').toLowerCase();
+      const stat = ['pts', 'reb', 'ast'].includes(rawStat) ? rawStat : 'pts';
       const params = new URLSearchParams({ stat, limit: String(limit) });
 
       const cacheKey = `nba_leaders_${stat}_${limit}`;
@@ -106,15 +136,31 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ...cached.payload, cached: true, updatedAt: cached.updatedAt });
       }
 
+      let promise = inflightLeaders.get(cacheKey);
+      if (!promise) {
+        promise = bigBalls(API_BASE + '/nba/leaders?' + params.toString(), LEADERS_TIMEOUT_MS)
+          .then(async (freshData) => {
+            await writeLeadersCache(cacheKey, freshData);
+            return freshData;
+          })
+          .finally(() => {
+            inflightLeaders.delete(cacheKey);
+          });
+        inflightLeaders.set(cacheKey, promise);
+      }
+
       try {
-        const freshData = await bigBalls(API_BASE + '/nba/leaders?' + params.toString(), 8000);
-        await writeLeadersCache(cacheKey, freshData);
+        const freshData = await promise;
         return res.status(200).json(freshData);
       } catch (err) {
         if (cached?.payload) {
           return res.status(200).json({ ...cached.payload, stale: true, updatedAt: cached.updatedAt });
         }
-        throw err;
+        const isTimeout = /tardó demasiado/i.test(err.message || '');
+        return res.status(isTimeout ? 504 : 502).json({
+          error: 'No se pudo completar la operación de PLAYER LAB.',
+          detail: err.message || 'Error consultando Big Balls Data.'
+        });
       }
     }
 
