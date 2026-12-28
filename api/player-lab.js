@@ -200,12 +200,36 @@ module.exports = async function handler(req, res) {
       }
 
       if (action === 'averages') {
-        return res.status(200).json(
-          await bigBalls(
+        const cacheKey = `nba_player_averages_${playerId}`;
+        const cached = await readLeadersCache(cacheKey);
+        if (cached?.fresh) {
+          return res.status(200).json({ ...cached.payload, cached: true, updatedAt: cached.updatedAt });
+        }
+
+        let promise = inflightLeaders.get(cacheKey);
+        if (!promise) {
+          promise = bigBalls(
             API_BASE + '/nba/players/' +
-            encodeURIComponent(playerId) + '/season-averages'
-          )
-        );
+            encodeURIComponent(playerId) + '/season-averages', LEADERS_TIMEOUT_MS
+          ).then(async freshData => {
+            await writeLeadersCache(cacheKey, freshData);
+            return freshData;
+          }).finally(() => inflightLeaders.delete(cacheKey));
+          inflightLeaders.set(cacheKey, promise);
+        }
+
+        try {
+          return res.status(200).json(await promise);
+        } catch (err) {
+          if (cached?.payload) {
+            return res.status(200).json({ ...cached.payload, stale: true, updatedAt: cached.updatedAt });
+          }
+          const isTimeout = /tardó demasiado/i.test(err.message || '');
+          return res.status(isTimeout ? 504 : 502).json({
+            error: 'No se pudieron obtener los promedios del jugador.',
+            detail: err.message || 'Error consultando Big Balls Data.'
+          });
+        }
       }
 
       const season = String(req.query.season || '2026');
