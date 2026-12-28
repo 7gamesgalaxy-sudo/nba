@@ -23,7 +23,7 @@
       if (cleanName.length < 2) throw new Error('Escribe al menos 2 letras del jugador.');
       return requestJson('/api/player-lab?action=search&name=' + encodeURIComponent(cleanName), signal, 'Búsqueda de jugadores');
     },
-    async getNbaPlayerGameLog(playerId, season, signal) {
+    async getNbaPlayerSeasonAverages(playerId, signal) {\n      const id = String(playerId || '').trim();\n      if (!id) throw new Error('Falta el identificador del jugador.');\n      return requestJson('/api/player-lab?action=averages&playerId=' + encodeURIComponent(id), signal, 'Promedios del jugador');\n    },\n    async getNbaPlayerGameLog(playerId, season, signal) {
       const id = String(playerId || '').trim();
       if (!id) throw new Error('Falta el identificador del jugador.');
       const params = new URLSearchParams({ action: 'gamelog' });
