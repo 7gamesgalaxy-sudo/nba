@@ -24,27 +24,55 @@ module.exports = async function handler(req, res) {
     params.set('league', 'nba');
     params.set('name', name);
     upstreamUrl = 'https://api.bigballsdata.com/v1/players?' + params.toString();
+
+  } else if (action === 'averages') {
+    const playerId = String(req.query.playerId || '').trim();
+    if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
+      return res.status(400).json({ error: 'Identificador de jugador no válido.' });
+    }
+    upstreamUrl = 'https://api.bigballsdata.com/v1/nba/players/' +
+      encodeURIComponent(playerId) + '/season-averages';
+
   } else if (action === 'gamelog') {
     const playerId = String(req.query.playerId || '').trim();
     if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
       return res.status(400).json({ error: 'Identificador de jugador no válido.' });
     }
-    params.set('season', String(req.query.season || '2026'));
-    upstreamUrl = 'https://api.bigballsdata.com/v1/players/' + encodeURIComponent(playerId) + '/gamelog?' + params.toString();
+    const season = String(req.query.season || '2026');
+    if (!/^\d{4}$/.test(season)) {
+      return res.status(400).json({ error: 'La temporada debe ser el año inicial, por ejemplo 2026.' });
+    }
+    params.set('season', season);
+    upstreamUrl = 'https://api.bigballsdata.com/v1/players/' +
+      encodeURIComponent(playerId) + '/gamelog?' + params.toString();
+
   } else {
-    return res.status(400).json({ error: 'Acción no válida. Usa search o gamelog.' });
+    return res.status(400).json({ error: 'Acción no válida. Usa search, averages o gamelog.' });
   }
 
   try {
     const upstream = await fetch(upstreamUrl, {
       method: 'GET',
-      headers: { 'Authorization': 'Bearer ' + key, 'Accept': 'application/json' }
+      headers: {
+        'Authorization': 'Bearer ' + key,
+        'Accept': 'application/json'
+      }
     });
-    const body = await upstream.json().catch(() => ({}));
+
+    const raw = await upstream.text();
+    let body;
+    try {
+      body = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      body = { error: 'Big Balls Data devolvió una respuesta que no es JSON.', detail: raw.slice(0, 500) };
+    }
+
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.status(upstream.status).json(body);
   } catch (error) {
     console.error('PLAYER LAB upstream error:', error && error.message ? error.message : 'unknown');
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(502).json({ error: 'No fue posible comunicarse con Big Balls Data.' });
   }
 };
