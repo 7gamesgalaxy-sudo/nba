@@ -18,6 +18,10 @@
     async getEspnNbaScoreboard(date, signal) {
       return requestJson('/api/espn-nba?date=' + encodeURIComponent(date), signal, 'Servicio de cartelera');
     },
+    async getNbaPlayerLeaders(limit = 30, signal) {
+      const count = Math.max(1, Math.min(50, Number(limit) || 30));
+      return requestJson('/api/player-lab?action=leaders&limit=' + count, signal, 'Líderes NBA');
+    },
     async searchNbaPlayers(name, signal) {
       const cleanName = String(name || '').trim();
       if (cleanName.length < 2) throw new Error('Escribe al menos 2 letras del jugador.');
