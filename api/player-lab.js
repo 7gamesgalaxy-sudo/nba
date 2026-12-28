@@ -48,6 +48,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
+    // BUSCAR JUGADORES
     if (action === 'search') {
       if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Usa GET para buscar jugadores.' });
@@ -70,6 +71,7 @@ module.exports = async function handler(req, res) {
       );
     }
 
+    // PROMEDIOS Y GAME LOG
     if (action === 'averages' || action === 'gamelog') {
       if (req.method !== 'GET') {
         return res.status(405).json({ error: 'Usa GET para esta consulta.' });
@@ -105,7 +107,7 @@ module.exports = async function handler(req, res) {
       );
     }
 
-    // Sincronización protegida: solamente POST autorizado.
+    // SINCRONIZACIÓN PROTEGIDA
     if (action === 'sync') {
       if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
@@ -173,6 +175,7 @@ module.exports = async function handler(req, res) {
         });
       }
 
+      // Obtener únicamente los últimos 19 partidos de temporada regular.
       const logs = (logsResponse.data || [])
         .filter(item => item.date && !item.postseason)
         .sort((a, b) => String(b.date).localeCompare(String(a.date)))
@@ -188,6 +191,7 @@ module.exports = async function handler(req, res) {
 
       if (playerError) throw playerError;
 
+      // Guardar promedios de temporada.
       const { error: averageError } = await supabase
         .from('player_lab_season_averages')
         .upsert({
@@ -207,6 +211,7 @@ module.exports = async function handler(req, res) {
 
       if (averageError) throw averageError;
 
+      // Preparar estadísticas individuales.
       const gameRows = logs.map(game => ({
         player_id: playerId,
         season,
@@ -226,6 +231,7 @@ module.exports = async function handler(req, res) {
         updated_at: new Date().toISOString()
       }));
 
+      // Guardar los últimos 19 partidos.
       if (gameRows.length) {
         const { error: logsError } = await supabase
           .from('player_lab_game_logs')
@@ -234,6 +240,19 @@ module.exports = async function handler(req, res) {
           });
 
         if (logsError) throw logsError;
+
+        // LIMPIEZA: eliminar partidos anteriores a los últimos 19.
+        // Solo afecta a este jugador y a esta temporada.
+        const oldestDate = gameRows[gameRows.length - 1].game_date;
+
+        const { error: cleanupError } = await supabase
+          .from('player_lab_game_logs')
+          .delete()
+          .eq('player_id', playerId)
+          .eq('season', season)
+          .lt('game_date', oldestDate);
+
+        if (cleanupError) throw cleanupError;
       }
 
       return res.status(200).json({
@@ -242,7 +261,7 @@ module.exports = async function handler(req, res) {
         season,
         averagesSaved: true,
         gamesReceived: logs.length,
-        message: 'Sincronización completada.'
+        message: 'Sincronización completada. Se conservaron los últimos 19 partidos.'
       });
     }
 
