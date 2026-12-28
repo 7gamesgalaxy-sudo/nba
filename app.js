@@ -45,7 +45,7 @@ function initPlayerLab(){
  const val=(map,id)=>{const row=id?map.get(id):null;return row&&row.value!=null?Number(row.value):null};
  const fmt=v=>v==null||!Number.isFinite(v)?'—':v.toFixed(1);
 
- async function loadLeaders(){
+async function loadLeaders(){
   if(!window.P23Api?.getNbaPlayerLeaders){
    status.textContent='No está disponible P23Api para consultar líderes NBA.';
    results.innerHTML='<div class="p23-history-note">Falta <code>window.P23Api.getNbaPlayerLeaders</code>.</div>';
@@ -54,6 +54,22 @@ function initPlayerLab(){
   refresh.disabled=true;status.textContent='Actualizando líderes NBA…';
   results.innerHTML='<div class="p23pl-loading">Cargando la clasificación…</div>';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const pName=x=>x?.player?.name||x?.player_name||x?.name||'';
+  const idx=list=>{
+   const idMap=new Map(),nameMap=new Map();
+   list.forEach(x=>{
+    const id=playerId(x),k=norm(pName(x));
+    if(id&&!idMap.has(id))idMap.set(id,x);
+    if(k&&!nameMap.has(k))nameMap.set(k,x);
+   });
+   return{idMap,nameMap};
+  };
+  const getStat=(m,id,name)=>{
+   const row=(id&&m.idMap.get(id))||(name&&m.nameMap.get(norm(name)))||null;
+   const n=row&&row.value!=null?Number(row.value):null;
+   return Number.isFinite(n)?n:null;
+  };
   try{
    const [points,rebounds,assists]=await Promise.all([
     window.P23Api.getNbaPlayerLeaders('pts',30,controller.signal),
@@ -62,19 +78,14 @@ function initPlayerLab(){
    ]);
    const pts=rows(points),reb=rows(rebounds),ast=rows(assists);
    if(!pts.length)throw new Error('El proveedor no devolvió líderes de puntos.');
-   const byId=list=>{
-    const m=new Map();
-    list.forEach(x=>{const id=playerId(x);if(id)m.set(id,x);});
-    return m;
-   };
-   const rmap=byId(reb),amap=byId(ast);
+   const rIdx=idx(reb),aIdx=idx(ast);
    const players=pts.slice(0,30);
    results.innerHTML='<div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>'+
     players.map((p,i)=>{
      const id=playerId(p);
-     const name=p.player?.name||p.player_name||p.name||'Jugador NBA';
+     const name=pName(p)||'Jugador NBA';
      const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';
-     return '<tr><td><b class="p23pl-rank">'+(p.rank||i+1)+'</b></td><td><strong>'+esc(name)+'</strong></td><td>'+esc(team)+'</td><td><b>'+fmt(Number(p.value))+'</b></td><td>'+fmt(val(rmap,id))+'</td><td>'+fmt(val(amap,id))+'</td><td>'+esc(p.games_played??'—')+'</td></tr>';
+     return '<tr><td><b class="p23pl-rank">'+(p.rank||i+1)+'</b></td><td><strong>'+esc(name)+'</strong></td><td>'+esc(team)+'</td><td><b>'+fmt(Number(p.value))+'</b></td><td>'+fmt(getStat(rIdx,id,name))+'</td><td>'+fmt(getStat(aIdx,id,name))+'</td><td>'+esc(p.games_played??'—')+'</td></tr>';
     }).join('')+'</tbody></table></div><p class="p23pl-foot">Clasificación por puntos por partido · rebotes y asistencias por partido. Fuente: Big Balls Data.</p>';
    status.textContent='TOP '+players.length+' · actualizado con datos de la NBA.';results.dataset.loaded='1';
   }catch(e){
