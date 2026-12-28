@@ -1412,16 +1412,22 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
                                                                                                  }
                                                                                                  
 /* PLAYER LAB — Top 30 automático con puntos, rebotes y asistencias. */
+/* PLAYER LAB — Top 30 automático con puntos, rebotes y asistencias. */
 function initPlayerLab(){
  const results=$('p23PlayerResults'),status=$('p23PlayerStatus'),refresh=$('p23PlayerRefresh');
  if(!results||!status||!refresh)return;
- if(refresh.dataset.bound==='1'){if(!results.dataset.loaded)loadLeaders();return;}
- refresh.dataset.bound='1';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const rows=p=>p?.data?.leaders||p?.leaders||p?.data?.players||p?.players||[];
- const val=(map,id)=>{const row=map.get(id);return row&&row.value!=null?Number(row.value):null};
+ const playerId=x=>String(x?.player?.id ?? x?.player_id ?? x?.id ?? '');
+ const val=(map,id)=>{const row=id?map.get(id):null;return row&&row.value!=null?Number(row.value):null};
  const fmt=v=>v==null||!Number.isFinite(v)?'—':v.toFixed(1);
+
  async function loadLeaders(){
+  if(!window.P23Api?.getNbaPlayerLeaders){
+   results.innerHTML='';
+   status.textContent='No está disponible P23Api para consultar líderes NBA.';
+   return;
+  }
   refresh.disabled=true;status.textContent='Actualizando líderes NBA…';
   results.innerHTML='<div class="p23pl-loading">Cargando la clasificación…</div>';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
@@ -1433,24 +1439,33 @@ function initPlayerLab(){
    ]);
    const pts=rows(points),reb=rows(rebounds),ast=rows(assists);
    if(!pts.length)throw new Error('El proveedor no devolvió líderes de puntos.');
-   const byId=list=>new Map(list.map(x=>[x.player?.id||x.player_id||x.id,x]));
+   const byId=list=>{
+    const m=new Map();
+    list.forEach(x=>{const id=playerId(x);if(id)m.set(id,x);});
+    return m;
+   };
    const rmap=byId(reb),amap=byId(ast);
    const players=pts.slice(0,30);
    results.innerHTML='<div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>'+
     players.map((p,i)=>{
-     const id=p.player?.id||p.player_id||p.id;
+     const id=playerId(p);
      const name=p.player?.name||p.player_name||p.name||'Jugador NBA';
      const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';
      return '<tr><td><b class="p23pl-rank">'+(p.rank||i+1)+'</b></td><td><strong>'+esc(name)+'</strong></td><td>'+esc(team)+'</td><td><b>'+fmt(Number(p.value))+'</b></td><td>'+fmt(val(rmap,id))+'</td><td>'+fmt(val(amap,id))+'</td><td>'+esc(p.games_played??'—')+'</td></tr>';
     }).join('')+'</tbody></table></div><p class="p23pl-foot">Clasificación por puntos por partido · rebotes y asistencias por partido. Fuente: Big Balls Data.</p>';
    status.textContent='TOP '+players.length+' · actualizado con datos de la NBA.';results.dataset.loaded='1';
   }catch(e){
-   results.innerHTML='';
+   results.innerHTML='';delete results.dataset.loaded;
    status.textContent=e.name==='AbortError'?'La consulta tardó demasiado. Toca la flecha para intentar de nuevo.':(e.message||'No se pudo cargar la clasificación.');
   }finally{clearTimeout(timer);refresh.disabled=false;}
  }
- refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
- loadLeaders();
+
+ if(refresh.dataset.bound!=='1'){
+  refresh.dataset.bound='1';
+  refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
+ }
+ window.P23InitPlayerLab=initPlayerLab;
+ if(!results.dataset.loaded)loadLeaders();
 }
 
 function buildShell(){
@@ -2027,11 +2042,14 @@ const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTM
                                                                                                                                                                                                                    const login=screen==='login';
                                                                                                                                                                                                                    $('p23Home').hidden=!(screen==='home');
                                                                                                                                                                                                                     
+                                                                                                                                                                                                                    
                                                                                                                                                                                                                    $('p23History').hidden=!(screen==='history');
                                                                                                                                                                                                                    calc.hidden=!(screen==='calc'||login);
                                                                                                                                                                                                                    const players=$('p23PlayerLab');
-                                                                                                                                                                                                                   if(players) players.hidden=screen!=='players';                                                                                                      
+                                                                                                                                                                                                                   if(players) players.hidden=screen!=='players';   
+                                                                                                                                                                                                                   if(screen==='players' && typeof window.P23InitPlayerLab==='function') window.P23InitPlayerLab();
                                                                                                                                                                                                                    view.style.display=login?'block':'none';
+                                                                                                                                                                                                                    
                                                                                                                                                                                                                     
                                                                                                                                                                                                                    const analysis=$('p23AnalysisView');if(analysis)analysis.style.display=login?'none':'';
                                                                                                                                                                                                                    if(!login){access.style.setProperty('display','none','important');}
