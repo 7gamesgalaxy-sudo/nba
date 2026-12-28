@@ -1,78 +1,261 @@
-// Posesión 23 — proxy seguro para Big Balls Data (PLAYER LAB).
-// La API Key vive exclusivamente en Vercel: BIGBALLSDATA_API_KEY.
+
+// Posesión 23 — PLAYER LAB
+// Proxy seguro para Big Balls Data y almacenamiento en Supabase.
+
+const { createClient } = require('@supabase/supabase-js');
+
+const API_BASE = 'https://api.bigballsdata.com/v1';
+
 module.exports = async function handler(req, res) {
-  if (req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  const action = String(req.query.action || '').toLowerCase();
+
+  if (!['GET', 'POST'].includes(req.method)) {
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Método no permitido.' });
   }
 
-  const key = process.env.BIGBALLSDATA_API_KEY;
-  if (!key) {
-    return res.status(503).json({ error: 'Falta configurar BIGBALLSDATA_API_KEY en Vercel.' });
+  const apiKey = process.env.BIGBALLSDATA_API_KEY;
+
+  if (!apiKey) {
+    return res.status(503).json({ error: 'Falta BIGBALLSDATA_API_KEY.' });
   }
 
-  const action = String(req.query.action || '').toLowerCase();
-  const params = new URLSearchParams();
-  let upstreamUrl;
-
-  if (action === 'search') {
-    const name = String(req.query.name || '').trim();
-    if (name.length < 2 || name.length > 80) {
-      return res.status(400).json({ error: 'Escribe un nombre de jugador válido (2 a 80 caracteres).' });
-    }
-    params.set('sport', 'basketball');
-    params.set('league', 'nba');
-    params.set('name', name);
-    upstreamUrl = 'https://api.bigballsdata.com/v1/players?' + params.toString();
-
-  } else if (action === 'averages') {
-    const playerId = String(req.query.playerId || '').trim();
-    if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
-      return res.status(400).json({ error: 'Identificador de jugador no válido.' });
-    }
-    upstreamUrl = 'https://api.bigballsdata.com/v1/nba/players/' +
-      encodeURIComponent(playerId) + '/season-averages';
-
-  } else if (action === 'gamelog') {
-    const playerId = String(req.query.playerId || '').trim();
-    if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
-      return res.status(400).json({ error: 'Identificador de jugador no válido.' });
-    }
-    const season = String(req.query.season || '2026');
-    if (!/^\d{4}$/.test(season)) {
-      return res.status(400).json({ error: 'La temporada debe ser el año inicial, por ejemplo 2026.' });
-    }
-    params.set('season', season);
-    upstreamUrl = 'https://api.bigballsdata.com/v1/players/' +
-      encodeURIComponent(playerId) + '/gamelog?' + params.toString();
-
-  } else {
-    return res.status(400).json({ error: 'Acción no válida. Usa search, averages o gamelog.' });
-  }
-
-  try {
-    const upstream = await fetch(upstreamUrl, {
-      method: 'GET',
+  async function bigBalls(url) {
+    const response = await fetch(url, {
       headers: {
-        'Authorization': 'Bearer ' + key,
-        'Accept': 'application/json'
+        Authorization: 'Bearer ' + apiKey,
+        Accept: 'application/json'
       }
     });
 
-    const raw = await upstream.text();
-    let body;
+    const raw = await response.text();
+    let data;
+
     try {
-      body = raw ? JSON.parse(raw) : {};
-    } catch (_) {
-      body = { error: 'Big Balls Data devolvió una respuesta que no es JSON.', detail: raw.slice(0, 500) };
+      data = raw ? JSON.parse(raw) : {};
+    } catch {
+      throw new Error('Respuesta inválida de Big Balls Data.');
     }
 
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.status(upstream.status).json(body);
+    if (!response.ok) {
+      throw new Error(data.error || 'Error de Big Balls Data: ' + response.status);
+    }
+
+    return data;
+  }
+
+  try {
+    if (action === 'search') {
+      if (req.method !== 'GET') {
+        return res.status(405).json({ error: 'Usa GET para buscar jugadores.' });
+      }
+
+      const name = String(req.query.name || '').trim();
+
+      if (name.length < 2 || name.length > 80) {
+        return res.status(400).json({ error: 'Nombre no válido.' });
+      }
+
+      const params = new URLSearchParams({
+        sport: 'basketball',
+        league: 'nba',
+        name
+      });
+
+      return res.status(200).json(
+        await bigBalls(API_BASE + '/players?' + params.toString())
+      );
+    }
+
+    if (action === 'averages' || action === 'gamelog') {
+      if (req.method !== 'GET') {
+        return res.status(405).json({ error: 'Usa GET para esta consulta.' });
+      }
+
+      const playerId = String(req.query.playerId || '').trim();
+
+      if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
+        return res.status(400).json({ error: 'Identificador no válido.' });
+      }
+
+      if (action === 'averages') {
+        return res.status(200).json(
+          await bigBalls(
+            API_BASE + '/nba/players/' +
+            encodeURIComponent(playerId) + '/season-averages'
+          )
+        );
+      }
+
+      const season = String(req.query.season || '2026');
+
+      if (!/^\d{4}$/.test(season)) {
+        return res.status(400).json({ error: 'Temporada no válida.' });
+      }
+
+      return res.status(200).json(
+        await bigBalls(
+          API_BASE + '/players/' +
+          encodeURIComponent(playerId) +
+          '/gamelog?season=' + encodeURIComponent(season)
+        )
+      );
+    }
+
+    // Sincronización protegida: solamente POST autorizado.
+    if (action === 'sync') {
+      if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return res.status(405).json({ error: 'La sincronización requiere POST.' });
+      }
+
+      const syncSecret = process.env.PLAYER_LAB_SYNC_SECRET;
+      const suppliedSecret = req.headers['x-player-lab-secret'];
+
+      if (!syncSecret || suppliedSecret !== syncSecret) {
+        return res.status(401).json({ error: 'Autorización no válida.' });
+      }
+
+      const supabaseUrl = process.env.SUPABASE_URL;
+      const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+      if (!supabaseUrl || !supabaseKey) {
+        return res.status(503).json({ error: 'Falta configuración de Supabase.' });
+      }
+
+      const body = req.body || {};
+      const playerId = String(body.playerId || '').trim();
+      const playerName = String(body.playerName || '').trim();
+      const season = Number(body.season || 2026);
+
+      if (!/^[A-Za-z0-9_-]{8,100}$/.test(playerId)) {
+        return res.status(400).json({ error: 'Identificador no válido.' });
+      }
+
+      if (!playerName || playerName.length > 100) {
+        return res.status(400).json({ error: 'Nombre de jugador no válido.' });
+      }
+
+      if (!Number.isInteger(season) || season < 2000 || season > 2100) {
+        return res.status(400).json({ error: 'Temporada no válida.' });
+      }
+
+      const supabase = createClient(supabaseUrl, supabaseKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false
+        }
+      });
+
+      const [averagesResponse, logsResponse] = await Promise.all([
+        bigBalls(
+          API_BASE + '/nba/players/' +
+          encodeURIComponent(playerId) + '/season-averages'
+        ),
+        bigBalls(
+          API_BASE + '/players/' +
+          encodeURIComponent(playerId) +
+          '/gamelog?season=' + season
+        )
+      ]);
+
+      const seasonAverage = (averagesResponse.data || []).find(
+        item => Number(item.season) === season
+      );
+
+      if (!seasonAverage) {
+        return res.status(404).json({
+          error: 'No se encontraron promedios para la temporada solicitada.',
+          availableSeasons: (averagesResponse.data || []).map(item => item.season)
+        });
+      }
+
+      const logs = (logsResponse.data || [])
+        .filter(item => item.date && !item.postseason)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+        .slice(0, 19);
+
+      const { error: playerError } = await supabase
+        .from('player_lab_players')
+        .upsert({
+          player_id: playerId,
+          player_name: playerName,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'player_id' });
+
+      if (playerError) throw playerError;
+
+      const { error: averageError } = await supabase
+        .from('player_lab_season_averages')
+        .upsert({
+          player_id: playerId,
+          season,
+          games_played: seasonAverage.games_played,
+          minutes: seasonAverage.min,
+          pts: seasonAverage.pts,
+          reb: seasonAverage.reb,
+          ast: seasonAverage.ast,
+          stl: seasonAverage.stl,
+          blk: seasonAverage.blk,
+          fg3m: seasonAverage.fg3m,
+          turnover: seasonAverage.turnover,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'player_id,season' });
+
+      if (averageError) throw averageError;
+
+      const gameRows = logs.map(game => ({
+        player_id: playerId,
+        season,
+        game_date: game.date,
+        opponent: game.opponent || null,
+        opponent_abbr: game.abbr || null,
+        min_played: game.min_played,
+        pts: game.pts,
+        reb: game.reb,
+        ast: game.ast,
+        stl: game.stl,
+        blk: game.blk,
+        fg3m: game.fg3m,
+        turnovers: game.turnovers,
+        plus_minus: game.plus_minus,
+        postseason: false,
+        updated_at: new Date().toISOString()
+      }));
+
+      if (gameRows.length) {
+        const { error: logsError } = await supabase
+          .from('player_lab_game_logs')
+          .upsert(gameRows, {
+            onConflict: 'player_id,season,game_date'
+          });
+
+        if (logsError) throw logsError;
+      }
+
+      return res.status(200).json({
+        success: true,
+        player: playerName,
+        season,
+        averagesSaved: true,
+        gamesReceived: logs.length,
+        message: 'Sincronización completada.'
+      });
+    }
+
+    return res.status(400).json({
+      error: 'Acción no válida. Usa search, averages, gamelog o sync.'
+    });
+
   } catch (error) {
-    console.error('PLAYER LAB upstream error:', error && error.message ? error.message : 'unknown');
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(502).json({ error: 'No fue posible comunicarse con Big Balls Data.' });
+    console.error('PLAYER LAB:', error.message || error);
+
+    return res.status(500).json({
+      error: 'No se pudo completar la operación de PLAYER LAB.',
+      detail: error.message || 'Error interno.'
+    });
   }
 };
