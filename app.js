@@ -25,36 +25,112 @@
    window.scrollTo({top:0,behavior:'smooth'});
   }
  }
- async function loadP23History(force=false){
-  const host=$('p23HistoryCards');if(!host)return;
-  if(host.dataset.loading==='1')return;
-  if(!force&&host.dataset.loaded==='1'&&Number(host.dataset.loadedAt||0)>Date.now()-120000)return;
-  host.dataset.loading='1';
-  if(host.dataset.loaded!=='1')host.textContent='Consultando historial registrado…';
-  try{
-   const client=window.supabaseClient||window.supabase;
-   if(!client||!client.from)throw new Error('Cliente Supabase no disponible');
-   const {data,error}=await client.from('nba_p23_predictions').select('*').not('actual_home','is',null).not('actual_away','is',null).order('game_date',{ascending:false}).limit(100);
-   if(error)throw error;host.dataset.loaded='1';host.dataset.loadedAt=String(Date.now());delete host.dataset.loading;const rows=data||[];
-   if(!rows.length){host.className='p23h-empty';host.textContent='Aún no hay partidos con proyección y marcador real registrados en nba_p23_predictions.';return}
-   const pick=r=>{const ph=Number(r.projected_home),pa=Number(r.projected_away),ah=Number(r.actual_home),aa=Number(r.actual_away);if(![ph,pa,ah,aa].every(Number.isFinite)||ph===pa||ah===aa)return null;return (ph>pa)===(ah>aa)};
-   const wins=rows.filter(r=>pick(r)===true).length,losses=rows.filter(r=>pick(r)===false).length,decided=wins+losses,pct=decided?Math.round(wins/decided*100):0;
-   $('p23WeekStat').textContent=wins+'-'+losses;$('p23YesterdayStat').textContent='—';$('p23AccuracyStat').textContent=pct+'%';$('p23AccuracyRing').style.setProperty('--pct',pct+'%');
-   const teamAbbr={"Atlanta Hawks":"atl","Boston Celtics":"bos","Brooklyn Nets":"bkn","Charlotte Hornets":"cha","Chicago Bulls":"chi","Cleveland Cavaliers":"cle","Dallas Mavericks":"dal","Denver Nuggets":"den","Detroit Pistons":"det","Golden State Warriors":"gs","Houston Rockets":"hou","Indiana Pacers":"ind","Los Angeles Clippers":"lac","Los Angeles Lakers":"lal","Memphis Grizzlies":"mem","Miami Heat":"mia","Milwaukee Bucks":"mil","Minnesota Timberwolves":"min","New Orleans Pelicans":"no","New York Knicks":"ny","Oklahoma City Thunder":"okc","Orlando Magic":"orl","Philadelphia 76ers":"phi","Phoenix Suns":"phx","Portland Trail Blazers":"por","Sacramento Kings":"sac","San Antonio Spurs":"sa","Toronto Raptors":"tor","Utah Jazz":"utah","Washington Wizards":"wsh"};
-   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-   const teamLogo=name=>{const file=logoFile[name],abbr=teamAbbr[name];const local=file?`./assets/nba/${encodeURIComponent(file).replace(/%20/g,'%20')}`:'';const fallback=abbr?`https://a.espncdn.com/i/teamlogos/nba/500/${abbr}.png`:'';const src=local||fallback;return src?`<img class="p23h-team-logo" src="${src}" ${local&&fallback?`data-fallback="${fallback}"`:''} alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.hidden=true}">`:''};
-   const render=()=>{const f=$('p23HistoryFilter').value;const filtered=rows.filter(r=>f==='all'||(f==='win'?pick(r)===true:pick(r)===false));host.innerHTML=filtered.map(r=>{const ok=pick(r),date=new Date(r.game_date||r.created_at),home=r.home_team||'LOCAL',away=r.away_team||'VISITA',ph=Number(r.projected_home)||0,pa=Number(r.projected_away)||0,actualMargin=Number(r.actual_home)-Number(r.actual_away),projectedMargin=ph-pa,dev=(projectedMargin<0?-actualMargin:actualMargin)-Math.abs(projectedMargin),plotX=Math.max(14,Math.min(206,110+dev*3.2)),devText=(dev>0?'+':'')+dev.toFixed(1)+' pts',devMeaning=Math.abs(dev)<0.05?'EN LÍNEA CON LA PROYECCIÓN':dev>0?'MARGEN REAL MAYOR AL PROYECTADO':'MARGEN REAL MENOR AL PROYECTADO',gradId='p23d-'+String(r.id||date.getTime()).replace(/[^a-zA-Z0-9_-]/g,'');return `<article class="p23h-card p23h-card-pro ${ok===true?'win':ok===false?'loss':'pending'}"><div class="p23h-cardtop p23h-cardtop-compare"><time>${isNaN(date)?'NBA':date.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}</time><div class="p23h-scoreboard"><div class="p23h-scorehead"><span></span><span>Marcador real</span><span>Proyección</span></div><div class="p23h-score-row"><div class="p23h-team p23h-home">${teamLogo(home)}<span>${esc(home)}</span></div><strong>${esc(r.actual_home)}</strong><b>${ph.toFixed(1)}</b></div><div class="p23h-score-row"><div class="p23h-team p23h-away">${teamLogo(away)}<span>${esc(away)}</span></div><strong>${esc(r.actual_away)}</strong><b>${pa.toFixed(1)}</b></div></div><span class="p23h-result">${ok===null?'—':ok?'✓ WIN':'× LOSS'}</span></div><div class="p23h-margin p23h-deviation"><div class="p23h-margin-head"><span>DESVIACIÓN DEL MARGEN</span><b>${devText} · ${devMeaning}</b></div><svg class="p23h-margin-curve p23h-deviation-curve" viewBox="0 0 220 58" role="img" aria-label="Desviación de ${devText} entre margen real y margen proyectado. Escala de menos 30 a más 30 puntos"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83b7a5" stop-opacity=".34"/><stop offset="1" stop-color="#83b7a5" stop-opacity=".025"/></linearGradient></defs><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38 L206 42 L14 42 Z" fill="url(#${gradId})"/><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38" fill="none" stroke="#83a997" stroke-width="1.5"/><path d="M14 42 H206" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/><path d="M14 39 V46 M46 39 V46 M78 39 V46 M110 35 V47 M142 39 V46 M174 39 V46 M206 39 V46" stroke="currentColor" stroke-opacity=".42" stroke-width="1"/><path d="M110 5 V43" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 3"/><path d="M${plotX.toFixed(1)} 5 V43" stroke="${Math.abs(dev)<0.05?'#83a997':dev>0?'#b18b57':'#b87579'}" stroke-width="2.2"/><circle cx="${plotX.toFixed(1)}" cy="8" r="4" fill="${Math.abs(dev)<0.05?'#83a997':dev>0?'#b18b57':'#b87579'}" stroke="var(--p23-panel)" stroke-width="1.5"/><g fill="currentColor" fill-opacity=".82" font-size="7" text-anchor="middle"><text x="14" y="56">−30</text><text x="46" y="56">−20</text><text x="78" y="56">−10</text><text x="110" y="56">0</text><text x="142" y="56">+10</text><text x="174" y="56">+20</text><text x="206" y="56">+30</text></g></svg><div class="p23h-margin-labels"><span>MENOS PUNTOS</span><span>DESVIACIÓN EN PUNTOS</span><span>MÁS PUNTOS</span></div></div></article>`}).join('')||'No hay registros para este filtro.'};
-   render();
-   const filter=$('p23HistoryFilter');
-   if(filter&&filter.dataset.bound!=='1'){filter.dataset.bound='1';filter.addEventListener('change',render);}
-  }catch(e){
-   delete host.dataset.loading;
-   host.className='p23h-empty';
-   host.textContent='No se pudo consultar el historial. Se volverá a intentar automáticamente.';
-   console.warn('P23 history:',e);
-  }
- }
+ async function loadP23History(force = false) {
+  const host = $('p23HistoryCards');
+  if (!host) return;
+  if (host.dataset.loading === '1') return;
+  if (!force && host.dataset.loaded === '1' && Number(host.dataset.loadedAt || 0) > Date.now() - 120000) return;
 
+  host.dataset.loading = '1';
+  if (host.dataset.loaded !== '1') host.textContent = 'Consultando historial registrado…';
+
+  try {
+    const response = await fetch('/api/history?limit=100', {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload?.error || `HTTP ${response.status}`);
+    }
+
+    host.dataset.loaded = '1';
+    host.dataset.loadedAt = String(Date.now());
+    delete host.dataset.loading;
+
+    const rows = Array.isArray(payload?.rows) ? payload.rows : [];
+    if (!rows.length) {
+      host.className = 'p23h-empty';
+      host.textContent = 'Aún no hay partidos con proyección y marcador real registrados en nba_p23_predictions.';
+      return;
+    }
+
+    const pick = r => {
+      const ph = Number(r.projected_home), pa = Number(r.projected_away);
+      const ah = Number(r.actual_home), aa = Number(r.actual_away);
+      if (![ph, pa, ah, aa].every(Number.isFinite) || ph === pa || ah === aa) return null;
+      return (ph > pa) === (ah > aa);
+    };
+
+    const wins = rows.filter(r => pick(r) === true).length;
+    const losses = rows.filter(r => pick(r) === false).length;
+    const decided = wins + losses;
+    const pct = decided ? Math.round((wins / decided) * 100) : 0;
+
+    if ($('p23WeekStat')) $('p23WeekStat').textContent = wins + '-' + losses;
+    if ($('p23YesterdayStat')) $('p23YesterdayStat').textContent = '—';
+    if ($('p23AccuracyStat')) $('p23AccuracyStat').textContent = pct + '%';
+    if ($('p23AccuracyRing')) $('p23AccuracyRing').style.setProperty('--pct', pct + '%');
+
+    const logos = typeof logoFile === 'object' && logoFile ? logoFile : {};
+    const teamAbbr = {
+      'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn', 'Charlotte Hornets': 'cha',
+      'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle', 'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den',
+      'Detroit Pistons': 'det', 'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind',
+      'Los Angeles Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem', 'Miami Heat': 'mia',
+      'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min', 'New Orleans Pelicans': 'no', 'New York Knicks': 'ny',
+      'Oklahoma City Thunder': 'okc', 'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx',
+      'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa', 'Toronto Raptors': 'tor',
+      'Utah Jazz': 'utah', 'Washington Wizards': 'wsh'
+    };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    const teamLogo = name => {
+      const file = logos[name];
+      const abbr = teamAbbr[name];
+      const local = file ? `./assets/nba/${encodeURIComponent(file)}` : '';
+      const fallback = abbr ? `https://a.espncdn.com/i/teamlogos/nba/500/${abbr}.png` : '';
+      const src = local || fallback;
+      if (!src) return '';
+      return `<img class="p23h-team-logo" src="${src}" ${local && fallback ? `data-fallback="${fallback}"` : ''} alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.hidden=true}">`;
+    };
+
+    const render = () => {
+      const f = $('p23HistoryFilter')?.value || 'all';
+      const filtered = rows.filter(r => f === 'all' || (f === 'win' ? pick(r) === true : pick(r) === false));
+      host.className = 'p23h-list';
+      host.innerHTML = filtered.map(r => {
+        const ok = pick(r);
+        const date = new Date(r.game_date || r.created_at);
+        const home = r.home_team || 'LOCAL';
+        const away = r.away_team || 'VISITA';
+        const ph = Number(r.projected_home) || 0;
+        const pa = Number(r.projected_away) || 0;
+        const actualMargin = Number(r.actual_home) - Number(r.actual_away);
+        const projectedMargin = ph - pa;
+        const dev = (projectedMargin < 0 ? -actualMargin : actualMargin) - Math.abs(projectedMargin);
+        const plotX = Math.max(14, Math.min(206, 110 + dev * 3.2));
+        const devText = (dev > 0 ? '+' : '') + dev.toFixed(1) + ' pts';
+        const devMeaning = Math.abs(dev) < 0.05 ? 'EN LÍNEA CON LA PROYECCIÓN' : dev > 0 ? 'MARGEN REAL MAYOR AL PROYECTADO' : 'MARGEN REAL MENOR AL PROYECTADO';
+        const gradId = 'p23d-' + String(r.id || date.getTime()).replace(/[^a-zA-Z0-9_-]/g, '');
+        return `<article class="p23h-card p23h-card-pro ${ok === true ? 'win' : ok === false ? 'loss' : 'pending'}"><div class="p23h-cardtop p23h-cardtop-compare"><time>${isNaN(date) ? 'NBA' : date.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' }).toUpperCase()}</time><div class="p23h-scoreboard"><div class="p23h-scorehead"><span></span><span>Marcador real</span><span>Proyección</span></div><div class="p23h-score-row"><div class="p23h-team p23h-home">${teamLogo(home)}<span>${esc(home)}</span></div><strong>${esc(r.actual_home)}</strong><b>${ph.toFixed(1)}</b></div><div class="p23h-score-row"><div class="p23h-team p23h-away">${teamLogo(away)}<span>${esc(away)}</span></div><strong>${esc(r.actual_away)}</strong><b>${pa.toFixed(1)}</b></div></div><span class="p23h-result">${ok === null ? '—' : ok ? '✓ WIN' : '× LOSS'}</span></div><div class="p23h-margin p23h-deviation"><div class="p23h-margin-head"><span>DESVIACIÓN DEL MARGEN</span><b>${devText} · ${devMeaning}</b></div><svg class="p23h-margin-curve p23h-deviation-curve" viewBox="0 0 220 58" role="img" aria-label="Desviación de ${devText} entre margen real y margen proyectado. Escala de menos 30 a más 30 puntos"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83b7a5" stop-opacity=".34"/><stop offset="1" stop-color="#83b7a5" stop-opacity=".025"/></linearGradient></defs><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38 L206 42 L14 42 Z" fill="url(#${gradId})"/><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38" fill="none" stroke="#83a997" stroke-width="1.5"/><path d="M14 42 H206" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/><path d="M14 39 V46 M46 39 V46 M78 39 V46 M110 35 V47 M142 39 V46 M174 39 V46 M206 39 V46" stroke="currentColor" stroke-opacity=".42" stroke-width="1"/><path d="M110 5 V43" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 3"/><path d="M${plotX.toFixed(1)} 5 V43" stroke="${Math.abs(dev) < 0.05 ? '#83a997' : dev > 0 ? '#b18b57' : '#b87579'}" stroke-width="2.2"/><circle cx="${plotX.toFixed(1)}" cy="8" r="4" fill="${Math.abs(dev) < 0.05 ? '#83a997' : dev > 0 ? '#b18b57' : '#b87579'}" stroke="var(--p23-panel)" stroke-width="1.5"/><g fill="currentColor" fill-opacity=".82" font-size="7" text-anchor="middle"><text x="14" y="56">−30</text><text x="46" y="56">−20</text><text x="78" y="56">−10</text><text x="110" y="56">0</text><text x="142" y="56">+10</text><text x="174" y="56">+20</text><text x="206" y="56">+30</text></g></svg><div class="p23h-margin-labels"><span>MENOS PUNTOS</span><span>DESVIACIÓN EN PUNTOS</span><span>MÁS PUNTOS</span></div></div></article>`;
+      }).join('') || 'No hay registros para este filtro.';
+    };
+
+    render();
+    const filter = $('p23HistoryFilter');
+    if (filter && filter.dataset.bound !== '1') {
+      filter.dataset.bound = '1';
+      filter.addEventListener('change', render);
+    }
+  } catch (e) {
+    delete host.dataset.loading;
+    host.className = 'p23h-empty';
+    host.textContent = 'No se pudo consultar el historial. Se volverá a intentar automáticamente.';
+    console.warn('P23 history:', e);
+  }
+}
 /* PLAYER LAB — Top 30 por puntos + promedios individuales de temporada. */
 function initPlayerLab(force=false){
  const results=$('p23PlayerResults'),status=$('p23PlayerStatus'),refresh=$('p23PlayerRefresh');
