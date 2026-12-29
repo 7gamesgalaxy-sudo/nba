@@ -14608,3 +14608,29 @@ html[data-p23-theme="light"] .p23-manual-history {
   border-color:rgba(76,67,52,.18) !important;
   color:#292a2b !important;
 }
+
+/* P23 automatic navigation: honor hidden state even when section styles set display. */
+#p23Home[hidden],
+#p23Calculator[hidden],
+#p23History[hidden],
+#p23PlayerLab[hidden] { display: none !important; }
+
+/* Compact optional refresh control; data loads automatically. */
+#p23HistoryRefresh.p23h-refresh {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 10px 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--p23-line, rgba(150,160,175,.24));
+  border-radius: 50%;
+  background: transparent;
+  color: var(--p23-muted, #9aa5b5);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .72;
+}
+#p23HistoryRefresh.p23h-refresh:hover { opacity: 1; color: #b99a68; }
+#p23HistoryRefresh.p23h-refresh:disabled { opacity: .45; cursor: wait; }
