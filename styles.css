@@ -255,3 +255,28 @@ body > header > div {
   white-space: nowrap;
   flex-shrink: 0;
 }
+/* ===== PULIDO FINAL DE HISTORIAL Y ESPACIADO MÓVIL ===== */
+#p23Home,
+#p23Calculator,
+#p23History,
+#p23PlayerLab {
+  padding-bottom: 88px;
+}
+
+.p23h-margin-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 11px;
+}
+
+.p23h-margin-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
