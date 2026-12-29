@@ -109,6 +109,39 @@ function buildShell(){
  const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
  nav.innerHTML='<button type="button" class="active" data-screen="home" aria-label="Inicio" title="Inicio">⌂</button><button type="button" data-screen="calc">PICK</button><button type="button" data-screen="players">PLAYERS</button><button type="button" data-screen="history">HIST.</button><button type="button" id="p23AdminNavButton" aria-label="Acceso a tu cuenta">ACCESO</button>';
  headerInner.append(nav);
+ // Selector dual oscuro/claro: por defecto inicia en negro elegante.
+ let savedTheme='dark';
+ try{savedTheme=localStorage.getItem('p23-theme')==='light'?'light':'dark';}catch(e){}
+ document.documentElement.setAttribute('data-p23-theme',savedTheme);
+ const themeToggle=document.createElement('button');
+ themeToggle.type='button';themeToggle.id='p23ThemeToggle';
+ themeToggle.className='p23-theme-toggle';
+ themeToggle.setAttribute('aria-label',savedTheme==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');
+ themeToggle.setAttribute('aria-pressed',savedTheme==='light'?'true':'false');
+ themeToggle.innerHTML='<span class="p23-theme-track"><span class="p23-theme-thumb">'+(savedTheme==='dark'?'☾':'☀')+'</span></span>';
+ themeToggle.title=savedTheme==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';
+ headerInner.append(themeToggle);
+ themeToggle.addEventListener('click',()=>{
+  const next=document.documentElement.getAttribute('data-p23-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-p23-theme',next);
+  try{localStorage.setItem('p23-theme',next);}catch(e){}
+  themeToggle.setAttribute('aria-pressed',next==='light'?'true':'false');
+  themeToggle.setAttribute('aria-label',next==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro');
+  themeToggle.title=next==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';
+  const thumb=themeToggle.querySelector('.p23-theme-thumb');if(thumb)thumb.textContent=next==='dark'?'☾':'☀';
+ });
+ const createNav=$('p23CreateNavButton');
+ if(createNav && !createNav.dataset.bound){
+  createNav.dataset.bound='1';
+  createNav.addEventListener('click',()=>{
+   document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===createNav));
+   showScreen('login');
+   setTimeout(()=>{
+    const panel=$('nbaVipAccess');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+    const register=$('nbaVipRegister');if(register){register.classList.add('p23-register-highlight');register.focus({preventScroll:true});}
+   },260);
+  });
+ }
  const adminNav=$('p23AdminNavButton');
  if(adminNav && !adminNav.dataset.bound){
   adminNav.dataset.bound='1';
