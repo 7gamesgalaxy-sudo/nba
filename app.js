@@ -408,4 +408,101 @@ function init(){try{
  }
 }catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+ 
+})();
+
+const P23_TEAM_ABBR = {
+  'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn', 'Charlotte Hornets': 'cha',
+  'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle', 'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den',
+  'Detroit Pistons': 'det', 'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind',
+  'Los Angeles Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem', 'Miami Heat': 'mia',
+  'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min', 'New Orleans Pelicans': 'no', 'New York Knicks': 'ny',
+  'Oklahoma City Thunder': 'okc', 'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx',
+  'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa', 'Toronto Raptors': 'tor',
+  'Utah Jazz': 'utah', 'Washington Wizards': 'wsh'
+};
+
+window.P23TeamLogo = function (name) {
+  const abbr = P23_TEAM_ABBR[name] || '';
+  const src = abbr ? `https://a.espncdn.com/i/teamlogos/nba/500/${abbr}.png` : '';
+  if (!src) return '';
+  return `<img src="${src}" alt="${name}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`;
+};
+
+function renderP23MatchupSummary(container, { awayName, homeName, awayPts, homePts, teamLogoFn }) {
+  if (!container) return;
+  const total = (Number(awayPts) + Number(homePts)).toFixed(1);
+  const diff = Number(homePts) - Number(awayPts);
+  const favTeam = diff >= 0 ? homeName : awayName;
+  const spreadLabel = `${favTeam} ${diff === 0 ? 'PK' : '-' + Math.abs(diff).toFixed(1)}`;
+  const edgeText = Math.abs(diff) >= 3
+    ? `Margen proyectado favorable: ${spreadLabel}`
+    : `Partido parejo · Hándicap base ${spreadLabel}`;
+  const neutralClass = Math.abs(diff) >= 3 ? '' : ' p23-edge-strip--neutral';
+
+  container.innerHTML = `
+    <div class="p23-matchup-banner">
+      <div class="p23-matchup-team">
+        ${teamLogoFn ? teamLogoFn(awayName) : ''}
+        <strong>${awayName}</strong>
+        <small>Visita</small>
+      </div>
+      <span class="p23-matchup-vs">VS</span>
+      <div class="p23-matchup-team">
+        ${teamLogoFn ? teamLogoFn(homeName) : ''}
+        <strong>${homeName}</strong>
+        <small>Local</small>
+      </div>
+    </div>
+    <div class="p23-kpis-3">
+      <div class="p23-kpi-box"><small>Proyección Visita</small><strong>${Number(awayPts).toFixed(1)}</strong></div>
+      <div class="p23-kpi-box p23-kpi-box--total"><small>Total Estimado</small><strong>${total}</strong></div>
+      <div class="p23-kpi-box"><small>Proyección Local</small><strong>${Number(homePts).toFixed(1)}</strong></div>
+    </div>
+    <div class="p23-edge-strip${neutralClass}">
+      <span>Hándicap esperado</span>
+      <b>${edgeText}</b>
+    </div>
+  `;
+}
+
+(function attachP23ModalEnhancer() {
+  const bind = () => {
+    if (!window.P23NewAnalysis || typeof window.P23NewAnalysis.open !== 'function') return false;
+    if (window.P23NewAnalysis.__p23Hooked) return true;
+    const origOpen = window.P23NewAnalysis.open.bind(window.P23NewAnalysis);
+    window.P23NewAnalysis.__p23Hooked = true;
+    window.P23NewAnalysis.open = function (home, away, eventId, gameDate) {
+      const res = origOpen(home, away, eventId, gameDate);
+      setTimeout(() => {
+        const modal = document.getElementById('nbaAnalysisModal') || document.querySelector('[id*="AnalysisModal"]');
+        if (!modal) return;
+        let host = modal.querySelector('#p23MatchupSummaryHost');
+        if (!host) {
+          host = document.createElement('div');
+          host.id = 'p23MatchupSummaryHost';
+          const body = modal.querySelector('.p23-modal-body, .modal-body') || modal.firstElementChild;
+          if (body) body.prepend(host);
+        }
+        const nums = [...modal.querySelectorAll('strong, b')]
+          .map(el => Number(String(el.textContent || '').trim()))
+          .filter(n => Number.isFinite(n) && n > 60 && n < 350);
+        const homePts = nums[0] ?? 112;
+        const awayPts = nums[1] ?? 110;
+        renderP23MatchupSummary(host, {
+          awayName: away || 'Visita',
+          homeName: home || 'Local',
+          awayPts,
+          homePts,
+          teamLogoFn: window.P23TeamLogo
+        });
+      }, 80);
+      return res;
+    };
+    return true;
+  };
+  if (!bind()) {
+    window.addEventListener('DOMContentLoaded', bind, { once: true });
+    setTimeout(bind, 600);
+  }
 })();
