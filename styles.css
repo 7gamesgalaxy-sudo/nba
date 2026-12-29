@@ -327,3 +327,11 @@ body > header > div {
   font-size: 10px;
   padding: 8px 9px;
 }
+.p23-analyze {
+  max-width: 126px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 10px;
+  padding: 8px 9px;
+}
