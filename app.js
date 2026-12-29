@@ -107,7 +107,7 @@ function buildShell(){
  const headerInner=header.querySelector(':scope > div');
  const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
  const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
- nav.innerHTML='<button type="button" class="active" data-screen="home" aria-label="Inicio" title="Inicio">⌂</button><button type="button" data-screen="calc">PICK</button><button type="button" data-screen="players">PLAYERS</button><button type="button" data-screen="history">HIST.</button><button type="button" id="p23AdminNavButton" aria-label="Acceso a tu cuenta">ACCESO</button>';
+ nav.innerHTML='<button type="button" class="active" data-screen="home" aria-label="Inicio" title="Inicio">⌂</button><button type="button" data-screen="calc">PICK</button><button type="button" data-screen="players">PLAYERS</button><button type="button" data-screen="history">HIST.</button><button type="button" id="p23AdminNavButton" data-screen="login" aria-label="Acceso a tu cuenta">ACCESO</button>';
  headerInner.append(nav);
  // Selector dual oscuro/claro: por defecto inicia en negro elegante.
  let savedTheme='dark';
@@ -130,30 +130,6 @@ function buildShell(){
   themeToggle.title=next==='dark'?'Cambiar a modo claro':'Cambiar a modo oscuro';
   const thumb=themeToggle.querySelector('.p23-theme-thumb');if(thumb)thumb.textContent=next==='dark'?'☾':'☀';
  });
- const createNav=$('p23CreateNavButton');
- if(createNav && !createNav.dataset.bound){
-  createNav.dataset.bound='1';
-  createNav.addEventListener('click',()=>{
-   document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===createNav));
-   showScreen('login');
-   setTimeout(()=>{
-    const panel=$('nbaVipAccess');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-    const register=$('nbaVipRegister');if(register){register.classList.add('p23-register-highlight');register.focus({preventScroll:true});}
-   },260);
-  });
- }
- const adminNav=$('p23AdminNavButton');
- if(adminNav && !adminNav.dataset.bound){
-  adminNav.dataset.bound='1';
-  adminNav.addEventListener('click',()=>{
-   document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===adminNav));
-   showScreen('login');
-   setTimeout(()=>{
-    const panel=$('nbaVipAccess');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-    const email=$('nbaVipEmail');if(email)email.focus({preventScroll:true});
-   },220);
-  });
- }
  const home=document.createElement('section');home.id='p23Home';home.innerHTML=`<div id="p23Hero"><h2>𝗛𝗼𝘆 𝗵𝗮𝘆 𝗽𝗮𝗿𝘁𝗶𝗱𝗼𝘀.<br>𝗧𝗲 𝗱𝗶𝗴𝗼 𝗱𝗼𝗻𝗱𝗲 𝗲𝘀𝘁𝗮 𝗲𝗹<span>𝗩𝗔𝗟𝗢𝗥</span></h2><p>— My Very Best - Michael Jordan.</p></div><div id="p23DayLine"><span>🏀 HOY - <b id="p23Today"></b></span><small id="p23GameCount">Consultando partidos…</small></div><div id="p23GameList"><div class="p23-history-note">Consultando cartelera NBA…</div></div><div id="p23SlateStatus">📊 Análisis basado en datos · <strong>Cartelera ESPN</strong></div><section id="p23About" aria-labelledby="p23AboutTitle"><div class="p23-about-kicker">QUIÉNES SOMOS</div><h2 id="p23AboutTitle">Somos<br>Posesión <span>23</span></h2><div class="p23-about-rule"></div><p class="p23-about-lead">Inteligencia aplicada al baloncesto. Análisis independiente basado en datos, contexto competitivo y lectura de mercado.</p><p>POSESIÓN 23 integra estadísticas de rendimiento, proyecciones propias y referencias del mercado para ofrecer una lectura más completa de cada encuentro. El objetivo no es anticipar certezas: es identificar escenarios, medir probabilidades y distinguir cuándo los números respaldan una oportunidad.</p><div class="p23-pipeline-card" role="region" aria-label="Arquitectura del modelo estadístico Posesión 23"><div class="p23-pipe-header"><span class="p23-pipe-badge">ARQUITECTURA DEL MODELO</span><span class="p23-pipe-version">MOTOR v2.3</span></div><div class="p23-pipe-steps"><div class="p23-pipe-row"><div class="p23-pipe-num">01</div><div class="p23-pipe-info"><div class="p23-pipe-title">Variables de Ritmo y Eficiencia</div><div class="p23-pipe-desc">Pace ajustado, ORtg / DRtg local-visita, fatiga B2B y bajas confirmadas.</div></div><div class="p23-pipe-tag">INPUTS</div></div><div class="p23-pipe-row"><div class="p23-pipe-num">02</div><div class="p23-pipe-info"><div class="p23-pipe-title">Distribución Probabilística</div><div class="p23-pipe-desc">Simulación de margen esperado y desviación estándar por posesión.</div></div><div class="p23-pipe-tag">N(&mu;, &sigma;&sup2;)</div></div><div class="p23-pipe-row p23-pipe-row--accent"><div class="p23-pipe-num">03</div><div class="p23-pipe-info"><div class="p23-pipe-title">Filtro de Valor vs. Consenso</div><div class="p23-pipe-desc">Comparación contra apertura/cierre para aislar ventaja estadística real.</div></div><div class="p23-pipe-tag p23-pipe-tag--edge">+EV / EDGE</div></div></div></div><div class="p23-about-values"><article><div class="p23-value-head"><span class="p23-check">✓</span>Metodología</div><ul><li>✓ Estadística contextualizada</li><li>✓ Proyecciones y escenarios</li><li>✓ Evaluación frente al mercado</li></ul></article><article><div class="p23-value-head"><span class="p23-cross">×</span>Principios</div><ul><li>× No prometemos resultados</li><li>× No presentamos certezas</li><li>× No ocultamos la incertidumbre</li></ul></article></div><div class="p23-about-quote"><span>“</span><em>My Very Best</em><small>— Michael Jordan</small></div><button class="p23-about-cta" type="button" data-screen="calc">EXPLORAR ANÁLISIS <span>→</span></button></section>`;
  header.after(home);
  const calc=document.createElement('section');calc.id='p23Calculator';calc.hidden=true;calc.append(main);
@@ -167,8 +143,15 @@ function buildShell(){
  const playerLab=document.createElement('section');playerLab.id='p23PlayerLab';playerLab.hidden=true;playerLab.innerHTML=`<div class="p23pl-head"><div><small>PLAYER PERFORMANCE · DATA LAB</small><h2>PLAYER <span>LAB</span></h2><p>Estadísticas individuales basadas en los últimos 19 partidos.</p></div><b>23</b></div><div class="p23pl-toolbar"><div><small>TOP 30 · LÍDERES DE LA NBA</small><p id="p23PlayerStatus" role="status">Cargando clasificación NBA…</p></div><button id="p23PlayerRefresh" type="button" aria-label="Actualizar clasificación" title="Actualizar">↻</button></div><div id="p23PlayerResults" class="p23pl-results p23pl-leaderboard" aria-live="polite"></div><div id="p23PlayerDetail" class="p23pl-detail" hidden><div class="p23pl-player-title"><div><small>ANÁLISIS INDIVIDUAL</small><h3 id="p23PlayerName">—</h3><p id="p23PlayerMeta">NBA · Temporada 2026</p></div><span>19 JUEGOS</span></div><div class="p23pl-metrics" id="p23PlayerMetrics"></div><div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>FECHA</th><th>RIVAL</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th></tr></thead><tbody id="p23PlayerLogs"></tbody></table></div><p class="p23pl-foot">Datos de temporada regular. Las estadísticas son descriptivas y no garantizan resultados.</p></div>`;hist.after(playerLab);
  const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>PICK</button><button data-screen="players"><span>◉</span>PLAYERS</button><button data-screen="history"><span>◷</span>HIST.</button><button data-screen="login"><span>♙</span>ACCESO</button>';document.body.append(bottom);
  const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
- document.querySelectorAll('#p23Bottom button,#p23TopNav button,[data-screen="calc"].p23-about-cta').forEach(b=>{if(b.dataset.screen)b.addEventListener('click',()=>showScreen(b.dataset.screen));});
- document.querySelectorAll('#p23TopNav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===b));}));
+ nav.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-screen]');
+  if(!button)return;
+  e.preventDefault();e.stopPropagation();
+  showScreen(button.dataset.screen);
+ });
+ document.querySelectorAll('#p23Bottom button,[data-screen="calc"].p23-about-cta').forEach(b=>{
+  if(b.dataset.screen)b.addEventListener('click',e=>{e.preventDefault();showScreen(b.dataset.screen);});
+ });
  $('p23Home').addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b&&b.classList.contains('p23-about-cta'))showScreen(b.dataset.screen)});
  if(featured)featured.hidden=true;
  $('p23Today').textContent=localDate(new Date());

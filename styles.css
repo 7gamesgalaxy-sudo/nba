@@ -14543,3 +14543,68 @@ html[data-p23-theme="light"] .p23-theme-thumb{transform:translateX(8px) !importa
  #p23TopNav button:first-child{font-size:15px !important;min-width:15px !important}
  .p23-theme-toggle{flex-basis:26px !important;width:26px !important;min-width:26px !important}
 }
+
+
+/* ===== HOTFIX P23: mobile navigation hit areas + true ivory light theme ===== */
+@media (max-width: 700px) {
+  body > header > div.max-w-7xl {
+    display:flex !important; align-items:center !important; flex-wrap:nowrap !important;
+    width:100% !important; min-width:0 !important; overflow:visible !important;
+  }
+  body > header .p23-header-brand { flex:0 0 88px !important; width:88px !important; min-width:0 !important; }
+  #p23TopNav {
+    flex:1 1 auto !important; min-width:0 !important; width:auto !important;
+    display:flex !important; flex-wrap:nowrap !important; justify-content:space-between !important;
+    gap:2px !important; overflow-x:auto !important; overflow-y:hidden !important;
+    touch-action:pan-x !important; position:relative !important; z-index:5 !important;
+  }
+  #p23TopNav button {
+    flex:0 0 auto !important; min-width:max-content !important;
+    padding:0 4px !important; font-size:8px !important; line-height:1 !important;
+    position:relative !important; z-index:6 !important; pointer-events:auto !important;
+  }
+  #p23TopNav button:first-child { min-width:20px !important; }
+  #p23ThemeToggle { flex:0 0 28px !important; position:relative !important; z-index:7 !important; }
+}
+html[data-p23-theme="light"] {
+  color-scheme:light !important;
+  --p23-bg:#f2eee5 !important;
+  --p23-bg2:#e9e3d7 !important;
+  --p23-panel:#faf7f0 !important;
+  --p23-panel2:#eee8dc !important;
+  --p23-card:#faf7f0 !important;
+  --p23-line:rgba(76,67,52,.18) !important;
+  --p23-text:#292a2b !important;
+  --p23-muted:#777267 !important;
+  --p23-accent:#9b8050 !important;
+  --p23-accent-strong:#755d35 !important;
+}
+html[data-p23-theme="light"],
+html[data-p23-theme="light"] body {
+  background:#f2eee5 !important; color:#292a2b !important;
+}
+html[data-p23-theme="light"] body {
+  background:linear-gradient(145deg,#f2eee5 0%,#e9e3d7 100%) !important;
+}
+html[data-p23-theme="light"] body > header {
+  background:rgba(246,242,233,.98) !important;
+  border-bottom:1px solid rgba(76,67,52,.18) !important;
+}
+html[data-p23-theme="light"] #p23Home,
+html[data-p23-theme="light"] #p23Calculator,
+html[data-p23-theme="light"] #p23History,
+html[data-p23-theme="light"] #p23PlayerLab,
+html[data-p23-theme="light"] #p23About {
+  color:#292a2b !important;
+}
+html[data-p23-theme="light"] #p23GameList article,
+html[data-p23-theme="light"] #p23GameList .p23-game-card,
+html[data-p23-theme="light"] .p23pl-result,
+html[data-p23-theme="light"] .p23pl-metrics article,
+html[data-p23-theme="light"] .p23h-stats article,
+html[data-p23-theme="light"] .p23h-card,
+html[data-p23-theme="light"] .p23-manual-history {
+  background:#faf7f0 !important;
+  border-color:rgba(76,67,52,.18) !important;
+  color:#292a2b !important;
+}
