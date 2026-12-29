@@ -701,3 +701,23 @@ header [data-p23-tab="access"] {
   flex-shrink: 0 !important;
   padding-inline: 6px !important;
 }
+@media (max-width: 390px) {
+  .p23-game .p23-analyze,
+  .p23-game .p23-lock-main,
+  .p23-game button[class*="lock"],
+  .p23-game a[class*="lock"] {
+    max-width: 106px !important;
+    padding: 6px 7px !important;
+    font-size: 8.5px !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  #p23TopNav {
+    gap: 5px !important;
+  }
+
+  #p23TopNav button {
+    font-size: 9.5px !important;
+    letter-spacing: 0.05em !important;
+  }
+}
