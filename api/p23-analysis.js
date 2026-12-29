@@ -5,9 +5,25 @@ module.exports = async function handler(req, res) {
   const home = String(req.query.home || '').trim();
   const away = String(req.query.away || '').trim();
   if (!home || !away || home.length > 100 || away.length > 100) return res.status(400).json({ error: 'Faltan los nombres de los equipos.' });
-  const base = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
-  const key = process.env.SUPABASE_ANON_KEY;
-  if (!base || !key) return res.status(500).json({ error: 'Faltan SUPABASE_URL o SUPABASE_ANON_KEY en Vercel.' });
+  // Acepta los nombres habituales usados por proyectos Vercel/Vite/Next.
+  // Se mantiene la clave anon/public; nunca se expone al navegador.
+  const base = String(
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    ''
+  ).trim().replace(/\/$/, '');
+  const key = String(
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_KEY ||
+    ''
+  ).trim();
+  if (!base || !key) {
+    const missing = [!base && 'URL', !key && 'clave pública'].filter(Boolean).join(' y ');
+    return res.status(500).json({ error: `La función no pudo leer la ${missing} de Supabase. Revisa los nombres de las variables de entorno.` });
+  }
   try {
     const names = [home, away].map(s => s.replace(/[(),]/g, ' ').replace(/\s+/g, ' ').trim());
     const url = `${base}/rest/v1/nba_team_stats?select=team_name,season,points_for_home,points_against_home,pace_home,games_home,points_for_away,points_against_away,pace_away,games_away&team_name=in.(${encodeURIComponent(names.join(','))})&order=season.desc`;
