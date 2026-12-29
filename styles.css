@@ -280,3 +280,45 @@ body > header > div {
   font-size: 10px;
   letter-spacing: 0.04em;
 }
+
+/* ===== BLINDAJE FINAL DE CARTELERA Y BOTÓN VIP ===== */
+#p23GameList,
+#p23GameList > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.p23-game {
+  grid-template-columns: 64px minmax(0, 1fr) auto !important;
+  align-items: center;
+  overflow: hidden;
+}
+
+.p23-match,
+.p23-matchline,
+.p23-records,
+.p23-game-value {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.p23-records {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.p23-analyze {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#p23Home,
+#p23Calculator,
+#p23History,
+#p23PlayerLab {
+  padding-bottom: 104px !important;
+}
