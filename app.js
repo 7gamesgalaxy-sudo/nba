@@ -205,7 +205,7 @@ function buildShell(){
  const headerInner=header.querySelector(':scope > div');
  const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
  const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
- nav.innerHTML='<button type="button" class="active" data-screen="home" aria-label="Inicio" title="Inicio">⌂</button><button type="button" data-screen="calc">PICK</button><button type="button" data-screen="players">PLAYERS</button><button type="button" data-screen="history">HIST.</button><button type="button" id="p23AdminNavButton" data-screen="login" aria-label="Acceso a tu cuenta">ACCESO</button>';
+ nav.innerHTML='<button type="button" class="active" data-screen="home" aria-label="Inicio" title="Inicio"><span class="p23-nav-icon">⌂</span><span class="p23-nav-label">INICIO</span></button><button type="button" data-screen="calc"><span class="p23-nav-icon">▥</span><span class="p23-nav-label">PICK</span></button><button type="button" data-screen="players"><span class="p23-nav-icon">◉</span><span class="p23-nav-label">PLAYERS</span></button><button type="button" data-screen="history"><span class="p23-nav-icon">◷</span><span class="p23-nav-label">HISTORIAL</span></button><button type="button" id="p23AdminNavButton" data-screen="login" aria-label="Acceso a tu cuenta"><span class="p23-nav-icon">♙</span><span class="p23-nav-label">ACCESO</span></button>';
  headerInner.append(nav);
  // Selector dual oscuro/claro: por defecto inicia en negro elegante.
  let savedTheme='dark';
@@ -239,7 +239,7 @@ function buildShell(){
  const adminForms=$('nbaAdminForms');
  if(manualHistoryForm && adminForms){manualHistoryForm.classList.add('p23-admin-history-in-admin');adminForms.append(manualHistoryForm);}
  const playerLab=document.createElement('section');playerLab.id='p23PlayerLab';playerLab.hidden=true;playerLab.innerHTML=`<div class="p23pl-head"><div><small>PLAYER PERFORMANCE · DATA LAB</small><h2>PLAYER <span>LAB</span></h2><p>Estadísticas individuales basadas en los últimos 19 partidos.</p></div><b>23</b></div><div class="p23pl-toolbar"><div><small>TOP 30 · LÍDERES DE LA NBA</small><p id="p23PlayerStatus" role="status">Cargando clasificación NBA…</p></div><button id="p23PlayerRefresh" type="button" aria-label="Actualizar clasificación" title="Actualizar">↻</button></div><div id="p23PlayerResults" class="p23pl-results p23pl-leaderboard" aria-live="polite"></div><div id="p23PlayerDetail" class="p23pl-detail" hidden><div class="p23pl-player-title"><div><small>ANÁLISIS INDIVIDUAL</small><h3 id="p23PlayerName">—</h3><p id="p23PlayerMeta">NBA · Temporada 2026</p></div><span>19 JUEGOS</span></div><div class="p23pl-metrics" id="p23PlayerMetrics"></div><div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>FECHA</th><th>RIVAL</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th></tr></thead><tbody id="p23PlayerLogs"></tbody></table></div><p class="p23pl-foot">Datos de temporada regular. Las estadísticas son descriptivas y no garantizan resultados.</p></div>`;hist.after(playerLab);
- const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>PICK</button><button data-screen="players"><span>◉</span>PLAYERS</button><button data-screen="history"><span>◷</span>HIST.</button><button data-screen="login"><span>♙</span>ACCESO</button>';document.body.append(bottom);
+ const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.setAttribute('aria-label','Navegación móvil');bottom.innerHTML='<button class="active" data-screen="home"><span class="p23-bottom-icon">⌂</span><span>INICIO</span></button><button data-screen="calc"><span class="p23-bottom-icon">▥</span><span>PICK</span></button><button data-screen="players"><span class="p23-bottom-icon">◉</span><span>PLAYERS</span></button><button data-screen="history"><span class="p23-bottom-icon">◷</span><span>HISTORIAL</span></button><button data-screen="login"><span class="p23-bottom-icon">♙</span><span>ACCESO</span></button>';document.body.append(bottom);
  const historyRefresh=$('p23HistoryRefresh');
  if(historyRefresh)historyRefresh.addEventListener('click',()=>loadP23History(true));
  // Delegación única para navegación superior, inferior y CTA de portada.
@@ -310,7 +310,7 @@ async function loadSlate(){
    }
    window.P23FreeMatchActive=isFree;
    if(window.P23ApplyVipLocks)window.P23ApplyVipLocks();
-   if(typeof window.P23OpenMatchAnalysis==='function')window.P23OpenMatchAnalysis(btn.dataset.home,btn.dataset.away,btn.dataset.eventId||'',btn.dataset.gameDate||'')
+   if(window.P23NewAnalysis&&typeof window.P23NewAnalysis.open==='function')window.P23NewAnalysis.open(btn.dataset.home,btn.dataset.away,btn.dataset.eventId||'',btn.dataset.gameDate||'')
   }));
   if(typeof window.P23RefreshMarketMatchOptions==='function')window.P23RefreshMarketMatchOptions();
  }catch(err){
@@ -349,4 +349,3 @@ function init(){try{
 }catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
-
