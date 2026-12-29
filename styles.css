@@ -721,3 +721,133 @@ header [data-p23-tab="access"] {
     letter-spacing: 0.05em !important;
   }
 }
+/* ===== MODAL ANÁLISIS DEL ENCUENTRO — EDITORIAL DORADO & VERDE ===== */
+#nbaAnalysisModal .p23-modal-card,
+.p23-analysis-modal,
+[id*="AnalysisModal"] > div {
+  background: var(--p23-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--p23-gold) 26%, var(--p23-border)) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--p23-shadow) !important;
+}
+
+.p23-matchup-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin: 10px 0 14px;
+  border-radius: 14px;
+  background: var(--p23-surface-2);
+  border: 1px solid var(--p23-border);
+}
+
+.p23-matchup-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.p23-matchup-team img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.p23-matchup-team strong {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--p23-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.p23-matchup-team small {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p23-muted);
+}
+
+.p23-matchup-vs {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--p23-gold);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--p23-gold) 35%, transparent);
+  background: color-mix(in srgb, var(--p23-gold) 10%, transparent);
+}
+
+.p23-kpis-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p23-kpi-box {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--p23-surface-2);
+  border: 1px solid var(--p23-border);
+  text-align: center;
+  min-width: 0;
+}
+
+.p23-kpi-box small {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--p23-muted);
+}
+
+.p23-kpi-box strong {
+  display: block;
+  margin-top: 4px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  color: var(--p23-text);
+}
+
+.p23-kpi-box--total {
+  border-color: color-mix(in srgb, var(--p23-gold) 45%, transparent);
+}
+
+.p23-kpi-box--total strong {
+  color: var(--p23-gold);
+}
+
+.p23-edge-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--p23-win) 11%, var(--p23-surface-2));
+  border: 1px solid color-mix(in srgb, var(--p23-win) 34%, transparent);
+  font-size: 11.5px;
+}
+
+.p23-edge-strip b {
+  color: var(--p23-win);
+  font-weight: 700;
+}
+
+.p23-edge-strip--neutral {
+  background: var(--p23-surface-2);
+  border-color: var(--p23-border);
+}
+
+.p23-edge-strip--neutral b {
+  color: var(--p23-gold);
+}
