@@ -128,64 +128,85 @@
 
 <body class="min-h-screen pb-12">
 
-    <!-- Header -->
-    <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+ <!-- Header -->
+<header id="p23TopNav" class="border-b border-gray-800/80 bg-gray-950/85 backdrop-blur-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-3">
+      <div class="p23-header-brand shrink-0">
+        <a href="#top" class="brand-logo flex items-center gap-2" aria-label="Posesión 23 Inicio">
+          <div class="brand-text-group">
+            <div class="brand-title-row flex items-center gap-2">
+              <span class="p23-wordmark">
+                <span class="p23-wm-part">POSESIÓN</span>
+              </span>
 
+              <span class="brand-jersey-23" aria-label="23">
+                <svg width="78" height="52" viewBox="0 0 220 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <filter id="sticker-shadow" x="-10%" y="-10%" width="125%" height="130%">
+                      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.28" />
+                    </filter>
+                  </defs>
 
-            <div class="p23-header-brand">
-                <a href="#top" class="brand-logo" aria-label="Posesión 23 Inicio">
-                    <div class="brand-text-group">
+                  <!-- 1. Halo blanco tipo sticker -->
+                  <g filter="url(#sticker-shadow)" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="2">
+                    <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" fill="#FFFFFF" />
+                    <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" fill="#FFFFFF" />
+                  </g>
 
-                        <div class="brand-title-row">
-                            <span class="p23-wordmark">
-                                <span class="p23-wm-part">POSESIÓN</span>
-                            </span>
+                  <!-- 2. Contorno negro -->
+                  <g stroke="#09090B" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="2" fill="none">
+                    <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
+                    <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
+                  </g>
 
-                            <span class="brand-jersey-23" aria-label="23">
-                                <svg width="110" height="74" viewBox="0 0 220 148" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <filter id="sticker-shadow" x="-10%" y="-10%" width="125%" height="130%">
-                                            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.28" />
-                                        </filter>
-                                    </defs>
-
-                                    <!-- 1. Halo blanco tipo sticker -->
-                                    <g filter="url(#sticker-shadow)" stroke="#FFFFFF" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="2">
-                                        <!-- 2 -->
-                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" fill="#FFFFFF" />
-                                        <!-- 3 -->
-                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" fill="#FFFFFF" />
-                                    </g>
-
-                                    <!-- 2. Contorno negro -->
-                                    <g stroke="#09090B" stroke-width="12" stroke-linejoin="miter" stroke-miterlimit="2" fill="none">
-                                        <!-- 2 -->
-                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
-                                        <!-- 3 -->
-                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
-                                    </g>
-
-                                    <!-- 3. Relleno rojo -->
-                                    <g fill="#FF1212">
-                                        <!-- 2 -->
-                                        <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
-                                        <!-- 3 -->
-                                        <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
-                                    </g>
-                                </svg>
-                            </span>
-
-                        </div>
-                        <span class="brand-tagline">BASKETBALL ANALYTICS</span>
-                    </div>
-                </a>
+                  <!-- 3. Relleno rojo -->
+                  <g fill="#FF1212">
+                    <path d="M18 34 L36 16 L88 16 L106 34 L106 68 L62 108 L106 108 L106 132 L14 132 L14 104 L68 58 L68 44 L48 44 L48 62 L18 62 Z" />
+                    <path d="M118 34 L136 16 L190 16 L208 34 L208 64 L196 74 L208 84 L208 114 L190 132 L136 132 L118 114 L118 96 L150 96 L150 106 L174 106 L174 86 L146 86 L146 62 L174 62 L174 44 L150 44 L150 54 L118 54 Z" />
+                  </g>
+                </svg>
+              </span>
             </div>
-            <!-- FIN DEL REEMPLAZO -->
+            <span class="brand-tagline">BASKETBALL ANALYTICS</span>
+          </div>
+        </a>
+      </div>
 
+      <!-- Interruptor Claro/Oscuro + Acceso -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          class="p23-theme-toggle px-3 py-1.5 rounded-full text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 transition"
+          data-p23-theme-toggle
+          aria-label="Cambiar entre tema claro y oscuro"
+        >
+          <span data-theme-icon>◐</span>
+        </button>
+        <button
+          type="button"
+          class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25 transition"
+          data-p23-tab="access"
+        >
+          Acceso
+        </button>
+      </div>
+    </div>
 
-        </div>
-    </header>
+    <!-- Navegación principal (sin Pick) -->
+    <nav class="grid grid-cols-3 gap-1.5" aria-label="Secciones principales">
+      <button type="button" class="p23-tab is-active py-1.5 rounded-lg text-xs font-semibold" data-p23-tab="home">
+        Home
+      </button>
+      <button type="button" class="p23-tab py-1.5 rounded-lg text-xs font-semibold" data-p23-tab="players">
+        Jugadores
+      </button>
+      <button type="button" class="p23-tab py-1.5 rounded-lg text-xs font-semibold" data-p23-tab="history">
+        Historial
+      </button>
+    </nav>
+  </div>
+</header>
 
     <!-- Panel de administración NBA: estadísticas y contexto Posesión 23 -->
    
