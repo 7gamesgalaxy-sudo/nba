@@ -16,13 +16,15 @@
   if(s!=='login'){const screen=$(screens[s]||'p23Home');if(screen)screen.scrollTop=0;window.scrollTo({top:0,behavior:'smooth'})}
  }
  async function loadP23History(){
-  const host=$('p23HistoryCards');if(!host||host.dataset.loaded==='1')return;
-  host.textContent='Consultando historial registrado…';
+  const host=$('p23HistoryCards');if(!host)return;
+  if(host.dataset.loaded==='1'&&Number(host.dataset.loadedAt||0)>Date.now()-120000)return;
+  if(host.dataset.loading==='1')return;
+  host.dataset.loading='1';if(host.dataset.loaded!=='1')host.textContent='Consultando historial registrado…';
   try{
    const client=window.supabaseClient||window.supabase;
    if(!client||!client.from)throw new Error('Cliente Supabase no disponible');
    const {data,error}=await client.from('nba_p23_predictions').select('*').not('actual_home','is',null).not('actual_away','is',null).order('game_date',{ascending:false}).limit(100);
-   if(error)throw error;host.dataset.loaded='1';const rows=data||[];
+   if(error)throw error;host.dataset.loaded='1';host.dataset.loadedAt=String(Date.now());delete host.dataset.loading;const rows=data||[];
    if(!rows.length){host.className='p23h-empty';host.textContent='Aún no hay partidos con proyección y marcador real registrados en nba_p23_predictions.';return}
    const pick=r=>{const ph=Number(r.projected_home),pa=Number(r.projected_away),ah=Number(r.actual_home),aa=Number(r.actual_away);if(![ph,pa,ah,aa].every(Number.isFinite)||ph===pa||ah===aa)return null;return (ph>pa)===(ah>aa)};
    const wins=rows.filter(r=>pick(r)===true).length,losses=rows.filter(r=>pick(r)===false).length,decided=wins+losses,pct=decided?Math.round(wins/decided*100):0;
@@ -31,14 +33,16 @@
    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
    const teamLogo=name=>{const file=logoFile[name],abbr=teamAbbr[name];const local=file?`./assets/nba/${encodeURIComponent(file).replace(/%20/g,'%20')}`:'';const fallback=abbr?`https://a.espncdn.com/i/teamlogos/nba/500/${abbr}.png`:'';const src=local||fallback;return src?`<img class="p23h-team-logo" src="${src}" ${local&&fallback?`data-fallback="${fallback}"`:''} alt="" loading="lazy" decoding="async" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.removeAttribute('data-fallback')}else{this.hidden=true}">`:''};
    const render=()=>{const f=$('p23HistoryFilter').value;const filtered=rows.filter(r=>f==='all'||(f==='win'?pick(r)===true:pick(r)===false));host.innerHTML=filtered.map(r=>{const ok=pick(r),date=new Date(r.game_date||r.created_at),home=r.home_team||'LOCAL',away=r.away_team||'VISITA',ph=Number(r.projected_home)||0,pa=Number(r.projected_away)||0,actualMargin=Number(r.actual_home)-Number(r.actual_away),projectedMargin=ph-pa,dev=(projectedMargin<0?-actualMargin:actualMargin)-Math.abs(projectedMargin),plotX=Math.max(14,Math.min(206,110+dev*3.2)),devText=(dev>0?'+':'')+dev.toFixed(1)+' pts',devMeaning=Math.abs(dev)<0.05?'EN LÍNEA CON LA PROYECCIÓN':dev>0?'MARGEN REAL MAYOR AL PROYECTADO':'MARGEN REAL MENOR AL PROYECTADO',gradId='p23d-'+String(r.id||date.getTime()).replace(/[^a-zA-Z0-9_-]/g,'');return `<article class="p23h-card p23h-card-pro ${ok===true?'win':ok===false?'loss':'pending'}"><div class="p23h-cardtop p23h-cardtop-compare"><time>${isNaN(date)?'NBA':date.toLocaleDateString('es-MX',{day:'2-digit',month:'short'}).toUpperCase()}</time><div class="p23h-scoreboard"><div class="p23h-scorehead"><span></span><span>Marcador real</span><span>Proyección</span></div><div class="p23h-score-row"><div class="p23h-team p23h-home">${teamLogo(home)}<span>${esc(home)}</span></div><strong>${esc(r.actual_home)}</strong><b>${ph.toFixed(1)}</b></div><div class="p23h-score-row"><div class="p23h-team p23h-away">${teamLogo(away)}<span>${esc(away)}</span></div><strong>${esc(r.actual_away)}</strong><b>${pa.toFixed(1)}</b></div></div><span class="p23h-result">${ok===null?'—':ok?'✓ WIN':'× LOSS'}</span></div><div class="p23h-margin p23h-deviation"><div class="p23h-margin-head"><span>DESVIACIÓN DEL MARGEN</span><b>${devText} · ${devMeaning}</b></div><svg class="p23h-margin-curve p23h-deviation-curve" viewBox="0 0 220 58" role="img" aria-label="Desviación de ${devText} entre margen real y margen proyectado. Escala de menos 30 a más 30 puntos"><defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#83b7a5" stop-opacity=".34"/><stop offset="1" stop-color="#83b7a5" stop-opacity=".025"/></linearGradient></defs><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38 L206 42 L14 42 Z" fill="url(#${gradId})"/><path d="M14 38 C42 38 58 8 110 8 C162 8 178 38 206 38" fill="none" stroke="#83a997" stroke-width="1.5"/><path d="M14 42 H206" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/><path d="M14 39 V46 M46 39 V46 M78 39 V46 M110 35 V47 M142 39 V46 M174 39 V46 M206 39 V46" stroke="currentColor" stroke-opacity=".42" stroke-width="1"/><path d="M110 5 V43" stroke="currentColor" stroke-opacity=".48" stroke-dasharray="2 3"/><path d="M${plotX.toFixed(1)} 5 V43" stroke="${Math.abs(dev)<0.05?'#83a997':dev>0?'#b18b57':'#b87579'}" stroke-width="2.2"/><circle cx="${plotX.toFixed(1)}" cy="8" r="4" fill="${Math.abs(dev)<0.05?'#83a997':dev>0?'#b18b57':'#b87579'}" stroke="var(--p23-panel)" stroke-width="1.5"/><g fill="currentColor" fill-opacity=".82" font-size="7" text-anchor="middle"><text x="14" y="56">−30</text><text x="46" y="56">−20</text><text x="78" y="56">−10</text><text x="110" y="56">0</text><text x="142" y="56">+10</text><text x="174" y="56">+20</text><text x="206" y="56">+30</text></g></svg><div class="p23h-margin-labels"><span>MENOS PUNTOS</span><span>DESVIACIÓN EN PUNTOS</span><span>MÁS PUNTOS</span></div></div></article>`}).join('')||'No hay registros para este filtro.'};
-   render();$('p23HistoryFilter').addEventListener('change',render,{once:false});
-  }catch(e){host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Verifica que exista nba_p23_predictions y que Supabase permita su lectura.';console.warn('P23 history:',e)}
+   render();const filter=$('p23HistoryFilter');if(filter&&filter.dataset.bound!=='1'){filter.dataset.bound='1';filter.addEventListener('change',render)}
+  }catch(e){delete host.dataset.loading;host.className='p23h-empty';host.textContent='No se pudo consultar el historial. Se intentará de nuevo automáticamente.';console.warn('P23 history:',e)}
  }
 
 /* PLAYER LAB — Top 30 por puntos + promedios individuales de temporada. */
 function initPlayerLab(){
  const results=$('p23PlayerResults'),status=$('p23PlayerStatus'),refresh=$('p23PlayerRefresh');
  if(!results||!status||!refresh)return;
+ if(results.dataset.loading==='1')return;
+ if(results.dataset.loaded==='1'&&Number(results.dataset.loadedAt||0)>Date.now()-1800000)return;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const rows=p=>p?.data?.leaders||p?.leaders||p?.data?.players||p?.players||(Array.isArray(p?.data)?p.data:Array.isArray(p)?p:[]);
  const playerId=x=>String(x?.player?.id ?? x?.player_id ?? x?.id ?? '');
@@ -55,7 +59,7 @@ function initPlayerLab(){
    status.textContent='No está disponible la conexión de PLAYER LAB.';
    results.innerHTML='<div class="p23-history-note">Falta una función de P23Api para consultar estadísticas.</div>';return;
   }
-  refresh.disabled=true;status.textContent='Cargando TOP 30 y promedios individuales…';
+  results.dataset.loading='1';refresh.disabled=true;status.textContent='Cargando TOP 30 y promedios individuales…';
   results.innerHTML='<div class="p23pl-loading">Consultando estadísticas de los jugadores…</div>';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
   try{
@@ -87,15 +91,15 @@ function initPlayerLab(){
    }).join('')+'</tbody></table></div><p class="p23pl-foot">TOP 30 por puntos · PTS, REB, AST y GP corresponden a los promedios individuales de temporada. Fuente: Big Balls Data.</p>';
    const found=averages.size;
    status.textContent=`TOP ${players.length} · ${found} de ${players.length} jugadores con promedios individuales.`;
-   results.dataset.loaded='1';
+   results.dataset.loaded='1';results.dataset.loadedAt=String(Date.now());
   }catch(e){
-   console.error('[PlayerLab]',e);delete results.dataset.loaded;
+   console.error('[PlayerLab]',e);delete results.dataset.loaded;delete results.dataset.loadedAt;
    const msg=e?.name==='AbortError'?'La consulta tardó demasiado. Toca la flecha para intentar de nuevo.':(e?.message||'No se pudo cargar la clasificación.');
    status.textContent=msg;results.innerHTML='<div class="p23-history-note">'+esc(msg)+'</div>';
-  }finally{clearTimeout(timer);refresh.disabled=false;}
+  }finally{clearTimeout(timer);delete results.dataset.loading;refresh.disabled=false;}
  }
  if(refresh.dataset.bound!=='1'){
-  refresh.dataset.bound='1';refresh.addEventListener('click',()=>{delete results.dataset.loaded;loadLeaders();});
+  refresh.dataset.bound='1';refresh.addEventListener('click',()=>{delete results.dataset.loaded;delete results.dataset.loadedAt;loadLeaders();});
  }
  if(!results.dataset.loaded)loadLeaders();
 }
@@ -142,26 +146,23 @@ function buildShell(){
  if(manualHistoryForm && adminForms){manualHistoryForm.classList.add('p23-admin-history-in-admin');adminForms.append(manualHistoryForm);}
  const playerLab=document.createElement('section');playerLab.id='p23PlayerLab';playerLab.hidden=true;playerLab.innerHTML=`<div class="p23pl-head"><div><small>PLAYER PERFORMANCE · DATA LAB</small><h2>PLAYER <span>LAB</span></h2><p>Estadísticas individuales basadas en los últimos 19 partidos.</p></div><b>23</b></div><div class="p23pl-toolbar"><div><small>TOP 30 · LÍDERES DE LA NBA</small><p id="p23PlayerStatus" role="status">Cargando clasificación NBA…</p></div><button id="p23PlayerRefresh" type="button" aria-label="Actualizar clasificación" title="Actualizar">↻</button></div><div id="p23PlayerResults" class="p23pl-results p23pl-leaderboard" aria-live="polite"></div><div id="p23PlayerDetail" class="p23pl-detail" hidden><div class="p23pl-player-title"><div><small>ANÁLISIS INDIVIDUAL</small><h3 id="p23PlayerName">—</h3><p id="p23PlayerMeta">NBA · Temporada 2026</p></div><span>19 JUEGOS</span></div><div class="p23pl-metrics" id="p23PlayerMetrics"></div><div class="p23pl-table-wrap"><table class="p23pl-table"><thead><tr><th>FECHA</th><th>RIVAL</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>PRA</th></tr></thead><tbody id="p23PlayerLogs"></tbody></table></div><p class="p23pl-foot">Datos de temporada regular. Las estadísticas son descriptivas y no garantizan resultados.</p></div>`;hist.after(playerLab);
  const bottom=document.createElement('nav');bottom.id='p23Bottom';bottom.innerHTML='<button class="active" data-screen="home"><span>⌂</span>INICIO</button><button data-screen="calc"><span>▥</span>PICK</button><button data-screen="players"><span>◉</span>PLAYERS</button><button data-screen="history"><span>◷</span>HIST.</button><button data-screen="login"><span>♙</span>ACCESO</button>';document.body.append(bottom);
- const historyRefresh=$('p23HistoryRefresh');if(historyRefresh)historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h)delete h.dataset.loaded;loadP23History()});
- nav.addEventListener('click',e=>{
-  const button=e.target.closest('button[data-screen]');
-  if(!button)return;
-  e.preventDefault();e.stopPropagation();
-  showScreen(button.dataset.screen);
+ const historyRefresh=$('p23HistoryRefresh');if(historyRefresh){historyRefresh.hidden=true;historyRefresh.addEventListener('click',()=>{const h=$('p23HistoryCards');if(h){delete h.dataset.loaded;delete h.dataset.loadedAt}loadP23History()})}
+ // Un solo controlador para navegación superior, inferior y CTA internos.
+ document.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-screen],a[data-screen]');
+  if(!button||!button.dataset.screen)return;
+  if(!button.closest('#p23TopNav,#p23Bottom,#p23Home'))return;
+  e.preventDefault();showScreen(button.dataset.screen);
  });
- document.querySelectorAll('#p23Bottom button,[data-screen="calc"].p23-about-cta').forEach(b=>{
-  if(b.dataset.screen)b.addEventListener('click',e=>{e.preventDefault();showScreen(b.dataset.screen);});
- });
- $('p23Home').addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b&&b.classList.contains('p23-about-cta'))showScreen(b.dataset.screen)});
  if(featured)featured.hidden=true;
  $('p23Today').textContent=localDate(new Date());
 }
-async function loadSlate(){
+async function loadSlate(options={}){
  const host=$('p23GameList');if(!host)return;
  if(window.__p23SlateLoading)return;window.__p23SlateLoading=true;
- const count=$('p23GameCount');
- if(count)count.textContent='Actualizando jornada…';
- host.innerHTML='<div class="p23-history-note">Consultando partidos de hoy…</div>';
+ const silent=options.silent===true,count=$('p23GameCount');
+ if(count)count.textContent=silent?'Sincronizando jornada…':'Actualizando jornada…';
+ if(!silent||!host.querySelector('.p23-game'))host.innerHTML='<div class="p23-history-note">Consultando partidos de hoy…</div>';
  const now=new Date();const date=String(now.getFullYear())+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),9000);
  try{
@@ -214,9 +215,8 @@ async function loadSlate(){
   }));
   if(typeof window.P23RefreshMarketMatchOptions==='function')window.P23RefreshMarketMatchOptions();
  }catch(err){
-  if(count)count.textContent='Cartelera temporalmente no disponible';
-  host.innerHTML='<div class="p23-history-note">No pudimos cargar la jornada. La página sigue disponible.<br><button id="p23Retry" class="p23-analyze" style="margin-top:12px">REINTENTAR</button></div>';
-  const retry=$('p23Retry');if(retry)retry.onclick=()=>{window.__p23SlateLoading=false;loadSlate()};
+  if(count)count.textContent='No se pudo sincronizar la cartelera';
+  if(!host.querySelector('.p23-game'))host.innerHTML='<div class="p23-history-note">La cartelera no está disponible por el momento. Se volverá a intentar automáticamente.</div>';
   console.warn('ESPN scoreboard:',err);
  }finally{clearTimeout(timer);window.__p23SlateLoading=false;}
 }
@@ -226,6 +226,8 @@ function init(){try{
  if(count)count.textContent="Cargando jornada…";
  if(host)host.innerHTML='<div class="p23-history-note">Cargando automáticamente la cartelera NBA…</div>';
  loadSlate();
+ // Sincronización discreta cada 5 minutos; no requiere recargar la página.
+ if(!window.__p23AutoRefreshTimer){window.__p23AutoRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible'){loadSlate({silent:true});const history=$('p23HistoryCards');if(history&&!$('p23History').hidden){delete history.dataset.loaded;delete history.dataset.loadedAt;loadP23History();}}},300000);}
 }catch(err){console.error("Posesion 23 UI init:",err);document.body.classList.add("p23-ready")}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
