@@ -14553,4 +14553,168 @@ html[data-p23-theme="light"] #p23ThemeToggle{color:#725a31!important;border-colo
   body>header .p23-wordmark{font-size:11px!important}
   #p23TopNav{gap:14px!important}
   #p23TopNav button{font-size:8px!important}
+
+        
+}
+
+                /* Posesión 23 · Tema Hueso / Blanco / Gris */
+:root {
+  color-scheme: light;
+  --p23-bone: #f4f1ea;
+  --p23-bone-2: #ebe6dc;
+  --p23-white: #ffffff;
+  --p23-gray-100: #f7f5f0;
+  --p23-gray-200: #e2ddd3;
+  --p23-gray-300: #cbc4b6;
+  --p23-gray-500: #6b665d;
+  --p23-gray-700: #383530;
+  --p23-ink: #171614;
+  --p23-ink-muted: #4d4943;
+  --p23-accent: #1f1e1b;
+  --p23-accent-hover: #33312c;
+  --p23-border: rgba(23, 22, 20, 0.14);
+  --p23-border-strong: rgba(23, 22, 20, 0.28);
+  --p23-shadow: 0 1px 2px rgba(23, 22, 20, 0.05), 0 8px 24px rgba(23, 22, 20, 0.06);
+}
+
+html,
+body {
+  background-color: var(--p23-bone);
+  color: var(--p23-ink);
+  font-family: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+header,
+main,
+section {
+  background-color: transparent;
+}
+
+/* Tarjetas y contenedores */
+.p23-card,
+.p23-pipeline-card,
+#p23History .p23-history-card,
+#nbaMainDashboard .p23-panel {
+  background-color: var(--p23-white);
+  color: var(--p23-ink);
+  border: 1px solid var(--p23-border);
+  border-radius: 14px;
+  box-shadow: var(--p23-shadow);
+}
+
+.p23-pipeline-step {
+  background-color: var(--p23-gray-100);
+  border: 1px solid var(--p23-gray-200);
+  border-radius: 10px;
+}
+
+/* Textos y etiquetas */
+.p23-muted,
+.p23-label,
+.p23-pipeline-meta {
+  color: var(--p23-ink-muted);
+}
+
+.p23-badge,
+.p23-chip {
+  background-color: var(--p23-bone-2);
+  color: var(--p23-gray-700);
+  border: 1px solid var(--p23-gray-300);
+}
+
+/* Controles: inputs, selects, date pickers */
+input,
+select,
+textarea {
+  background-color: var(--p23-white);
+  color: var(--p23-ink);
+  border: 1px solid var(--p23-border-strong);
+  border-radius: 8px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--p23-gray-500);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--p23-accent);
+  outline-offset: 1px;
+  border-color: var(--p23-accent);
+}
+
+/* Botones principales y secundarios */
+button,
+.btn,
+[role="button"] {
+  background-color: var(--p23-white);
+  color: var(--p23-ink);
+  border: 1px solid var(--p23-border-strong);
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+button:hover,
+.btn:hover,
+[role="button"]:hover {
+  background-color: var(--p23-bone-2);
+  border-color: var(--p23-ink);
+}
+
+button.primary,
+.btn-primary,
+[data-variant="primary"] {
+  background-color: var(--p23-accent);
+  color: var(--p23-white);
+  border-color: var(--p23-accent);
+}
+
+button.primary:hover,
+.btn-primary:hover,
+[data-variant="primary"]:hover {
+  background-color: var(--p23-accent-hover);
+  border-color: var(--p23-accent-hover);
+}
+
+/* Botón de análisis conservando tu escala compacta */
+.p23-analyze {
+  font-size: 10px;
+  font-weight: 650;
+  padding: 10px 12px;
+  border-radius: 8px;
+  box-shadow: none;
+  background-color: var(--p23-accent);
+  color: var(--p23-white);
+  border: 1px solid var(--p23-accent);
+}
+
+.p23-analyze:hover {
+  background-color: var(--p23-accent-hover);
+}
+
+/* Capas de filtros / menús flotantes en dashboard e historial */
+#nbaMainDashboard [data-picker],
+#nbaMainDashboard .dropdown-menu,
+#p23History .popover {
+  background-color: var(--p23-white);
+  color: var(--p23-ink);
+  border: 1px solid var(--p23-border-strong);
+  box-shadow: var(--p23-shadow);
+  z-index: 50;
+}
+
+/* Tablas y divisores */
+table,
+th,
+td,
+hr {
+  border-color: var(--p23-gray-200);
+}
+
+th {
+  background-color: var(--p23-gray-100);
+  color: var(--p23-gray-700);
 }
