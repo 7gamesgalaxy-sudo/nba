@@ -553,3 +553,86 @@ a[href*="vip"],
 button[id*="Vip"] {
   box-shadow: var(--p23-shadow);
 }
+/* ===== FIX 360px — HERO, TARJETAS NBA Y BOTÓN VIP ===== */
+#p23Hero h2 {
+  word-spacing: 0.14em;
+  letter-spacing: 0;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.p23-game {
+  grid-template-columns: 62px minmax(0, 1fr) auto !important;
+  gap: 8px !important;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.p23-game-time {
+  min-width: 0;
+  font-size: 10.5px;
+}
+
+.p23-match,
+.p23-matchline {
+  min-width: 0;
+}
+
+.p23-matchline {
+  flex-wrap: nowrap !important;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.p23-matchline span,
+.p23-matchline strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p23-records,
+.p23-game-value {
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.p23-analyze {
+  min-width: 74px !important;
+  padding: 7px 9px !important;
+  font-size: 10px !important;
+}
+
+/* Evita que el CTA flotante tape tarjetas en 360px */
+#nbaVipFloatingCta,
+.p23-vip-float {
+  position: fixed;
+  right: 12px;
+  bottom: 14px;
+  z-index: 50;
+  max-width: calc(100vw - 24px);
+}
+
+@media (max-width: 390px) {
+  body > header > div {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+
+  #p23TopNav {
+    gap: 8px;
+  }
+
+  #p23TopNav button {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    padding: 6px 2px;
+  }
+
+  .p23-game {
+    grid-template-columns: 56px minmax(0, 1fr) auto !important;
+    padding: 9px;
+  }
+}
