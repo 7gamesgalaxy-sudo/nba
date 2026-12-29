@@ -59,3 +59,122 @@ html[data-p23-theme="dark"] body {
 }
 
 .p23pl-table-wrap { overflow-x: auto; }
+/* ===== RESCATE FUNCIONAL POSESIÓN 23 ===== */
+[hidden] { display: none !important; }
+
+body > header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(10px);
+}
+
+body > header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#p23TopNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+#p23TopNav::-webkit-scrollbar { display: none; }
+
+#p23TopNav button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.p23h-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.p23h-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.p23h-stats article {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.p23h-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.p23h-card-pro {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.p23h-cardtop-compare {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.p23h-scoreboard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p23h-scorehead,
+.p23h-score-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 56px;
+  align-items: center;
+  gap: 6px;
+}
+
+.p23h-team {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.p23h-team span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p23h-team-logo,
+.p23h-card img,
+.p23-game img {
+  width: 24px !important;
+  height: 24px !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
+  object-fit: contain;
+  flex: 0 0 24px;
+}
+
+.p23h-deviation-curve {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
