@@ -107,20 +107,26 @@ function buildShell(){
  const headerInner=header.querySelector(':scope > div');
  const brand=header.querySelector('.p23-header-brand');if(brand)brand.style.display='flex';
  const nav=document.createElement('nav');nav.id='p23TopNav';nav.setAttribute('aria-label','Navegación principal');
- nav.innerHTML='<button type="button" class="active" data-screen="home">🏠</button><button type="button" data-screen="calc">ＰＩＣＫ</button><button type="button" data-screen="players">ＪＵＧＡＤＯＲＥＳ</button><button type="button" data-screen="history">ＨＩＳＴＯＲＩＡＬ</button><button type="button" id="p23AdminNavButton" aria-label="Acceso a tu cuenta">ＡＣＣＥＳＯ</button><button type="button" id="p23CreateNavButton">ÚＮＥＴＥ</button>';
+ nav.innerHTML='<button type="button" class="active" data-screen="home">INICIO</button><button type="button" data-screen="calc">ANÁLISIS</button><button type="button" data-screen="players">JUGADORES</button><button type="button" data-screen="history">HISTORIAL</button><button type="button" id="p23AdminNavButton" data-screen="login" aria-label="Acceso a tu cuenta">ACCESO</button>';
  headerInner.append(nav);
- const createNav=$('p23CreateNavButton');
- if(createNav && !createNav.dataset.bound){
-  createNav.dataset.bound='1';
-  createNav.addEventListener('click',()=>{
-   document.querySelectorAll('#p23TopNav button').forEach(x=>x.classList.toggle('active',x===createNav));
-   showScreen('login');
-   setTimeout(()=>{
-    const panel=$('nbaVipAccess');if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
-    const register=$('nbaVipRegister');if(register){register.classList.add('p23-register-highlight');register.focus({preventScroll:true});}
-   },260);
-  });
- }
+ // El tema se inicializa una sola vez y conserva la elección del visitante.
+ const root=document.documentElement;
+ let savedTheme='dark';
+ try{savedTheme=localStorage.getItem('p23-theme')||'dark'}catch(e){}
+ root.setAttribute('data-p23-theme',savedTheme==='light'?'light':'dark');
+ const themeButton=document.createElement('button');
+ themeButton.type='button';themeButton.id='p23ThemeToggle';
+ themeButton.setAttribute('aria-label','Cambiar tema');
+ themeButton.setAttribute('title','Cambiar entre modo oscuro y claro');
+ const paintThemeButton=()=>{const light=root.getAttribute('data-p23-theme')==='light';themeButton.textContent=light?'☾':'☼';themeButton.setAttribute('aria-label',light?'Activar modo oscuro':'Activar modo claro');};
+ paintThemeButton();
+ themeButton.addEventListener('click',()=>{
+  const next=root.getAttribute('data-p23-theme')==='light'?'dark':'light';
+  root.setAttribute('data-p23-theme',next);
+  try{localStorage.setItem('p23-theme',next)}catch(e){}
+  paintThemeButton();
+ });
+ headerInner.append(themeButton);
  const adminNav=$('p23AdminNavButton');
  if(adminNav && !adminNav.dataset.bound){
   adminNav.dataset.bound='1';

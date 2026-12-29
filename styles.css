@@ -14456,3 +14456,101 @@ html[data-p23-theme="light"] #p23PlayerLab{color:#292a2b}html[data-p23-theme="li
 .p23pl-loading{padding:22px 14px;text-align:center;color:var(--p23-muted);font-size:12px}
 .p23pl-leaderboard .p23pl-table-wrap{margin-top:0}
 .p23pl-rank{color:#b99a68}
+
+
+/* ===== P23 visual restoration · matte black / responsive navigation ===== */
+:root{
+  --p23-bg:#050607;
+  --p23-panel:#0b0e11;
+  --p23-panel2:#101419;
+  --p23-text:#e5e8eb;
+  --p23-muted:#9ca5ae;
+  --p23-line:rgba(185,196,207,.16);
+  --p23-gold:#c6a66a;
+  --p23-gold2:#dfc18a;
+}
+html[data-p23-theme="dark"],html[data-p23-theme="dark"] body{
+  background:#050607!important;color:#e5e8eb!important;
+}
+html[data-p23-theme="dark"] body{
+  background:radial-gradient(ellipse at 50% -18%,rgba(120,135,150,.075),transparent 40rem),linear-gradient(180deg,#050607 0%,#080a0c 100%)!important;
+}
+html[data-p23-theme="dark"] body>header,html[data-p23-theme="dark"] header{
+  background:rgba(5,6,7,.97)!important;border-color:rgba(190,198,207,.14)!important;
+}
+html[data-p23-theme="dark"] #p23Home .p23-game-card,
+html[data-p23-theme="dark"] #p23Home [class*="card"],
+html[data-p23-theme="dark"] #nbaVipAccess,
+html[data-p23-theme="dark"] #p23Calculator,
+html[data-p23-theme="dark"] #p23History,
+html[data-p23-theme="dark"] #p23PlayerLab{
+  color:#e5e8eb;
+}
+html[data-p23-theme="dark"] #p23Home .p23-game-card,
+html[data-p23-theme="dark"] #p23Home [class*="card"]{
+  background:#0b0e11!important;border-color:rgba(190,198,207,.16)!important;
+}
+html[data-p23-theme="light"],html[data-p23-theme="light"] body{
+  background:#f3f0e8!important;color:#292b2f!important;
+}
+html[data-p23-theme="light"] body{
+  background:linear-gradient(180deg,#f5f2eb 0%,#ebe7de 100%)!important;
+}
+html[data-p23-theme="light"] body>header,html[data-p23-theme="light"] header{
+  background:rgba(245,242,235,.97)!important;border-color:rgba(55,58,62,.16)!important;
+}
+/* Quitar el isotipo añadido que compite con el logotipo principal. */
+body>header .brand-icon{display:none!important}
+body>header .p23-header-brand{min-width:0!important}
+body>header .brand-logo{display:flex!important;align-items:center!important;gap:0!important}
+/* Navegación limpia: el acceso es la única acción de cuenta. */
+#p23TopNav{display:flex!important;align-items:center!important;gap:clamp(10px,1.7vw,22px)!important;min-width:0!important}
+#p23TopNav button{
+  flex:0 0 auto!important;white-space:nowrap!important;background:transparent!important;border:0!important;
+  color:#aeb6bf!important;font-size:10px!important;font-weight:800!important;letter-spacing:.12em!important;
+  padding:9px 1px!important;position:relative!important;border-radius:0!important;
+}
+#p23TopNav button.active{color:#d7bd89!important}
+#p23TopNav button.active:after{content:"";position:absolute;left:0;right:0;bottom:1px;height:1px;background:#c6a66a}
+#p23ThemeToggle{
+  display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;
+  padding:0!important;margin-left:4px!important;border:1px solid rgba(190,198,207,.24)!important;
+  border-radius:50%!important;background:transparent!important;color:#d7bd89!important;font-size:18px!important;line-height:1!important;
+}
+#nbaVipRegister{display:none!important}
+#nbaVipSignedOut .nba-vip-actions{display:flex!important;justify-content:flex-start!important}
+#nbaVipLogin{min-height:42px!important;min-width:150px!important;border-radius:9px!important;font-weight:800!important;letter-spacing:.08em!important}
+html[data-p23-theme="light"] #p23TopNav button{color:#555b62!important}
+html[data-p23-theme="light"] #p23TopNav button.active{color:#8a6b36!important}
+html[data-p23-theme="light"] #p23ThemeToggle{color:#725a31!important;border-color:rgba(70,65,55,.25)!important}
+@media(max-width:700px){
+  body{padding-bottom:76px!important}
+  body>header>div.max-w-7xl{
+    display:grid!important;grid-template-columns:minmax(0,1fr) 34px!important;grid-template-rows:auto auto!important;
+    align-items:center!important;gap:5px 8px!important;padding:8px 12px!important;min-height:0!important;
+  }
+  body>header .p23-header-brand{grid-column:1;grid-row:1;justify-self:start!important}
+  body>header .brand-jersey-23 svg{width:48px!important;height:34px!important}
+  body>header .p23-wordmark{font-size:13px!important;letter-spacing:.08em!important}
+  body>header .brand-tagline{font-size:7px!important;letter-spacing:.16em!important}
+  #p23ThemeToggle{grid-column:2;grid-row:1;justify-self:end!important;width:30px!important;height:30px!important}
+  #p23TopNav{
+    grid-column:1/-1;grid-row:2;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+    justify-content:flex-start!important;gap:clamp(16px,4vw,24px)!important;padding:2px 1px 0!important;
+    scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+  }
+  #p23TopNav::-webkit-scrollbar{display:none!important}
+  #p23TopNav button{font-size:9px!important;letter-spacing:.08em!important;height:29px!important;padding:4px 0!important}
+  #p23Hero{margin:32px 18px 42px!important}
+  #p23Hero h2{font-size:clamp(25px,7vw,34px)!important;line-height:1.17!important;letter-spacing:-.045em!important;overflow-wrap:normal!important}
+  #p23Hero p{font-size:clamp(14px,4vw,18px)!important;margin-top:16px!important}
+  #p23DayLine{margin:0 16px 16px!important;gap:8px!important;flex-wrap:wrap!important}
+  #p23GameList{padding-left:14px!important;padding-right:14px!important;gap:12px!important}
+  #p23Home .p23-game-card{border-radius:18px!important}
+}
+@media(max-width:380px){
+  body>header .brand-jersey-23 svg{width:41px!important;height:30px!important}
+  body>header .p23-wordmark{font-size:11px!important}
+  #p23TopNav{gap:14px!important}
+  #p23TopNav button{font-size:8px!important}
+}
