@@ -5065,10 +5065,10 @@ header h1 span:not(#nbaAdminSecretTrigger).p23-brand-word {
                 gap: 5px;
                 min-width: 64px;
                 height: 32px;
-                padding: 0 11px !important;
-                margin: 0 !important;
+                padding: 0 11px;
+                margin: 0;
                 border-radius: 999px;
-                font-size: 11px !important;
+                font-size: 11px;
                 font-weight: 700;
                 line-height: 1;
                 letter-spacing: 0.08em;
@@ -8417,6 +8417,8 @@ html {
         }
 
             #p23TopNav > button {
+
+                    
                 box-sizing: border-box !important;
                 display: inline-flex !important;
                 align-items: center !important;
@@ -11836,39 +11838,39 @@ html {
                     }
 
                     #p23ThemeToggle {
-                        grid-area: toggle !important;
-                        justify-self: end !important;
-                        align-self: center !important
+                        grid-area: toggle;
+                        justify-self: end;
+                        align-self: center
                     }
 
                     #p23TopNav {
-                        grid-area: nav !important;
-                        width: 100% !important;
-                        max-width: none !important;
-                        margin: 0 !important;
-                        justify-content: stretch !important;
-                        gap: 3px !important;
-                        padding: 4px !important;
-                        border-radius: 13px !important
+                        grid-area: nav;
+                        width: 100%;
+                        max-width: none;
+                        margin: 0;
+                        justify-content: stretch;
+                        gap: 3px;
+                        padding: 4px;
+                        border-radius: 13px
                     }
 
                         #p23TopNav button {
-                            flex: 1 1 0 !important;
-                            text-align: center !important;
-                            padding: 11px 5px !important;
-                            font-size: clamp(8px,2.2vw,10px) !important;
-                            letter-spacing: .025em !important
+                            flex: 1 1 0;
+                            text-align: center;
+                            padding: 11px 5px;
+                            font-size: clamp(8px,2.2vw,10px);
+                            letter-spacing: .025em
                         }
 
                         #p23TopNav #p23AdminNavButton {
-                            flex: 0 0 auto !important;
-                            margin-left: 3px !important;
-                            padding: 11px 13px !important
+                            flex: 0 0 auto;
+                            margin-left: 3px;
+                            padding: 11px 13px
                         }
 
                     .p23-header-brand .brand-jersey-23 svg {
-                        width: 67px !important;
-                        height: 46px !important
+                        width: 67px;
+                        height: 46px
                     }
 
                     #p23Hero {
@@ -14634,3 +14636,30 @@ html[data-p23-theme="light"] .p23-manual-history {
 }
 #p23HistoryRefresh.p23h-refresh:hover { opacity: 1; color: #b99a68; }
 #p23HistoryRefresh.p23h-refresh:disabled { opacity: .45; cursor: wait; }
+                /* === Fix móvil pestañas Posesión 23 === */
+@media (max-width: 640px) {
+  #p23TopNav {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    flex-wrap: wrap !important;
+    justify-content: stretch !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+  }
+
+  #p23TopNav > button {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 0 4px !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.02em !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
