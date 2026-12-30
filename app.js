@@ -528,3 +528,74 @@ function renderP23MatchupSummary(container, { awayName, homeName, awayPts, homeP
     setTimeout(bind, 600);
   }
 })();
+(function bindP23VipAuth() {
+  const ADMIN_EMAIL = '7games.galaxy@gmail.com';
+  const btn = document.getElementById('nbaVipLogin');
+  if (!btn || btn.dataset.p23AuthBound === '1') return;
+  btn.dataset.p23AuthBound = '1';
+
+  let clientPromise = null;
+  async function getClient() {
+    if (window.p23Supabase?.auth) return window.p23Supabase;
+    if (!clientPromise) {
+      clientPromise = (async () => {
+        const res = await fetch('/api/p23-config', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar /api/p23-config');
+        const cfg = await res.json();
+        const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+        window.p23Supabase = sb;
+        return sb;
+      })();
+    }
+    return clientPromise;
+  }
+
+  function applyRole(user) {
+    const email = (user?.email || '').toLowerCase();
+    const isAdmin = email === ADMIN_EMAIL;
+    window.P23IsAdmin = isAdmin;
+    document.body.classList.toggle('p23-is-admin', isAdmin);
+    document.documentElement.dataset.p23Admin = isAdmin ? '1' : '0';
+
+    ['nbaAdminPanel', 'p23ManualHistoryForm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.hidden = !isAdmin;
+        el.classList.toggle('hidden', !isAdmin);
+      }
+    });
+
+    window.dispatchEvent(
+      new CustomEvent('p23-auth-change', {
+        detail: { user: user || null, isAdmin, isVip: Boolean(user) }
+      })
+    );
+  }
+
+  btn.addEventListener('click', async (ev) => {
+    ev.preventDefault();
+    const email = document.getElementById('nbaVipEmail')?.value?.trim() || '';
+    const password = document.getElementById('nbaVipPassword')?.value || '';
+    if (!email || !password) return;
+
+    btn.disabled = true;
+    try {
+      const sb = await getClient();
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert(error.message || 'No se pudo iniciar sesión');
+        return;
+      }
+      applyRole(data?.user || null);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  getClient()
+    .then((sb) => sb.auth.getSession())
+    .then(({ data }) => {
+      if (data?.session?.user) applyRole(data.session.user);
+    })
+    .catch(() => {});
+})();
