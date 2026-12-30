@@ -927,3 +927,55 @@ body.p23-is-admin #nbaAdminForms {
   grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
   gap: 10px;
 }
+#p23TopNav .p23-brand-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  line-height: 1;
+  padding: 2px 0;
+}
+
+#p23TopNav .p23-brand-top {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+#p23TopNav .p23-wordmark {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3.4vw, 1.2rem);
+  letter-spacing: 0.08em;
+  color: var(--p23-text, #f4f6f8);
+}
+
+#p23TopNav .p23-brand-num {
+  font-family: 'Jersey 25', 'Oswald', sans-serif;
+  font-size: clamp(1.18rem, 4vw, 1.5rem);
+  line-height: 0.9;
+  color: var(--p23-gold, #e2b438);
+  text-shadow: 0 0 12px rgba(226, 180, 56, 0.25);
+}
+
+#p23TopNav .p23-brand-sub {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--p23-muted, #9fb0c2);
+}
+
+/* Ajuste para tema hueso */
+body:not(.dark) #p23TopNav .p23-wordmark,
+[data-theme="light"] #p23TopNav .p23-wordmark,
+.theme-bone #p23TopNav .p23-wordmark {
+  color: #161b24;
+}
+
+body:not(.dark) #p23TopNav .p23-brand-sub,
+[data-theme="light"] #p23TopNav .p23-brand-sub,
+.theme-bone #p23TopNav .p23-brand-sub {
+  color: #556070;
+}
