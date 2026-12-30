@@ -18028,30 +18028,9 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
     } finally { clearTimeout(timer); loading=false; refresh.disabled=false; }
   }
 
-  function arrangeTopNavigation() {
-    const nav = $('p23TopNav');
-    if (!nav) return;
-    // Orden solicitado: ACCESO, HISTORIAL, PLAYER LAB, PICK y HOME.
-    // El acceso de registro (icono de balón) se conserva al final sin perder su acción.
-    const ordered = [
-      nav.querySelector('#p23AdminNavButton'),
-      nav.querySelector('[data-screen="history"]'),
-      nav.querySelector('[data-screen="players"]'),
-      nav.querySelector('[data-screen="calc"]'),
-      nav.querySelector('[data-screen="home"]'),
-      nav.querySelector('#p23CreateNavButton')
-    ].filter(Boolean);
-    ordered.forEach(button => nav.appendChild(button));
-    nav.style.display = 'flex';
-    nav.style.alignItems = 'center';
-    nav.style.justifyContent = 'center';
-    nav.style.flexWrap = 'nowrap';
-  }
-
   function init() {
     addStyles(); buildView();
     addNavButton($('p23Bottom')); addNavButton($('p23TopNav'));
-    arrangeTopNavigation();
     // Al volver a INICIO, ANÁLISIS, HISTORIAL o ACCESO, ocultar esta vista antes del manejador original.
     document.addEventListener('click', (event) => {
       const button = event.target.closest('#p23Bottom button[data-screen], #p23TopNav button[data-screen]');
@@ -18062,7 +18041,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
     const refresh=$('p23PlayerLabRecoveryRefresh');
     if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='1';refresh.addEventListener('click',()=>{const host=$('p23PlayerLabRecoveryResults');if(host)delete host.dataset.loaded;loadPlayers(true);});}
     // If navigation is rebuilt later, restore the PLAYER LAB entry.
-    const observer=new MutationObserver(()=>{addNavButton($('p23Bottom'));addNavButton($('p23TopNav'));arrangeTopNavigation();});
+    const observer=new MutationObserver(()=>{addNavButton($('p23Bottom'));addNavButton($('p23TopNav'));});
     observer.observe(document.body,{childList:true,subtree:true});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
