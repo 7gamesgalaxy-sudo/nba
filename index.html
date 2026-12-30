@@ -8891,6 +8891,75 @@
             color: #ffffff;
         }
     </style>
+
+<style id="p23-carbon-analysis-refinement">
+/* Posesión 23 — análisis, tarjetas y controles de fecha en carbón/dorado */
+#p23AnalysisView .p23a-match,
+#p23AnalysisView .p23a-metric,
+#p23AnalysisView .p23a-prob,
+#p23AnalysisView .p23a-market,
+#p23AnalysisView .p23a-derived > div,
+#p23AnalysisView .p23a-score,
+#p23AnalysisView .p23a-section > .p23a-card {
+  background: linear-gradient(145deg,#17191c 0%,#101214 100%) !important;
+  border-color: rgba(194,157,91,.24) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.025) !important;
+}
+#p23AnalysisView .p23a-match { border-color: rgba(194,157,91,.32) !important; }
+#p23AnalysisView .p23a-metric { background:#151719 !important; }
+#p23AnalysisView .p23a-prob { background:#141618 !important; }
+#p23AnalysisView .p23a-market { background:#121416 !important; }
+#p23AnalysisView .p23a-back {
+  display:inline-flex !important; align-items:center; justify-content:center; gap:7px;
+  min-height:38px; padding:0 17px !important; margin:4px 0 10px;
+  border:1px solid #d7b777 !important; border-radius:999px !important;
+  background:linear-gradient(135deg,#d8b875,#a77b3c) !important;
+  color:#17130c !important; font-size:11px !important; font-weight:900 !important;
+  letter-spacing:.1em; box-shadow:0 5px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.28);
+}
+#p23AnalysisView .p23a-back:hover { filter:brightness(1.1); transform:translateY(-1px); }
+/* Inputs de fecha/calendario: oscuros y legibles */
+input[type="date"], input[type="datetime-local"], input[type="month"],
+#p23ContextDate, #nbaF1Date {
+  color-scheme:dark; background:#151719 !important; color:#f1eee7 !important;
+  border:1px solid rgba(194,157,91,.38) !important; border-radius:9px !important;
+  accent-color:#c9a45f;
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="month"]::-webkit-calendar-picker-indicator { filter:invert(.78) sepia(.35) saturate(.8); opacity:.95; cursor:pointer; }
+/* Modo claro: hueso/crema, sin azul */
+html[data-p23-theme="light"] #p23AnalysisView .p23a-match,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-metric,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-prob,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-market,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-derived > div,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-score,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-section > .p23a-card {
+  background:linear-gradient(145deg,#f5f1e8,#e9e3d7) !important;
+  border-color:rgba(151,115,54,.28) !important;
+  box-shadow:0 10px 24px rgba(64,49,25,.07) !important;
+}
+html[data-p23-theme="light"] #p23AnalysisView { color:#29251e !important; }
+html[data-p23-theme="light"] #p23AnalysisView .p23a-title,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-team b,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-prob b { color:#29251e !important; }
+html[data-p23-theme="light"] #p23AnalysisView .p23a-team small,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-prob small,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-market,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-sub { color:#625b4e !important; }
+html[data-p23-theme="light"] input[type="date"],
+html[data-p23-theme="light"] input[type="datetime-local"],
+html[data-p23-theme="light"] input[type="month"],
+html[data-p23-theme="light"] #p23ContextDate,
+html[data-p23-theme="light"] #nbaF1Date {
+  color-scheme:light; background:#f5f1e8 !important; color:#29251e !important;
+  border-color:rgba(151,115,54,.38) !important;
+}
+html[data-p23-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-p23-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html[data-p23-theme="light"] input[type="month"]::-webkit-calendar-picker-indicator { filter:sepia(.55) saturate(.8); }
+</style>
 </head>
     <body class="min-h-screen pb-12">
         
