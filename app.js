@@ -270,10 +270,32 @@ function buildShell() {
     hist.innerHTML = `<div class="p23h-heading"><div><h2>HISTORIAL</h2><p>Tus resultados recientes</p><i></i></div><label class="p23h-filter">▽ <select id="p23HistoryFilter"><option value="all">Todo</option><option value="win">WIN</option><option value="loss">LOSS</option></select></label></div><div class="p23h-stats"><article><span>▦</span><small>Esta semana</small><strong id="p23WeekStat">—</strong><div class="p23h-meter"><i id="p23WeekMeter"></i></div></article><article><span>◷</span><small>Ayer</small><strong id="p23YesterdayStat">—</strong><div class="p23h-meter dual"><i id="p23YesterdayMeter"></i></div></article><article><span>◎</span><small>Acierto</small><strong id="p23AccuracyStat">—</strong><div class="p23h-ring" id="p23AccuracyRing"></div></article></div><section id="p23ManualHistoryForm" class="p23-manual-history"><div class="p23-mh-head"><div><small>REGISTRO ADMINISTRATIVO</small><h3>Cargar partido al historial</h3><p>Registra la proyección y después el marcador final. Los valores quedan guardados como fueron capturados.</p></div><span>🏀</span></div><div class="p23-mh-teams"><label><span class="p23-mh-shield" id="p23MhHomeBadge">LOC</span><small>EQUIPO LOCAL</small><select id="p23MhHome"></select></label><label class="p23-mh-vs">VS</label><label><span class="p23-mh-shield" id="p23MhAwayBadge">VIS</span><small>EQUIPO VISITANTE</small><select id="p23MhAway"></select></label></div><label class="p23-mh-date">FECHA DEL PARTIDO<input id="p23MhDate" type="date"></label><div class="p23-mh-grid"><fieldset><legend>PROYECCIÓN P23</legend><label>Local<input id="p23MhProjHome" type="number" min="0" step="0.1" placeholder="Ej. 105.5"></label><label>Visitante<input id="p23MhProjAway" type="number" min="0" step="0.1" placeholder="Ej. 107.2"></label></fieldset><fieldset><legend>RESULTADO REAL</legend><label>Local<input id="p23MhRealHome" type="number" min="0" step="1" placeholder="Ej. 108"></label><label>Visitante<input id="p23MhRealAway" type="number" min="0" step="1" placeholder="Ej. 112"></label></fieldset></div><button type="button" id="p23MhSave">GUARDAR EN HISTORIAL</button><p id="p23MhStatus" role="status">Selecciona los equipos y captura los cuatro valores.</p></section><div id="p23HistoryCards" class="p23h-empty">El historial aparecerá cuando existan proyecciones guardadas y marcadores reales registrados. No mostraremos resultados de ejemplo.</div><button id="p23HistoryMore" class="p23h-more" hidden>Ver todo el historial⌄</button><button id="p23HistoryRefresh" class="p23h-refresh" type="button" aria-label="Actualizar historial" title="Actualizar">↻</button>`;
     calc.after(hist);
 
-    const manualHistoryForm = $('p23ManualHistoryForm');
-    const adminForms = $('nbaAdminForms');
-    if (manualHistoryForm && adminForms) { manualHistoryForm.classList.add('p23-admin-history-in-admin'); adminForms.append(manualHistoryForm); }
+ const manualHistoryForm = $('p23ManualHistoryForm');
+const adminForms = $('nbaAdminForms') || $('nbaAdminPanel');
+if (manualHistoryForm) {
+  manualHistoryForm.classList.add('p23-admin-history-in-admin');
+  if (adminForms) {
+    adminForms.append(manualHistoryForm);
+  } else {
+    manualHistoryForm.hidden = true;
+  }
+}
 
+const syncAdminVisibility = () => {
+  const isAdmin = Boolean(
+    window.P23IsAdmin === true ||
+    document.body.classList.contains('p23-is-admin') ||
+    document.documentElement.dataset.p23Admin === '1'
+  );
+  document.body.classList.toggle('p23-is-admin', isAdmin);
+  const form = $('p23ManualHistoryForm');
+  const panel = $('nbaAdminPanel');
+  if (form) form.hidden = !isAdmin;
+  if (panel && !isAdmin) panel.dataset.p23Locked = '1';
+};
+syncAdminVisibility();
+window.addEventListener('p23-auth-change', syncAdminVisibility);
+window.addEventListener('p23-vip-status', syncAdminVisibility);
     const playerLab = document.createElement('section');
     playerLab.id = 'p23PlayerLab';
     playerLab.hidden = true;
