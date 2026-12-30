@@ -844,3 +844,45 @@ function renderP23MatchupSummary(container, { awayName, homeName, awayPts, homeP
     })
     .catch(() => {});
 })();
+(function fixP23UserModalAndSync() {
+  const ADMIN_EMAIL = '7games.galaxy@gmail.com';
+
+  // Evita que un objeto de partido mutado contamine la siguiente apertura
+  const origOpen = window.openMatchModal || window.renderMatchAnalysis;
+  if (typeof origOpen === 'function' && !origOpen._p23Safe) {
+    const wrapped = function (match, ...rest) {
+      const cleanMatch = match ? structuredCloneSafe(match) : match;
+      return origOpen.call(this, cleanMatch, ...rest);
+    };
+    wrapped._p23Safe = true;
+    if (window.openMatchModal === origOpen) window.openMatchModal = wrapped;
+    if (window.renderMatchAnalysis === origOpen) window.renderMatchAnalysis = wrapped;
+  }
+
+  function structuredCloneSafe(obj) {
+    try { return structuredClone(obj); }
+    catch { return JSON.parse(JSON.stringify(obj)); }
+  }
+
+  // Sincroniza el badge superior de ACCESO con el estado real de sesión
+  window.addEventListener('p23-auth-change', (ev) => {
+    const user = ev.detail?.user || null;
+    const isAdmin = (user?.email || '').toLowerCase() === ADMIN_EMAIL;
+    const badge = document.querySelector('[data-p23-auth-badge], #nbaVipStatusBadge');
+    if (badge) {
+      badge.textContent = user ? (isAdmin ? 'Admin activo' : 'VIP activo') : 'No has iniciado sesión';
+    }
+  });
+
+  // Neutraliza acumulación accidental en tarjetas del modal al mutar el DOM
+  const obs = new MutationObserver(() => {
+    const modal = document.querySelector('.p23-modal, [id*="MatchModal"], [data-modal="match"]');
+    if (!modal || modal.dataset.p23Deduped === '1') return;
+    const cards = modal.querySelectorAll('[data-projection-card]');
+    if (cards.length > 2) {
+      [...cards].slice(2).forEach((el) => el.remove());
+    }
+    modal.dataset.p23Deduped = '1';
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
