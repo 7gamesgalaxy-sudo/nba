@@ -723,3 +723,124 @@ function renderP23MatchupSummary(container, { awayName, homeName, awayPts, homeP
     })
     .catch(() => {});
 })();
+(function bindP23VipAuthClean() {
+  const ADMIN_EMAIL = '7games.galaxy@gmail.com';
+  let clientPromise = null;
+
+  function setStatus(msg, isError = false) {
+    const anchor =
+      document.getElementById('nbaVipLogin')?.parentElement ||
+      document.getElementById('nbaVipEmail')?.parentElement;
+    if (!anchor) return;
+    let box = document.getElementById('p23AuthStatus');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'p23AuthStatus';
+      box.style.margin = '8px 0';
+      box.style.padding = '8px 10px';
+      box.style.borderRadius = '8px';
+      box.style.fontSize = '12px';
+      box.style.fontWeight = '600';
+      anchor.prepend(box);
+    }
+    box.textContent = msg;
+    box.style.background = isError ? 'rgba(220,38,38,0.14)' : 'rgba(16,185,129,0.14)';
+    box.style.color = isError ? '#fca5a5' : '#6ee7b7';
+    box.style.border = isError
+      ? '1px solid rgba(220,38,38,0.45)'
+      : '1px solid rgba(16,185,129,0.45)';
+  }
+
+  async function getClient() {
+    if (window.p23Supabase?.auth) return window.p23Supabase;
+    if (!clientPromise) {
+      clientPromise = (async () => {
+        const res = await fetch('/api/p23-config', { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se pudo cargar /api/p23-config');
+        const cfg = await res.json();
+        const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+        window.p23Supabase = sb;
+        return sb;
+      })();
+    }
+    return clientPromise;
+  }
+
+  function applyRole(user) {
+    const email = (user?.email || '').toLowerCase();
+    const isAdmin = email === ADMIN_EMAIL;
+    window.P23IsAdmin = isAdmin;
+    document.body.classList.toggle('p23-is-admin', isAdmin);
+    document.documentElement.dataset.p23Admin = isAdmin ? '1' : '0';
+
+    ['nbaAdminPanel', 'p23ManualHistoryForm'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.hidden = !isAdmin;
+        el.classList.toggle('hidden', !isAdmin);
+        el.style.display = isAdmin ? 'block' : 'none';
+      }
+    });
+
+    if (user) {
+      setStatus(
+        isAdmin
+          ? `ADMIN ACTIVO — ${user.email}`
+          : `Sesión iniciada — ${user.email}`
+      );
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('p23-auth-change', {
+        detail: { user: user || null, isAdmin, isVip: Boolean(user) }
+      })
+    );
+  }
+
+  const rawLogin = document.getElementById('nbaVipLogin');
+  if (rawLogin) {
+    const loginBtn = rawLogin.cloneNode(true);
+    rawLogin.replaceWith(loginBtn);
+    loginBtn.dataset.p23AuthBound = '3';
+    loginBtn.disabled = false;
+
+    loginBtn.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      const email = document.getElementById('nbaVipEmail')?.value?.trim() || '';
+      const password = document.getElementById('nbaVipPassword')?.value || '';
+      if (!email || !password) {
+        setStatus('Escribe correo y contraseña.', true);
+        return;
+      }
+
+      const prevText = loginBtn.textContent;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'ENTRANDO...';
+      setStatus('Validando en Supabase...');
+
+      try {
+        const sb = await getClient();
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          setStatus(error.message || 'No se pudo iniciar sesión.', true);
+          return;
+        }
+        applyRole(data?.user || null);
+      } catch (err) {
+        setStatus(err?.message || 'Error de conexión.', true);
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = prevText || 'INICIAR SESIÓN';
+      }
+    });
+  }
+
+  getClient()
+    .then((sb) => sb.auth.getSession())
+    .then(({ data }) => {
+      if (data?.session?.user) applyRole(data.session.user);
+    })
+    .catch(() => {});
+})();
