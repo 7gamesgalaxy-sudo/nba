@@ -17673,17 +17673,30 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
   }
 
   function addNavButton(nav) {
-    if (!nav || nav.querySelector('[data-screen="players"]')) return;
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.screen = 'players';
-    b.innerHTML = nav.id === 'p23Bottom' ? '<span>◉</span>PLAYERS' : 'PLAYER LAB';
-    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); showPlayers(); });
-    nav.appendChild(b);
+    if (!nav) return;
+    // El HTML restaurado ya puede traer el botón PLAYER LAB. En ese caso
+    // también hay que enlazarlo; antes se omitía y el clic dejaba la pantalla vacía.
+    let b = nav.querySelector('[data-screen="players"]');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.screen = 'players';
+      b.innerHTML = nav.id === 'p23Bottom' ? '<span>◉</span>PLAYERS' : 'PLAYER LAB';
+      nav.appendChild(b);
+    }
+    if (b.dataset.playerLabBound === '1') return;
+    b.dataset.playerLabBound = '1';
+    b.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showPlayers();
+    }, true);
   }
 
   function showPlayers() {
     ['p23Home','p23Calculator','p23History'].forEach(id => { const el=$(id); if(el) el.hidden=true; });
-    const view=$('p23PlayerLabRecovery'); if(view) view.classList.add('is-active');
+    const view=$('p23PlayerLabRecovery');
+    if(view){ view.hidden=false; view.classList.add('is-active'); view.style.display='block'; }
     document.querySelectorAll('#p23Bottom button,#p23TopNav button').forEach(b=>{
       const active=b.dataset.screen==='players'; b.classList.toggle('active',active); b.setAttribute('aria-current',active?'page':'false');
     });
