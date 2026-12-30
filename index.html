@@ -18073,6 +18073,10 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
   const playerName = p => p?.player?.name || p?.player_name || p?.name || 'Jugador NBA';
   const fmt = v => v == null || v === '' || !Number.isFinite(Number(v)) ? '—' : Number(v).toFixed(1);
   let loading = false;
+  let playerLabRows = [];
+  let playerLabAverages = new Map();
+  let activeGameLog = null;
+  let activeGameLogPlayer = '';
 
   function addStyles() {
     if ($('p23PlayerLabRecoveryStyles')) return;
@@ -18159,6 +18163,31 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-refresh{background:#eee5d4!important;color:#5d451c!important;border-color:#cbb98f!important}
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-team-fallback{background:#eee9df;color:#98712b;border-color:#cbb98f}
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-stat-leader{color:#98712b!important}
+      #p23PlayerLabRecovery .p23-props{max-width:1050px;margin:22px auto 0;padding:15px;border:1px solid var(--plr-border,#303033);border-radius:14px;background:var(--plr-card,#111315);color:var(--plr-text,#f2f0eb)}
+      #p23PlayerLabRecovery .p23-props h3{margin:0 0 5px;font-size:17px;letter-spacing:.02em}
+      #p23PlayerLabRecovery .p23-props .p23-props-sub{margin:0 0 14px;color:var(--plr-muted,#aaa);font-size:11px;line-height:1.5}
+      #p23PlayerLabRecovery .p23-props-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+      #p23PlayerLabRecovery .p23-props label{display:block;margin:0 0 5px;color:var(--plr-muted,#aaa);font-size:10px;font-weight:800;letter-spacing:.04em}
+      #p23PlayerLabRecovery .p23-props input,#p23PlayerLabRecovery .p23-props select{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid var(--plr-border,#444);border-radius:8px;background:var(--plr-card2,#181a1d);color:var(--plr-text,#fff);font:inherit;font-size:12px;outline:none}
+      #p23PlayerLabRecovery .p23-props input[type="range"]{padding:0;height:24px;accent-color:#d8b66d;cursor:pointer;background:transparent;border:0}
+      #p23PlayerLabRecovery .p23-line-control{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px;align-items:center}
+      #p23PlayerLabRecovery .p23-line-number{font-size:18px;font-weight:900;text-align:center;color:var(--plr-text,#fff);font-variant-numeric:tabular-nums}
+      #p23PlayerLabRecovery .p23-line-hints{display:flex;justify-content:space-between;color:var(--plr-muted,#aaa);font-size:9px;margin-top:2px}
+      #p23PlayerLabRecovery .p23-props .p23-compare{display:flex;align-items:center;gap:7px;margin:10px 0 0;color:var(--plr-muted,#aaa);font-size:11px;font-weight:600;letter-spacing:0}
+      #p23PlayerLabRecovery .p23-props .p23-compare input{width:auto;accent-color:#d8b66d}
+      #p23PlayerLabRecovery .p23-props button{border:1px solid #806b3e;border-radius:8px;background:#d8b66d;color:#17130b;padding:10px 14px;font-size:11px;font-weight:900;cursor:pointer}
+      #p23PlayerLabRecovery .p23-props .p23-props-actions{display:flex;align-items:end;gap:8px;margin-top:10px}
+      #p23PlayerLabRecovery .p23-props .p23-props-status{margin:12px 0 0;color:var(--plr-muted,#aaa);font-size:11px;line-height:1.5}
+      #p23PlayerLabRecovery .p23-props-result{margin-top:12px;overflow:auto}
+      #p23PlayerLabRecovery .p23-props-result table{min-width:520px;width:100%;border-collapse:collapse;font-size:11px}
+      #p23PlayerLabRecovery .p23-props-result th,#p23PlayerLabRecovery .p23-props-result td{padding:9px 7px;border-bottom:1px solid var(--plr-border,#333);text-align:left}
+      #p23PlayerLabRecovery .p23-props-result th{color:var(--plr-muted,#aaa);font-size:9px}
+      #p23PlayerLabRecovery .p23-selected-line{background:rgba(216,182,109,.09)}
+      #p23PlayerLabRecovery .p23-props-verdict{display:inline-block;padding:5px 8px;border-radius:6px;font-weight:900;white-space:nowrap}
+      #p23PlayerLabRecovery .p23-props-good{background:rgba(34,160,105,.15);color:#48d69a}
+      #p23PlayerLabRecovery .p23-props-mid{background:rgba(210,166,65,.15);color:#e2bd68}
+      #p23PlayerLabRecovery .p23-props-bad{background:rgba(210,75,75,.15);color:#f08b8b}
+      @media(max-width:680px){#p23PlayerLabRecovery .p23-props-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#p23PlayerLabRecovery .p23-props .p23-props-actions{align-items:stretch;flex-direction:column}#p23PlayerLabRecovery .p23-props button{width:100%}}
       @media(max-width:520px){#p23PlayerLabRecovery{padding-left:10px;padding-right:10px}.plr-toolbar{padding:10px!important}}
     `;
     document.head.appendChild(style);
@@ -18169,11 +18198,102 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
     const view = document.createElement('section');
     view.id = 'p23PlayerLabRecovery';
     view.setAttribute('aria-label', 'Player Lab NBA');
-    view.innerHTML = `<div class="plr-head"><div><div class="plr-kicker">PLAYER PERFORMANCE · DATA LAB</div><h2>PLAYER <span>LAB</span></h2><p class="plr-sub">Líderes NBA y promedios individuales de temporada.</p></div><div class="plr-mark">23</div></div><div class="plr-toolbar"><div><small>TOP 30 · LÍDERES POR PUNTOS</small><p class="plr-status" id="p23PlayerLabRecoveryStatus" role="status">Preparando consulta…</p></div><button class="plr-refresh" id="p23PlayerLabRecoveryRefresh" type="button" aria-label="Actualizar jugadores" title="Actualizar">↻</button></div><div id="p23PlayerLabRecoveryResults" class="plr-table-wrap"><p class="plr-message">Consultando estadísticas NBA…</p></div><p class="plr-foot">Fuente: BigBallsData. Las estadísticas son descriptivas y no garantizan resultados.</p>`;
+    view.innerHTML = `<div class="plr-head"><div><div class="plr-kicker">PLAYER PERFORMANCE · DATA LAB</div><h2>PLAYER <span>LAB</span></h2><p class="plr-sub">Líderes NBA y promedios individuales de temporada.</p></div><div class="plr-mark">23</div></div><div class="plr-toolbar"><div><small>TOP 30 · LÍDERES POR PUNTOS</small><p class="plr-status" id="p23PlayerLabRecoveryStatus" role="status">Preparando consulta…</p></div><button class="plr-refresh" id="p23PlayerLabRecoveryRefresh" type="button" aria-label="Actualizar jugadores" title="Actualizar">↻</button></div><div id="p23PlayerLabRecoveryResults" class="plr-table-wrap"><p class="plr-message">Consultando estadísticas NBA…</p></div><section class="p23-props" id="p23PropsLab" aria-label="Analizador de mercados individuales"><h3>ANALIZADOR DE MERCADOS · P23</h3><p class="p23-props-sub">Cargando jugadores…</p></section><p class="plr-foot">Fuente: BigBallsData. Las estadísticas son descriptivas y no garantizan resultados.</p>`;
     // Insertar directamente dentro de BODY. Las pantallas principales se crean
     // dinámicamente; insertar junto a una referencia aún no disponible podía
     // dejar PLAYER LAB fuera del árbol visible de la página.
     document.body.appendChild(view);
+  }
+
+  function renderPropsLab() {
+    const host = $('p23PropsLab');
+    if (!host || !playerLabRows.length) return;
+    const options = playerLabRows.map((p,i) => {
+      const id = playerId(p) || String(i);
+      return `<option value="${esc(id)}">${esc(playerName(p))}</option>`;
+    }).join('');
+    host.innerHTML = `<h3>ANALIZADOR DE MERCADOS · P23</h3>
+      <p class="p23-props-sub">Elige un jugador y prueba una línea normal o varias alternativas. La cuota es opcional: sin ella mostramos probabilidad, pero no declaramos valor esperado.</p>
+      <div class="p23-props-grid">
+        <div><label for="p23PropPlayer">JUGADOR</label><select id="p23PropPlayer">${options}</select></div>
+        <div><label for="p23PropMarket">MERCADO</label><select id="p23PropMarket"><option value="pts">Puntos</option><option value="ast">Asistencias</option><option value="passes">Pases realizados</option></select></div>
+        <div><label for="p23PropSide">SELECCIÓN</label><select id="p23PropSide"><option value="over">Over · Más</option><option value="under">Under · Menos</option></select></div>
+        <div style="grid-column:1/-1"><label for="p23PropLine">ELIGE TU LÍNEA · MUEVE EL CONTROL</label><div class="p23-line-control"><input id="p23PropLine" type="range" min="0" max="60" step="0.5" value="24.5" aria-label="Línea del mercado"><output class="p23-line-number" id="p23PropLineValue" for="p23PropLine">24.5</output></div><div class="p23-line-hints"><span id="p23PropMinHint">0.0</span><span>Pasos de 0.5</span><span id="p23PropMaxHint">60.0</span></div></div>
+        <div><label for="p23PropOdds">CUOTA DECIMAL (OPCIONAL)</label><input id="p23PropOdds" inputmode="decimal" placeholder="Ej. 1.90"></div>
+      </div>
+      <label class="p23-compare"><input id="p23PropCompare" type="checkbox" checked> Comparar también líneas alternativas cercanas</label><div class="p23-props-actions"><button id="p23RunProps" type="button">ANALIZAR MI LÍNEA</button><span class="p23-props-sub" style="margin:0">Tú eliges la línea; P23 calcula la probabilidad y el veredicto.</span></div>
+      <p class="p23-props-status" id="p23PropsStatus" role="status">Selecciona un jugador y captura la línea que quieras evaluar.</p>
+      <div class="p23-props-result" id="p23PropsResult"></div>`;
+  }
+
+  function extractLogRows(payload) {
+    const candidates = [payload?.data?.games, payload?.data?.gameLog, payload?.data?.gamelog, payload?.games, payload?.gameLog, payload?.gamelog, payload?.data, payload];
+    return candidates.find(Array.isArray) || [];
+  }
+  function metricValue(row, market) {
+    const keys = market === 'pts' ? ['pts','points','player_points'] : market === 'ast' ? ['ast','assists','assistance'] : ['passes_made','passesMade','passes','pass_made','passMade','pass'];
+    for (const key of keys) {
+      const value = row?.[key] ?? row?.statistics?.[key] ?? row?.stats?.[key];
+      if (value !== undefined && value !== null && value !== '' && Number.isFinite(Number(value))) return Number(value);
+    }
+    return null;
+  }
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1; x = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * x);
+    const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x);
+    return sign*y;
+  }
+  function normalCdf(x, mean, sd) { return 0.5 * (1 + erf((x-mean)/(sd*Math.sqrt(2)))); }
+  function makePropResult(values, seasonAverage, line, side, odds) {
+    if (values.length < 5) throw new Error('No hay suficientes partidos recientes para estimar este mercado con confianza (mínimo 5).');
+    const recent = values.slice(-10);
+    const recentMean = recent.reduce((a,b)=>a+b,0)/recent.length;
+    const mean = Number.isFinite(seasonAverage) ? seasonAverage*0.65 + recentMean*0.35 : recentMean;
+    const variance = recent.reduce((a,b)=>a+Math.pow(b-recentMean,2),0)/Math.max(1,recent.length-1);
+    const sd = Math.max(1,Math.sqrt(variance));
+    // Half-point lines avoid pushes; integer lines use a half-point continuity correction.
+    const threshold = line + (Number.isInteger(line) ? 0.5 : 0);
+    const over = Math.max(0,Math.min(1,1-normalCdf(threshold,mean,sd)));
+    const probability = side === 'over' ? over : 1-over;
+    const ev = Number.isFinite(odds) && odds > 1 ? probability*odds-1 : null;
+    let verdict = 'SIN CUOTA · SOLO PROBABILIDAD', cls = 'p23-props-mid';
+    if (ev !== null) {
+      if (ev >= 0.10) { verdict='MUY RECOMENDABLE'; cls='p23-props-good'; }
+      else if (ev >= 0.05) { verdict='RECOMENDABLE'; cls='p23-props-good'; }
+      else if (ev >= 0) { verdict='POCO RECOMENDABLE'; cls='p23-props-mid'; }
+      else { verdict='NO RECOMENDABLE'; cls='p23-props-bad'; }
+    }
+    return {mean,sd,probability,ev,verdict,cls,n:recent.length};
+  }
+  async function runPropsAnalysis() {
+    const status=$('p23PropsStatus'), result=$('p23PropsResult'), player=$('p23PropPlayer'), market=$('p23PropMarket');
+    if(!status||!result||!player||!market)return;
+    const id=player.value, kind=market.value, side=$('p23PropSide').value;
+    const selectedLine=Number($('p23PropLine').value);
+    const compare=$('p23PropCompare')?.checked;
+    const lines=compare?[-2,-1,0,1,2].map(offset=>Math.max(0,selectedLine+offset)).filter((v,i,a)=>a.indexOf(v)===i):[selectedLine];
+    const oddsText=$('p23PropOdds').value.trim(); const odds=oddsText?Number(oddsText):NaN;
+    if(!Number.isFinite(selectedLine)||selectedLine<0){status.textContent='Selecciona una línea válida con el control.';return;}
+    if(oddsText&&(!Number.isFinite(odds)||odds<=1)){status.textContent='La cuota decimal debe ser mayor que 1.00.';return;}
+    status.textContent='Consultando el historial reciente del jugador…'; result.innerHTML='';
+    try {
+      if(activeGameLogPlayer!==id || !activeGameLog){
+        const payload=await window.P23Api.getNbaPlayerGameLog(id,null);
+        activeGameLog=extractLogRows(payload); activeGameLogPlayer=id;
+      }
+      const logs=activeGameLog.map(row=>({row,value:metricValue(row,kind)})).filter(x=>x.value!==null);
+      if(kind==='passes'&&!logs.length) throw new Error('La fuente conectada no está entregando una estadística identificable de pases realizados para este jugador. No mostraremos una proyección inventada.');
+      if(logs.length<5) throw new Error('La fuente devolvió menos de 5 registros válidos para este mercado. No hay base suficiente para calcular una probabilidad responsable.');
+      const avg=playerLabAverages.get(id)||{};
+      const avgKeys=kind==='pts'?['pts','points']:kind==='ast'?['ast','assists']:['passes_made','passesMade','passes','pass_made'];
+      let season=NaN; for(const k of avgKeys){const v=avg[k];if(v!==undefined&&Number.isFinite(Number(v))){season=Number(v);break;}}
+      const values=logs.map(x=>x.value);
+      const rows=lines.map(line=>({line,...makePropResult(values,season,line,side,odds)}));
+      const sideLabel=side==='over'?'OVER':'UNDER';
+      result.innerHTML=`<table><thead><tr><th>LÍNEA ${sideLabel}</th><th>PROYECCIÓN</th><th>PROBABILIDAD</th><th>EV</th><th>VEREDICTO</th></tr></thead><tbody>${rows.map(r=>`<tr class="${Math.abs(r.line-selectedLine)<0.001?'p23-selected-line':''}"><td><b>${r.line.toFixed(1)}${Math.abs(r.line-selectedLine)<0.001?' · TU LÍNEA':''}</b></td><td>${r.mean.toFixed(1)}</td><td><b>${(r.probability*100).toFixed(1)}%</b></td><td>${r.ev===null?'—':(r.ev>=0?'+':'')+(r.ev*100).toFixed(1)+'%'}</td><td><span class="p23-props-verdict ${r.cls}">${r.verdict}</span></td></tr>`).join('')}</tbody></table>`;
+      status.textContent=`Tu línea: ${selectedLine.toFixed(1)}. Análisis basado en ${Math.min(10,values.length)} partidos recientes. Modelo estadístico orientativo; no incorpora automáticamente lesiones, minutos futuros ni cambios de rol.`;
+    } catch(err) { status.textContent=err?.message||'No se pudo completar el análisis.'; result.innerHTML=''; }
   }
 
   function addNavButton(nav) {
@@ -18225,6 +18345,7 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       const averages=new Map(); let cursor=0,done=0;
       async function worker(){ while(cursor<players.length){ const p=players[cursor++],id=playerId(p); if(!id){done++;continue;} try{const a=await window.P23Api.getNbaPlayerSeasonAverages(id,controller.signal);const list=Array.isArray(a?.data)?a.data:Array.isArray(a?.averages)?a.averages:a?.data?[a.data]:a?[a]:[];const year=new Date().getFullYear();const avg=list.find(x=>Number(x.season)===year)||list.slice().sort((x,y)=>Number(y.season||0)-Number(x.season||0))[0];if(avg)averages.set(id,avg);}catch(err){console.warn('[PLAYER LAB] Promedio individual:',playerName(p),err);}done++;status.textContent=`Cargando promedios individuales… ${done}/${players.length}`; }}
       await Promise.all(Array.from({length:Math.min(5,players.length)},worker));
+      playerLabRows=players.slice(); playerLabAverages=averages; renderPropsLab();
       const teamSlugs={ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',GS:'gs',GSW:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',NO:'no',NOP:'no',NY:'ny',NYK:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SA:'sa',SAS:'sa',TOR:'tor',UTAH:'utah',UTA:'utah',WSH:'wsh',WAS:'wsh'};
       const teamCode=p=>String(p.team?.abbreviation||p.team_abbreviation||p.team?.name||'').trim().toUpperCase();
       const metric=(p,a,key)=>Number(a[key]??(key==='pts'?p.value:NaN));
@@ -18252,6 +18373,25 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       const view = $('p23PlayerLabRecovery');
       if (view) view.classList.remove('is-active');
     }, true);
+    const propsHost=$('p23PropsLab');
+    if(propsHost&&!propsHost.dataset.bound){
+      propsHost.dataset.bound='1';
+      propsHost.addEventListener('click',event=>{if(event.target.closest('#p23RunProps'))runPropsAnalysis();});
+      propsHost.addEventListener('input',event=>{
+        if(event.target.id==='p23PropLine'){const output=$('p23PropLineValue');if(output)output.textContent=Number(event.target.value).toFixed(1);}
+      });
+      propsHost.addEventListener('change',event=>{
+        if(event.target.id==='p23PropPlayer'){activeGameLog=null;activeGameLogPlayer='';}
+        if(event.target.id==='p23PropMarket'){
+          const range=$('p23PropLine'),value=$('p23PropLineValue'),minHint=$('p23PropMinHint'),maxHint=$('p23PropMaxHint');
+          const limits=event.target.value==='pts'?{min:0,max:60,initial:24.5}:event.target.value==='ast'?{min:0,max:25,initial:5.5}:{min:0,max:120,initial:35.5};
+          if(range){range.min=limits.min;range.max=limits.max;range.value=limits.initial;}
+          if(value)value.textContent=limits.initial.toFixed(1);
+          if(minHint)minHint.textContent=limits.min.toFixed(1);
+          if(maxHint)maxHint.textContent=limits.max.toFixed(1);
+        }
+      });
+    }
     const refresh=$('p23PlayerLabRecoveryRefresh');
     if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='1';refresh.addEventListener('click',()=>{const host=$('p23PlayerLabRecoveryResults');if(host)delete host.dataset.loaded;loadPlayers(true);});}
     // If navigation is rebuilt later, restore the PLAYER LAB entry.
