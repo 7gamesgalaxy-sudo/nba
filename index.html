@@ -17666,10 +17666,10 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
     view.id = 'p23PlayerLabRecovery';
     view.setAttribute('aria-label', 'Player Lab NBA');
     view.innerHTML = `<div class="plr-head"><div><div class="plr-kicker">PLAYER PERFORMANCE · DATA LAB</div><h2>PLAYER <span>LAB</span></h2><p class="plr-sub">Líderes NBA y promedios individuales de temporada.</p></div><div class="plr-mark">23</div></div><div class="plr-toolbar"><div><small>TOP 30 · LÍDERES POR PUNTOS</small><p class="plr-status" id="p23PlayerLabRecoveryStatus" role="status">Preparando consulta…</p></div><button class="plr-refresh" id="p23PlayerLabRecoveryRefresh" type="button" aria-label="Actualizar jugadores" title="Actualizar">↻</button></div><div id="p23PlayerLabRecoveryResults" class="plr-table-wrap"><p class="plr-message">Consultando estadísticas NBA…</p></div><p class="plr-foot">Fuente: BigBallsData. Las estadísticas son descriptivas y no garantizan resultados.</p>`;
-    const history = $('p23History');
-    const calc = $('p23Calculator');
-    const home = $('p23Home');
-    (history || calc || home || document.querySelector('main') || document.body).after(view);
+    // Insertar directamente dentro de BODY. Las pantallas principales se crean
+    // dinámicamente; insertar junto a una referencia aún no disponible podía
+    // dejar PLAYER LAB fuera del árbol visible de la página.
+    document.body.appendChild(view);
   }
 
   function addNavButton(nav) {
