@@ -17565,5 +17565,177 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
             }
         </style>
 
-        </body>
+        
+<script>
+/* API adapter integrado dentro de index.html */
+/* Posesión 23 — API adapter. ESPN + PLAYER LAB (proxy server-side). */
+(function (global) {
+  'use strict';
+  async function requestJson(url, signal, label) {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' },
+      signal
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = payload && payload.error ? payload.error : ('HTTP ' + response.status);
+      throw new Error(label + ': ' + detail);
+    }
+    return payload;
+  }
+  const P23Api = Object.freeze({
+    async getEspnNbaScoreboard(date, signal) {
+      return requestJson('/api/espn-nba?date=' + encodeURIComponent(date), signal, 'Servicio de cartelera');
+    },
+    async getNbaPlayerLeaders(stat = 'pts', limit = 30, signal) {
+      const allowed = ['pts', 'reb', 'ast'];
+      const category = allowed.includes(String(stat)) ? String(stat) : 'pts';
+      const count = Math.max(1, Math.min(50, Number(limit) || 30));
+      return requestJson('/api/player-lab?action=leaders&stat=' + category + '&limit=' + count, signal, 'Líderes NBA');
+    },
+    async searchNbaPlayers(name, signal) {
+      const cleanName = String(name || '').trim();
+      if (cleanName.length < 2) throw new Error('Escribe al menos 2 letras del jugador.');
+      return requestJson('/api/player-lab?action=search&name=' + encodeURIComponent(cleanName), signal, 'Búsqueda de jugadores');
+    },
+    async getNbaPlayerSeasonAverages(playerId, signal) {
+      const id = String(playerId || '').trim();
+      if (!id) throw new Error('Falta el identificador del jugador.');
+      return requestJson('/api/player-lab?action=averages&playerId=' + encodeURIComponent(id), signal, 'Promedios del jugador');
+    },    async getNbaPlayerGameLog(playerId, season, signal) {
+      const id = String(playerId || '').trim();
+      if (!id) throw new Error('Falta el identificador del jugador.');
+      const params = new URLSearchParams({ action: 'gamelog' });
+      params.set('playerId', id);
+      if (season != null && season !== '') params.set('season', String(season));
+      return requestJson('/api/player-lab?' + params.toString(), signal, 'Game log del jugador');
+    }
+  });
+  global.P23Api = P23Api;
+})(window);
+
+</script>
+<script>
+/* PLAYER LAB integrado dentro de index.html */
+/* PLAYER LAB independiente — integración segura sobre el HTML restaurado. */
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const getRows = p => p?.data?.leaders || p?.leaders || p?.data?.players || p?.players || (Array.isArray(p?.data) ? p.data : Array.isArray(p) ? p : []);
+  const playerId = p => String(p?.player?.id ?? p?.player_id ?? p?.id ?? '');
+  const playerName = p => p?.player?.name || p?.player_name || p?.name || 'Jugador NBA';
+  const fmt = v => v == null || v === '' || !Number.isFinite(Number(v)) ? '—' : Number(v).toFixed(1);
+  let loading = false;
+
+  function addStyles() {
+    if ($('p23PlayerLabRecoveryStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'p23PlayerLabRecoveryStyles';
+    style.textContent = `
+      #p23PlayerLabRecovery{display:none;min-height:55vh;padding:18px 14px 110px;color:var(--p23-text,#f3f5f8);background:var(--p23-bg,#07080a);box-sizing:border-box}
+      #p23PlayerLabRecovery.is-active{display:block}
+      #p23PlayerLabRecovery .plr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 18px;max-width:1050px}
+      #p23PlayerLabRecovery .plr-kicker{font-size:9px;letter-spacing:.16em;color:var(--p23-muted,#a6b0be);font-weight:800}
+      #p23PlayerLabRecovery h2{font-size:clamp(22px,4vw,30px);margin:5px 0;color:var(--p23-text,#f3f5f8);letter-spacing:.04em}
+      #p23PlayerLabRecovery h2 span{color:var(--p23-gold,#e6b84c)}
+      #p23PlayerLabRecovery .plr-sub{font-size:12px;color:var(--p23-muted,#a6b0be);margin:0}
+      #p23PlayerLabRecovery .plr-mark{font-size:25px;font-weight:900;color:var(--p23-gold,#e6b84c);opacity:.8}
+      #p23PlayerLabRecovery .plr-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1050px;margin:0 auto 12px;padding:12px;border:1px solid var(--p23-border,rgba(255,255,255,.11));border-radius:12px;background:var(--p23-surface,#0d1015)}
+      #p23PlayerLabRecovery .plr-toolbar small{font-size:9px;letter-spacing:.12em;color:var(--p23-muted,#a6b0be);font-weight:800}
+      #p23PlayerLabRecovery .plr-status{font-size:11px;color:var(--p23-muted,#a6b0be);margin:5px 0 0}
+      #p23PlayerLabRecovery .plr-refresh{border:1px solid var(--p23-border,rgba(255,255,255,.15));background:var(--p23-surface-2,#121722);color:var(--p23-text,#fff);border-radius:9px;width:36px;height:36px;font-size:20px;cursor:pointer}
+      #p23PlayerLabRecovery .plr-table-wrap{max-width:1050px;margin:auto;overflow:auto;border:1px solid var(--p23-border,rgba(255,255,255,.11));border-radius:12px;background:var(--p23-surface,#0d1015)}
+      #p23PlayerLabRecovery table{width:100%;min-width:570px;border-collapse:collapse;font-size:12px}
+      #p23PlayerLabRecovery th{padding:12px 10px;text-align:left;font-size:9px;letter-spacing:.08em;color:var(--p23-muted,#a6b0be);background:var(--p23-surface-2,#121722)}
+      #p23PlayerLabRecovery td{padding:11px 10px;border-top:1px solid var(--p23-border,rgba(255,255,255,.08));white-space:nowrap}
+      #p23PlayerLabRecovery td:nth-child(2){font-weight:750}
+      #p23PlayerLabRecovery .plr-rank{color:var(--p23-gold,#e6b84c)}
+      #p23PlayerLabRecovery .plr-foot,#p23PlayerLabRecovery .plr-message{max-width:1050px;margin:12px auto;color:var(--p23-muted,#a6b0be);font-size:11px;line-height:1.5}
+      #p23Bottom button[data-screen="players"],#p23TopNav button[data-screen="players"]{white-space:nowrap}
+      #p23Bottom button[data-screen="players"].active,#p23TopNav button[data-screen="players"].active{color:var(--p23-gold,#e6b84c)}
+      @media(max-width:520px){#p23PlayerLabRecovery{padding-left:10px;padding-right:10px}.plr-toolbar{padding:10px!important}}
+    `;
+    document.head.appendChild(style);
+  }
+
+  function buildView() {
+    if ($('p23PlayerLabRecovery')) return;
+    const view = document.createElement('section');
+    view.id = 'p23PlayerLabRecovery';
+    view.setAttribute('aria-label', 'Player Lab NBA');
+    view.innerHTML = `<div class="plr-head"><div><div class="plr-kicker">PLAYER PERFORMANCE · DATA LAB</div><h2>PLAYER <span>LAB</span></h2><p class="plr-sub">Líderes NBA y promedios individuales de temporada.</p></div><div class="plr-mark">23</div></div><div class="plr-toolbar"><div><small>TOP 30 · LÍDERES POR PUNTOS</small><p class="plr-status" id="p23PlayerLabRecoveryStatus" role="status">Preparando consulta…</p></div><button class="plr-refresh" id="p23PlayerLabRecoveryRefresh" type="button" aria-label="Actualizar jugadores" title="Actualizar">↻</button></div><div id="p23PlayerLabRecoveryResults" class="plr-table-wrap"><p class="plr-message">Consultando estadísticas NBA…</p></div><p class="plr-foot">Fuente: BigBallsData. Las estadísticas son descriptivas y no garantizan resultados.</p>`;
+    const history = $('p23History');
+    const calc = $('p23Calculator');
+    const home = $('p23Home');
+    (history || calc || home || document.querySelector('main') || document.body).after(view);
+  }
+
+  function addNavButton(nav) {
+    if (!nav || nav.querySelector('[data-screen="players"]')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.screen = 'players';
+    b.innerHTML = nav.id === 'p23Bottom' ? '<span>◉</span>PLAYERS' : 'PLAYER LAB';
+    b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); showPlayers(); });
+    nav.appendChild(b);
+  }
+
+  function showPlayers() {
+    ['p23Home','p23Calculator','p23History'].forEach(id => { const el=$(id); if(el) el.hidden=true; });
+    const view=$('p23PlayerLabRecovery'); if(view) view.classList.add('is-active');
+    document.querySelectorAll('#p23Bottom button,#p23TopNav button').forEach(b=>{
+      const active=b.dataset.screen==='players'; b.classList.toggle('active',active); b.setAttribute('aria-current',active?'page':'false');
+    });
+    window.scrollTo({top:0,behavior:'smooth'});
+    loadPlayers(false);
+  }
+
+  async function loadPlayers(force) {
+    const host=$('p23PlayerLabRecoveryResults'), status=$('p23PlayerLabRecoveryStatus'), refresh=$('p23PlayerLabRecoveryRefresh');
+    if (!host || loading || (!force && host.dataset.loaded==='1')) return;
+    if (!window.P23Api?.getNbaPlayerLeaders || !window.P23Api?.getNbaPlayerSeasonAverages) {
+      status.textContent='No se pudo iniciar la conexión de PLAYER LAB.';
+      host.innerHTML='<p class="plr-message">No está disponible el adaptador de la API.</p>'; return;
+    }
+    loading=true; refresh.disabled=true; status.textContent='Consultando los 30 líderes y sus promedios…';
+    host.innerHTML='<p class="plr-message">Consultando estadísticas de los jugadores…</p>';
+    const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),55000);
+    try {
+      const payload=await window.P23Api.getNbaPlayerLeaders('pts',30,controller.signal);
+      const players=getRows(payload).slice(0,30);
+      if(!players.length) throw new Error('BigBallsData no devolvió la clasificación de jugadores.');
+      const averages=new Map(); let cursor=0,done=0;
+      async function worker(){ while(cursor<players.length){ const p=players[cursor++],id=playerId(p); if(!id){done++;continue;} try{const a=await window.P23Api.getNbaPlayerSeasonAverages(id,controller.signal);const list=Array.isArray(a?.data)?a.data:Array.isArray(a?.averages)?a.averages:a?.data?[a.data]:a?[a]:[];const year=new Date().getFullYear();const avg=list.find(x=>Number(x.season)===year)||list.slice().sort((x,y)=>Number(y.season||0)-Number(x.season||0))[0];if(avg)averages.set(id,avg);}catch(err){console.warn('[PLAYER LAB] Promedio individual:',playerName(p),err);}done++;status.textContent=`Cargando promedios individuales… ${done}/${players.length}`; }}
+      await Promise.all(Array.from({length:Math.min(5,players.length)},worker));
+      host.innerHTML=`<table><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>${players.map((p,i)=>{const id=playerId(p),a=averages.get(id)||{};const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';return `<tr><td><b class="plr-rank">${esc(p.rank||i+1)}</b></td><td>${esc(playerName(p))}</td><td>${esc(team)}</td><td><b>${fmt(a.pts??p.value)}</b></td><td>${fmt(a.reb)}</td><td>${fmt(a.ast)}</td><td>${esc(a.games_played??a.gp??p.games_played??p.gp??'—')}</td></tr>`;}).join('')}</tbody></table>`;
+      status.textContent=`TOP ${players.length} · ${averages.size} jugadores con promedios individuales.`;
+      host.dataset.loaded='1';
+    } catch(err) {
+      const msg=err?.name==='AbortError'?'La consulta tardó demasiado. Intenta actualizar.':(err?.message||'No se pudo cargar PLAYER LAB.');
+      status.textContent=msg; host.innerHTML=`<p class="plr-message">${esc(msg)}<br>Comprueba BIGBALLSDATA_API_KEY en las variables de Vercel y vuelve a intentar.</p>`;
+    } finally { clearTimeout(timer); loading=false; refresh.disabled=false; }
+  }
+
+  function init() {
+    addStyles(); buildView();
+    addNavButton($('p23Bottom')); addNavButton($('p23TopNav'));
+    // Al volver a INICIO, ANÁLISIS, HISTORIAL o ACCESO, ocultar esta vista antes del manejador original.
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('#p23Bottom button[data-screen], #p23TopNav button[data-screen]');
+      if (!button || button.dataset.screen === 'players') return;
+      const view = $('p23PlayerLabRecovery');
+      if (view) view.classList.remove('is-active');
+    }, true);
+    const refresh=$('p23PlayerLabRecoveryRefresh');
+    if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='1';refresh.addEventListener('click',()=>{const host=$('p23PlayerLabRecoveryResults');if(host)delete host.dataset.loaded;loadPlayers(true);});}
+    // If navigation is rebuilt later, restore the PLAYER LAB entry.
+    const observer=new MutationObserver(()=>{addNavButton($('p23Bottom'));addNavButton($('p23TopNav'));});
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
+</script>
+</body>
 </html>
