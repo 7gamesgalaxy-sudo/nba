@@ -8960,6 +8960,168 @@ html[data-p23-theme="light"] input[type="date"]::-webkit-calendar-picker-indicat
 html[data-p23-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
 html[data-p23-theme="light"] input[type="month"]::-webkit-calendar-picker-indicator { filter:sepia(.55) saturate(.8); }
 </style>
+
+<style id="p23-global-carbon-contrast-fix">
+/* Ajuste global de contraste P23: solo presentación, sin tocar lógica ni datos. */
+html[data-p23-theme="dark"] body,
+html[data-p23-theme="dark"] #p23Home,
+html[data-p23-theme="dark"] #p23Calculator,
+html[data-p23-theme="dark"] #p23AnalysisView,
+html[data-p23-theme="dark"] #p23History,
+html[data-p23-theme="dark"] #p23LoginView,
+html[data-p23-theme="dark"] #p23PlayerLab,
+html[data-p23-theme="dark"] main {
+  background-color:#090a0b !important;
+  color:#f2f0eb !important;
+}
+html[data-p23-theme="dark"] body { background-image:radial-gradient(ellipse at 70% 0%,rgba(190,151,76,.09),transparent 34rem),linear-gradient(180deg,#090a0b,#0b0c0e 55%,#08090a) !important; }
+html[data-p23-theme="dark"] #p23Home .p23-game,
+html[data-p23-theme="dark"] #p23Home .p23-game-card,
+html[data-p23-theme="dark"] #p23Home [class*="card"],
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-shell,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-matchup,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-score,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-metric,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-derived > div,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-prob,
+html[data-p23-theme="dark"] #p23AnalysisView .p23a-calc,
+html[data-p23-theme="dark"] #p23History .p23h-card,
+html[data-p23-theme="dark"] #p23PlayerLab .pl-card,
+html[data-p23-theme="dark"] #p23PlayerLab .player-card {
+  background:#141516 !important;
+  background-image:none !important;
+  border-color:rgba(210,180,112,.25) !important;
+  color:#f2f0eb !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.34) !important;
+}
+html[data-p23-theme="dark"] #p23Home .p23-game-time,
+html[data-p23-theme="dark"] #p23Home .p23-matchline,
+html[data-p23-theme="dark"] #p23Home .p23-records,
+html[data-p23-theme="dark"] #p23Home .p23-game-value,
+html[data-p23-theme="dark"] #p23Home .p23-projection-state,
+html[data-p23-theme="dark"] #p23AnalysisView,
+html[data-p23-theme="dark"] #p23History,
+html[data-p23-theme="dark"] #p23PlayerLab {
+  color:#eeeae1 !important;
+}
+html[data-p23-theme="dark"] #p23Home .p23-game-time small,
+html[data-p23-theme="dark"] #p23Home .p23-records,
+html[data-p23-theme="dark"] #p23Home .p23-game-value,
+html[data-p23-theme="dark"] #p23AnalysisView small,
+html[data-p23-theme="dark"] #p23History small,
+html[data-p23-theme="dark"] #p23PlayerLab small { color:#c2bba9 !important; }
+html[data-p23-theme="dark"] #p23Home .p23-game-time,
+html[data-p23-theme="dark"] #p23Home .p23-matchline .at,
+html[data-p23-theme="dark"] #p23AnalysisView h1,
+html[data-p23-theme="dark"] #p23AnalysisView h2,
+html[data-p23-theme="dark"] #p23History h1,
+html[data-p23-theme="dark"] #p23PlayerLab h1,
+html[data-p23-theme="dark"] #p23PlayerLab h2 { color:#d8b66d !important; }
+html[data-p23-theme="dark"] #p23Home .p23-analyze,
+html[data-p23-theme="dark"] #p23AnalysisView button,
+html[data-p23-theme="dark"] #p23History button,
+html[data-p23-theme="dark"] #p23PlayerLab button,
+html[data-p23-theme="dark"] .p23-back,
+html[data-p23-theme="dark"] #p23BackButton {
+  background:linear-gradient(135deg,#b78a43,#e1c078) !important;
+  color:#17130b !important;
+  border:1px solid #e1c078 !important;
+  opacity:1 !important;
+  text-shadow:none !important;
+}
+html[data-p23-theme="dark"] #p23TopNav,
+html[data-p23-theme="dark"] #p23BottomNav,
+html[data-p23-theme="dark"] nav {
+  background:rgba(12,13,14,.97) !important;
+  border-color:rgba(210,180,112,.2) !important;
+  color:#eeeae1 !important;
+}
+html[data-p23-theme="dark"] #p23TopNav button,
+html[data-p23-theme="dark"] #p23BottomNav button,
+html[data-p23-theme="dark"] nav button { color:#e8e1d2 !important; opacity:1 !important; }
+html[data-p23-theme="dark"] #p23Home input,
+html[data-p23-theme="dark"] #p23Home select,
+html[data-p23-theme="dark"] #p23Calculator input,
+html[data-p23-theme="dark"] #p23Calculator select,
+html[data-p23-theme="dark"] #p23AnalysisView input,
+html[data-p23-theme="dark"] #p23AnalysisView select,
+html[data-p23-theme="dark"] #p23History input,
+html[data-p23-theme="dark"] #p23History select,
+html[data-p23-theme="dark"] #p23PlayerLab input,
+html[data-p23-theme="dark"] #p23PlayerLab select {
+  background:#191a1b !important; color:#f2f0eb !important;
+  border:1px solid rgba(210,180,112,.32) !important;
+}
+html[data-p23-theme="dark"] #p23Home button:disabled,
+html[data-p23-theme="dark"] #p23AnalysisView button:disabled { opacity:.72 !important; color:#d7d0c1 !important; }
+
+/* Modo claro: hueso/crema, blanco cálido y dorado legible. */
+html[data-p23-theme="light"] body,
+html[data-p23-theme="light"] #p23Home,
+html[data-p23-theme="light"] #p23Calculator,
+html[data-p23-theme="light"] #p23AnalysisView,
+html[data-p23-theme="light"] #p23History,
+html[data-p23-theme="light"] #p23LoginView,
+html[data-p23-theme="light"] #p23PlayerLab,
+html[data-p23-theme="light"] main {
+  background-color:#f1eee6 !important; color:#292720 !important;
+}
+html[data-p23-theme="light"] #p23Home .p23-game,
+html[data-p23-theme="light"] #p23Home .p23-game-card,
+html[data-p23-theme="light"] #p23Home [class*="card"],
+html[data-p23-theme="light"] #p23AnalysisView .p23a-shell,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-matchup,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-score,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-metric,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-derived > div,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-prob,
+html[data-p23-theme="light"] #p23AnalysisView .p23a-calc,
+html[data-p23-theme="light"] #p23History .p23h-card,
+html[data-p23-theme="light"] #p23PlayerLab .pl-card,
+html[data-p23-theme="light"] #p23PlayerLab .player-card {
+  background:#fffdf8 !important; background-image:none !important;
+  border-color:#d8c99f !important; color:#292720 !important;
+  box-shadow:0 6px 18px rgba(70,55,25,.08) !important;
+}
+html[data-p23-theme="light"] #p23Home .p23-game-time,
+html[data-p23-theme="light"] #p23Home .p23-matchline,
+html[data-p23-theme="light"] #p23Home .p23-records,
+html[data-p23-theme="light"] #p23Home .p23-game-value,
+html[data-p23-theme="light"] #p23AnalysisView,
+html[data-p23-theme="light"] #p23History,
+html[data-p23-theme="light"] #p23PlayerLab { color:#292720 !important; }
+html[data-p23-theme="light"] #p23Home .p23-game-time small,
+html[data-p23-theme="light"] #p23Home .p23-records,
+html[data-p23-theme="light"] #p23Home .p23-game-value,
+html[data-p23-theme="light"] #p23AnalysisView small,
+html[data-p23-theme="light"] #p23History small,
+html[data-p23-theme="light"] #p23PlayerLab small { color:#625b4e !important; }
+html[data-p23-theme="light"] #p23Home .p23-analyze,
+html[data-p23-theme="light"] #p23AnalysisView button,
+html[data-p23-theme="light"] #p23History button,
+html[data-p23-theme="light"] #p23PlayerLab button,
+html[data-p23-theme="light"] .p23-back,
+html[data-p23-theme="light"] #p23BackButton {
+  background:linear-gradient(135deg,#b78a43,#e1c078) !important;
+  color:#17130b !important; border:1px solid #a77b35 !important; opacity:1 !important;
+}
+html[data-p23-theme="light"] #p23TopNav,
+html[data-p23-theme="light"] #p23BottomNav,
+html[data-p23-theme="light"] nav { background:rgba(245,242,235,.98) !important; border-color:#d8c99f !important; color:#292720 !important; }
+html[data-p23-theme="light"] #p23TopNav button,
+html[data-p23-theme="light"] #p23BottomNav button,
+html[data-p23-theme="light"] nav button { color:#3b3428 !important; opacity:1 !important; }
+html[data-p23-theme="light"] #p23Home input,
+html[data-p23-theme="light"] #p23Home select,
+html[data-p23-theme="light"] #p23Calculator input,
+html[data-p23-theme="light"] #p23Calculator select,
+html[data-p23-theme="light"] #p23AnalysisView input,
+html[data-p23-theme="light"] #p23AnalysisView select,
+html[data-p23-theme="light"] #p23History input,
+html[data-p23-theme="light"] #p23History select,
+html[data-p23-theme="light"] #p23PlayerLab input,
+html[data-p23-theme="light"] #p23PlayerLab select { background:#fffdf8 !important; color:#292720 !important; border:1px solid #cdbb8d !important; }
+</style>
 </head>
     <body class="min-h-screen pb-12">
         
