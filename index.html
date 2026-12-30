@@ -17882,6 +17882,11 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       #p23PlayerLabRecovery th{padding:12px 10px;text-align:left;font-size:9px;letter-spacing:.08em;color:var(--p23-muted,#a6b0be);background:var(--p23-surface-2,#121722)}
       #p23PlayerLabRecovery td{padding:11px 10px;border-top:1px solid var(--p23-border,rgba(255,255,255,.08));white-space:nowrap}
       #p23PlayerLabRecovery td:nth-child(2){font-weight:750}
+      #p23PlayerLabRecovery .plr-player{display:inline-flex;align-items:center;gap:9px;min-width:150px}
+      #p23PlayerLabRecovery .plr-team-logo{width:23px;height:23px;object-fit:contain;flex:0 0 23px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+      #p23PlayerLabRecovery .plr-team-fallback{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:7px;font-weight:900;letter-spacing:-.03em;background:#25272a;color:#d8b66d;border:1px solid #5b4b2d;flex:0 0 23px}
+      #p23PlayerLabRecovery .plr-stat-leader{color:#d8b66d!important;font-weight:900;text-shadow:0 0 10px rgba(216,182,109,.18)}
+      #p23PlayerLabRecovery .plr-stat-leader::after{content:' ✦';font-size:8px;vertical-align:top}
       #p23PlayerLabRecovery .plr-rank{color:var(--p23-gold,#e6b84c)}
       #p23PlayerLabRecovery .plr-foot,#p23PlayerLabRecovery .plr-message{max-width:1050px;margin:12px auto;color:var(--p23-muted,#a6b0be);font-size:11px;line-height:1.5}
       #p23Bottom button[data-screen="players"],#p23TopNav button[data-screen="players"]{white-space:nowrap}
@@ -17938,6 +17943,8 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-status,
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-foot{color:var(--plr-muted)!important}
       html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-refresh{background:#eee5d4!important;color:#5d451c!important;border-color:#cbb98f!important}
+      html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-team-fallback{background:#eee9df;color:#98712b;border-color:#cbb98f}
+      html[data-p23-theme="light"] #p23PlayerLabRecovery .plr-stat-leader{color:#98712b!important}
       @media(max-width:520px){#p23PlayerLabRecovery{padding-left:10px;padding-right:10px}.plr-toolbar{padding:10px!important}}
     `;
     document.head.appendChild(style);
@@ -18004,7 +18011,15 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       const averages=new Map(); let cursor=0,done=0;
       async function worker(){ while(cursor<players.length){ const p=players[cursor++],id=playerId(p); if(!id){done++;continue;} try{const a=await window.P23Api.getNbaPlayerSeasonAverages(id,controller.signal);const list=Array.isArray(a?.data)?a.data:Array.isArray(a?.averages)?a.averages:a?.data?[a.data]:a?[a]:[];const year=new Date().getFullYear();const avg=list.find(x=>Number(x.season)===year)||list.slice().sort((x,y)=>Number(y.season||0)-Number(x.season||0))[0];if(avg)averages.set(id,avg);}catch(err){console.warn('[PLAYER LAB] Promedio individual:',playerName(p),err);}done++;status.textContent=`Cargando promedios individuales… ${done}/${players.length}`; }}
       await Promise.all(Array.from({length:Math.min(5,players.length)},worker));
-      host.innerHTML=`<table><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>${players.map((p,i)=>{const id=playerId(p),a=averages.get(id)||{};const team=p.team?.abbreviation||p.team_abbreviation||p.team?.name||'—';return `<tr><td><b class="plr-rank">${esc(p.rank||i+1)}</b></td><td>${esc(playerName(p))}</td><td>${esc(team)}</td><td><b>${fmt(a.pts??p.value)}</b></td><td>${fmt(a.reb)}</td><td>${fmt(a.ast)}</td><td>${esc(a.games_played??a.gp??p.games_played??p.gp??'—')}</td></tr>`;}).join('')}</tbody></table>`;
+      const teamSlugs={ATL:'atl',BOS:'bos',BKN:'bkn',CHA:'cha',CHI:'chi',CLE:'cle',DAL:'dal',DEN:'den',DET:'det',GS:'gs',GSW:'gs',HOU:'hou',IND:'ind',LAC:'lac',LAL:'lal',MEM:'mem',MIA:'mia',MIL:'mil',MIN:'min',NO:'no',NOP:'no',NY:'ny',NYK:'ny',OKC:'okc',ORL:'orl',PHI:'phi',PHX:'phx',POR:'por',SAC:'sac',SA:'sa',SAS:'sa',TOR:'tor',UTAH:'utah',UTA:'utah',WSH:'wsh',WAS:'wsh'};
+      const teamCode=p=>String(p.team?.abbreviation||p.team_abbreviation||p.team?.name||'').trim().toUpperCase();
+      const metric=(p,a,key)=>Number(a[key]??(key==='pts'?p.value:NaN));
+      const ranked={pts:new Set(),reb:new Set(),ast:new Set()};
+      for(const key of ['pts','reb','ast']){
+        const eligible=players.map((p,i)=>({id:playerId(p)||String(i),value:metric(p,averages.get(playerId(p))||{},key)})).filter(x=>Number.isFinite(x.value)).sort((x,y)=>y.value-x.value);
+        const limit=key==='pts'?3:2; eligible.slice(0,limit).forEach(x=>ranked[key].add(x.id));
+      }
+      host.innerHTML=`<table><thead><tr><th>#</th><th>JUGADOR</th><th>EQUIPO</th><th>PTS</th><th>REB</th><th>AST</th><th>GP</th></tr></thead><tbody>${players.map((p,i)=>{const id=playerId(p),a=averages.get(id)||{},team=teamCode(p),slug=teamSlugs[team]||team.toLowerCase();const safeId=id||String(i);const logo=slug?`https://a.espncdn.com/i/teamlogos/nba/500/${encodeURIComponent(slug)}.png`:'';const pts=metric(p,a,'pts'),reb=metric(p,a,'reb'),ast=metric(p,a,'ast');const statCell=(value,key)=>`<b class="${ranked[key].has(safeId)?'plr-stat-leader':''}">${fmt(Number.isFinite(value)?value:null)}</b>`;return `<tr><td><b class="plr-rank">${esc(p.rank||i+1)}</b></td><td><span class="plr-player">${logo?`<img class="plr-team-logo" src="${logo}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'plr-team-fallback',textContent:'${esc(team.slice(0,3)||'NBA')}'}))">`:`<span class="plr-team-fallback">${esc(team.slice(0,3)||'NBA')}</span>`}<span>${esc(playerName(p))}</span></span></td><td>${esc(team||'—')}</td><td>${statCell(pts,'pts')}</td><td>${statCell(reb,'reb')}</td><td>${statCell(ast,'ast')}</td><td>${esc(a.games_played??a.gp??p.games_played??p.gp??'—')}</td></tr>`;}).join('')}</tbody></table>`;
       status.textContent=`TOP ${players.length} · ${averages.size} jugadores con promedios individuales.`;
       host.dataset.loaded='1';
     } catch(err) {
