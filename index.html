@@ -128,17 +128,25 @@
 
 <body class="min-h-screen pb-12">
 
- <!-- Header -->
+<!-- Header -->
 <header id="p23TopNav" class="border-b border-gray-800/80 bg-gray-950/85 backdrop-blur-md sticky top-0 z-50">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col gap-2.5">
-    <div class="flex items-center justify-between gap-3">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-col gap-2">
+    <div class="flex items-center justify-between gap-2.5">
       <div class="p23-header-brand shrink-0">
-        <a href="#top" class="brand-logo flex items-center gap-2" aria-label="Posesión 23 Inicio">
-          <div class="brand-text-group">
-            <div class="brand-title-row flex items-center gap-2">
-              <span class="p23-wordmark">
-                <span class="p23-wm-part">POSESIÓN</span>
-              </span>
+        <a href="#top" class="p23-brand-lockup" aria-label="Posesión 23 Basketball Analytics">
+          <span class="p23-brand-top">
+            <span class="p23-wordmark">POSESIÓN</span>
+            <span class="p23-brand-num" aria-hidden="true">23</span>
+          </span>
+          <span class="p23-brand-sub">BASKETBALL ANALYTICS</span>
+        </a>
+      </div>
+
+      <!-- Mantén aquí tu contenedor derecho (ACCESO / tema / sesión) -->
+      <div id="p23TopNavActions" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+  </div>
+</header>
 
               <span class="brand-jersey-23" aria-label="23">
                 <svg width="78" height="52" viewBox="0 0 220 148" fill="none" xmlns="http://www.w3.org/2000/svg">
