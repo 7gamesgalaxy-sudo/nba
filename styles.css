@@ -854,11 +854,14 @@ header [data-p23-tab="access"] {
 /* Ocultar formularios administrativos fuera de sesión admin */
 body:not(.p23-is-admin) #p23ManualHistoryForm,
 body:not(.p23-is-admin) #nbaAdminForms,
+body:not(.p23-is-admin) #nbaAdminPanel,
 body:not(.p23-is-admin) [data-p23-admin-only],
 #p23History #p23ManualHistoryForm {
   display: none !important;
 }
 
-body.p23-is-admin #p23ManualHistoryForm {
-  display: block;
+body.p23-is-admin #p23ManualHistoryForm,
+body.p23-is-admin #nbaAdminPanel,
+body.p23-is-admin #nbaAdminForms {
+  display: block !important;
 }
