@@ -865,3 +865,65 @@ body.p23-is-admin #nbaAdminPanel,
 body.p23-is-admin #nbaAdminForms {
   display: block !important;
 }
+
+/* Base segura: nunca dejar overlays invisibles interceptando clics */
+.p23-backdrop:not(.is-open),
+.p23-modal[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Tema oscuro (por defecto): glassmorphism + acentos neón verde, turquesa y dorado */
+:root,
+[data-theme="dark"] {
+  --p23-bg: #070b12;
+  --p23-surface: rgba(15, 23, 38, 0.78);
+  --p23-border: rgba(45, 212, 191, 0.22);
+  --p23-text: #eef6f7;
+  --p23-muted: #9fb0c2;
+  --p23-accent: #00f5a0;
+  --p23-accent-2: #00d9f5;
+  --p23-gold: #f5c451;
+}
+
+/* Tema claro hueso */
+[data-theme="light"],
+.theme-bone {
+  --p23-bg: #f3efe6;
+  --p23-surface: #fbf9f5;
+  --p23-border: rgba(24, 32, 46, 0.14);
+  --p23-text: #161b24;
+  --p23-muted: #556070;
+  --p23-accent: #0f9d6e;
+  --p23-accent-2: #0b7ea8;
+  --p23-gold: #b88414;
+}
+
+.p23-card,
+.p23-modal-panel {
+  background: var(--p23-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--p23-border);
+  color: var(--p23-text);
+  border-radius: 16px;
+}
+
+/* Botones de acción principales: contraste garantizado en ambos temas */
+#nbaVipLogin,
+.p23-btn-primary {
+  background: linear-gradient(135deg, var(--p23-accent), var(--p23-accent-2));
+  color: #061014;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  min-height: 42px;
+  cursor: pointer;
+}
+
+/* Evita desbordes en pantallas de 360px */
+.p23-grid-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+}
