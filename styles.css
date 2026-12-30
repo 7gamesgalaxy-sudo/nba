@@ -979,3 +979,40 @@ body:not(.dark) #p23TopNav .p23-brand-sub,
 .theme-bone #p23TopNav .p23-brand-sub {
   color: #556070;
 }
+#p23TopNav .p23-brand-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  text-decoration: none;
+  line-height: 1;
+}
+
+#p23TopNav .p23-brand-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#p23TopNav .p23-brand-top svg,
+#p23TopNav .p23-brand-top .brand-jersey-23 {
+  height: clamp(18px, 4.5vw, 24px);
+  width: auto;
+  flex-shrink: 0;
+}
+
+#p23TopNav .p23-wordmark {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.92rem, 3.2vw, 1.15rem);
+  letter-spacing: 0.08em;
+  color: var(--p23-text, #f4f6f8);
+}
+
+#p23TopNav .p23-brand-sub {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--p23-muted, #9fb0c2);
+}
