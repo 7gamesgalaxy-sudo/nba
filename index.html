@@ -7392,12 +7392,12 @@
     </style>
 
     <script>
-                                                                                                                                                          (function() {
-                                                                                                                                                            const f = document.createElement('link');
-                                                                                                                                                            f.rel = 'stylesheet';
-                                                                                                                                                              f.href = 'https://fonts.' + 'googleapis.com' + '/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@600;800&display=swap';
-                                                                                                                                                            document.head.appendChild(f);
-                                                                                                                                                          })();
+                                                                                                                                                                          (function() {
+                                                                                                                                                                            const f = document.createElement('link');
+                                                                                                                                                                            f.rel = 'stylesheet';
+                                                                                                                                                                              f.href = 'https://fonts.' + 'googleapis.com' + '/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@600;800&display=swap';
+                                                                                                                                                                            document.head.appendChild(f);
+                                                                                                                                                                          })();
     </script>
 
 
@@ -7655,8 +7655,6 @@
             }
         }
     </style>
-
-
     <style id="p23-daily-vip-gate">
         .p23-vip-contact {
             display: flex;
@@ -7674,28 +7672,37 @@
                 text-decoration: none
             }
 
-        #p23GameList .p23-analyze[data-game-index]:not([data-game-index="0"]) {
-            border: 1px solid rgba(184,149,85,.48) !important;
-            background: rgba(184,149,85,.12) !important;
-            color: var(--text-main,#30343a) !important;
-            box-shadow: none !important
-        }
-
-            #p23GameList .p23-analyze[data-game-index]:not([data-game-index="0"]):hover {
-                background: rgba(184,149,85,.2) !important
-            }
-
-        #p23GameList .p23-analyze[data-game-index="0"] {
-            font-weight: 800
-        }
-
         #p23GameList .p23-vip-locked-button {
             letter-spacing: .02em;
-            opacity: .92
         }
     </style>
-
-
+    <style id="p23-analyze-gold-fix">
+        html[data-p23-theme="dark"] #p23GameList article.p23-game button.p23-analyze,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze[data-game-index],
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze:hover,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze:focus,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze:focus-visible,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze:active,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze:disabled,
+        html[data-p23-theme="dark"] #p23GameList button.p23-analyze[aria-disabled="true"],
+        html[data-p23-theme="dark"] #p23GameList .p23-vip-locked-button {
+            background: linear-gradient(110deg, #c99b49, #edc875) !important;
+            background-color: #d6ad5c !important;
+            color: #101827 !important;
+            border: 1px solid #f0d28a !important;
+            border-radius: 8px !important;
+            padding: 6px 11px !important;
+            min-height: 30px !important;
+            height: 30px !important;
+            line-height: 1 !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.05em !important;
+            opacity: 1 !important;
+            filter: none !important;
+            box-shadow: 0 2px 8px rgba(201, 155, 73, 0.25) !important;
+        }
+    </style>
     <style id="p23-vip-contact-direct-v2">
         #nbaVipAccess .p23-vip-request {
             margin-top: 14px;
@@ -9336,6 +9343,37 @@
             background: #fffdf8 !important;
             color: #292720 !important;
             border: 1px solid #cdbb8d !important;
+        }
+
+        /* Negro carbón con destellos dorados sutiles en HISTORIAL (sin azul marino) */
+        html[data-p23-theme="dark"] #p23History .p23h-stats article,
+        html[data-p23-theme="dark"] #p23HistoryCards article,
+        html[data-p23-theme="dark"] #p23History .p23h-card {
+            background: radial-gradient(140% 90% at 50% 0%, rgba(237, 200, 117, 0.09), transparent 62%), linear-gradient(180deg, #17191e 0%, #0f1115 100%) !important;
+            border: 1px solid rgba(212, 172, 92, 0.30) !important;
+            color: #f2f0eb !important;
+            box-shadow: inset 0 1px 0 rgba(255, 240, 195, 0.08), 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Destello dorado medido en SVG (anillo de acierto y curvas de desviación) */
+        html[data-p23-theme="dark"] #p23History svg path,
+        html[data-p23-theme="dark"] #p23History svg polyline,
+        html[data-p23-theme="dark"] #p23History svg circle[stroke] {
+            filter: drop-shadow(0 0 6px rgba(237, 200, 117, 0.34));
+        }
+
+        html[data-p23-theme="dark"] #p23History svg .recharts-curve,
+        html[data-p23-theme="dark"] #p23History svg [class*="line"],
+        html[data-p23-theme="dark"] #p23History svg circle[r="3"],
+        html[data-p23-theme="dark"] #p23History svg circle[r="4"] {
+            stroke: #e5be63 !important;
+        }
+
+        /* Etiquetas y números clave con contraste limpio */
+        html[data-p23-theme="dark"] #p23History .p23h-stats strong,
+        html[data-p23-theme="dark"] #p23History .p23h-stats [class*="value"] {
+            color: #f4f6fa !important;
         }
     </style>
 </head>
