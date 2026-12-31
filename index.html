@@ -7672,19 +7672,24 @@
                 text-decoration: none
             }
 
-        #p23GameList .p23-analyze[data-game-index]:not([data-game-index="0"]) {
-            border: 1px solid rgba(184,149,85,.48) !important;
-            background: rgba(184,149,85,.12) !important;
-            color: var(--text-main,#30343a) !important;
-            box-shadow: none !important
-        }
-
-            #p23GameList .p23-analyze[data-game-index]:not([data-game-index="0"]):hover {
-                background: rgba(184,149,85,.2) !important
-            }
-
-        #p23GameList .p23-analyze[data-game-index="0"] {
-            font-weight: 800
+        #p23GameList .p23-analyze,
+        #p23GameList .p23-analyze[data-game-index],
+        #p23GameList .p23-analyze[data-game-index]:not([data-game-index="0"]),
+        #p23GameList .p23-analyze:hover,
+        #p23GameList .p23-analyze:focus,
+        #p23GameList .p23-analyze:focus-visible,
+        #p23GameList .p23-analyze:active,
+        #p23GameList .p23-analyze:disabled,
+        #p23GameList .p23-analyze[aria-disabled="true"] {
+            background: linear-gradient(110deg, #c99b49, #edc875) !important;
+            color: #101827 !important;
+            border: 0 !important;
+            border-radius: 9px !important;
+            font-weight: 800 !important;
+            letter-spacing: .04em !important;
+            box-shadow: 0 2px 10px rgba(201, 155, 73, 0.25) !important;
+            opacity: 1 !important;
+            filter: none !important;
         }
 
         #p23GameList .p23-vip-locked-button {
@@ -7692,7 +7697,6 @@
             opacity: .92
         }
     </style>
-
 
     <style id="p23-vip-contact-direct-v2">
         #nbaVipAccess .p23-vip-request {
