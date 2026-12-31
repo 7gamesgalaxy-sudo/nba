@@ -18627,53 +18627,50 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
             fill: #101827 !important;
         }
     </style>
+   
     <style id="p23-layout-final-fix">
-        /* 1. Evitar que el botón VIP/ANALIZAR desborde la tarjeta en 360px */
+        /* Restaurar fila compacta en tarjetas de partidos */
         #p23GameList article.p23-game {
-            display: grid !important;
-            grid-template-columns: minmax(0, 1fr) auto !important;
+            display: flex !important;
+            flex-direction: row !important;
             align-items: center !important;
-            gap: 8px !important;
+            justify-content: space-between !important;
+            gap: 10px !important;
+            padding: 11px 12px !important;
+            border-radius: 12px !important;
             max-width: 100% !important;
+            box-sizing: border-box !important;
             overflow: hidden !important;
         }
 
             #p23GameList article.p23-game > div {
                 min-width: 0 !important;
+                flex: 1 1 auto !important;
             }
 
             #p23GameList article.p23-game button.p23-analyze,
             #p23GameList article.p23-game .p23-vip-locked-button {
-                width: 104px !important;
-                min-width: 104px !important;
-                max-width: 104px !important;
-                padding: 6px 7px !important;
-                font-size: 9px !important;
-                letter-spacing: 0.01em !important;
+                flex: 0 0 auto !important;
+                width: auto !important;
+                min-width: 88px !important;
+                max-width: 108px !important;
+                height: 30px !important;
+                min-height: 30px !important;
+                padding: 0 9px !important;
+                margin: 0 !important;
+                align-self: center !important;
                 white-space: nowrap !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
-                justify-self: end !important;
             }
 
-        /* 2. Mantener el footer siempre al fondo y fuera del flujo de Player Lab */
-        body {
-            display: flex !important;
-            flex-direction: column !important;
-            min-height: 100dvh !important;
+        /* Mantener el footer al fondo sin forzar flex global en body */
+        body > footer.p23-footer,
+        body > #p23Footer {
+            position: relative !important;
+            clear: both !important;
+            width: 100% !important;
         }
-
-            body > footer.p23-footer,
-            body > #p23Footer {
-                order: 99999 !important;
-                margin-top: auto !important;
-                width: 100% !important;
-            }
-
-            /* Si el JS deja Player Lab visible más abajo, ocultar el footer mientras no esté al final */
-            body:has(#p23PlayerLab:not([hidden])) > footer.p23-footer {
-                margin-top: 32px !important;
-            }
     </style>
 </body>
 </html>
