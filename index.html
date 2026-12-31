@@ -11294,6 +11294,33 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
         box-shadow: 0 0 0 1000px #071522 inset !important;
         transition: background-color 9999s ease-out 0s;
     }
+    #p23PlayerLabRecovery .p23-props input:not([type="range"]):not([type="checkbox"]),
+    #p23PlayerLabRecovery .p23-props select,
+    #p23PropOdds,
+    #p23PropOdds:focus,
+    #p23PropOdds:active {
+        background-color: #12161d !important;
+        background-image: none !important;
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+        caret-color: #f8e7bd !important;
+        border: 1px solid rgba(212, 177, 105, 0.45) !important;
+    }
+
+        #p23PropOdds:-webkit-autofill,
+        #p23PropOdds:-webkit-autofill:hover,
+        #p23PropOdds:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #12161d inset !important;
+            -webkit-text-fill-color: #f8fafc !important;
+            caret-color: #f8e7bd !important;
+        }
+
+        #p23PropOdds::placeholder,
+        #p23PlayerLabRecovery .p23-props input::placeholder {
+            color: #94a3b8 !important;
+            -webkit-text-fill-color: #94a3b8 !important;
+            opacity: 1 !important;
+        }
 </style>
 
 <style id="nba-readable-text-contrast">
@@ -18175,7 +18202,8 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       #p23PlayerLabRecovery .p23-line-hints{display:flex;justify-content:space-between;color:var(--plr-muted,#aaa);font-size:9px;margin-top:2px}
       #p23PlayerLabRecovery .p23-props .p23-compare{display:flex;align-items:center;gap:7px;margin:10px 0 0;color:var(--plr-muted,#aaa);font-size:11px;font-weight:600;letter-spacing:0}
       #p23PlayerLabRecovery .p23-props .p23-compare input{width:auto;accent-color:#d8b66d}
-      #p23PlayerLabRecovery .p23-props button{border:1px solid #806b3e;border-radius:8px;background:#d8b66d;color:#17130b;padding:10px 14px;font-size:11px;font-weight:900;cursor:pointer}
+
+    #p23PlayerLabRecovery .p23-props button{border:1px solid #806b3e;border-radius:8px;background:#d8b66d;color:#17130b;padding:10px 14px;font-size:11px;font-weight:900;cursor:pointer}
       #p23PlayerLabRecovery .p23-props .p23-props-actions{display:flex;align-items:end;gap:8px;margin-top:10px}
       #p23PlayerLabRecovery .p23-props .p23-props-status{margin:12px 0 0;color:var(--plr-muted,#aaa);font-size:11px;line-height:1.5}
       #p23PlayerLabRecovery .p23-props-result{margin-top:12px;overflow:auto}
@@ -18186,9 +18214,12 @@ const adjustedMu = (baseMu * effectivePaceFactor) - (homeAdv / 2);
       #p23PlayerLabRecovery .p23-props-verdict{display:inline-block;padding:5px 8px;border-radius:6px;font-weight:900;white-space:nowrap}
       #p23PlayerLabRecovery .p23-props-good{background:rgba(34,160,105,.15);color:#48d69a}
       #p23PlayerLabRecovery .p23-props-mid{background:rgba(210,166,65,.15);color:#e2bd68}
-      #p23PlayerLabRecovery .p23-props-bad{background:rgba(210,75,75,.15);color:#f08b8b}
+
+    #p23PlayerLabRecovery .p23-props-bad{background:rgba(210,75,75,.15);color:#f08b8b}
       @media(max-width:680px){#p23PlayerLabRecovery .p23-props-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#p23PlayerLabRecovery .p23-props .p23-props-actions{align-items:stretch;flex-direction:column}#p23PlayerLabRecovery .p23-props button{width:100%}}
+
       @media(max-width:520px){#p23PlayerLabRecovery{padding-left:10px;padding-right:10px}.plr-toolbar{padding:10px!important}}
+
     `;
     document.head.appendChild(style);
   }
